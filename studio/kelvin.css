@@ -1,0 +1,65 @@
+dialog:has(#kLab){max-width:min(1110px,96vw);padding:22px 24px 24px;max-height:95dvh}
+#kLab{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(350px,1fr);gap:24px}
+.kGraph{background:#0c2330;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.kTop,#kStatus,.kPin{display:flex;align-items:center;gap:10px;font-size:13px}
+.kTop{padding:14px 16px;justify-content:space-between;color:#daf6ef}
+.kTop .segmented{background:#183947}
+.kTop button{color:#c3dbe4;font-size:12px}
+.kPhoto{width:100%;position:relative;aspect-ratio:832/672}
+.kPhoto img,.kPhoto svg{position:absolute;inset:0;width:100%;height:100%}
+.kPhoto svg{font-family:var(--mono);font-weight:600}
+#kStatus{color:#e3f8e9;padding:15px 17px;background:#123541;line-height:1.55}
+#kStatus i{color:#77eab3}
+.kDetail{padding:2px 4px 0 0}
+.kOver{font:600 13px var(--mono);color:var(--green)}
+#kLab h2{font-size:19px;margin:6px 0 12px}
+#kMetrics{border-radius:10px;background:#f1f6f6;display:grid;grid-template-columns:repeat(3,1fr);padding:14px 7px;text-align:center;margin-bottom:14px}
+#kMetrics b{font-size:23px;display:block;color:#144c45}
+#kMetrics>div+div{border-left:1px solid #d7e4e0}
+.kPin{padding:4px 0}
+.kPin strong{margin-left:auto}
+.kPin i{width:9px;height:9px;border-radius:4px;background:#0faa8b}
+.kPin b{width:62px}
+.kPin.negative i{background:#dc8537}
+#kLab small{display:block;font-size:12px;line-height:1.65}
+.kPin+small{margin-top:6px}
+.kSep{margin-top:13px;padding-top:13px;border-top:1px solid var(--line);font-size:13px}
+#cutChoices{margin:8px 0}
+#cutChoices button{flex:1}
+#kSlider{width:100%;accent-color:#0f8369;margin:12px 0 7px;cursor:pointer}
+.kSep b{color:var(--green)}
+#kLab p{font-size:12px;padding:9px 12px;color:#85501a;background:#fff6e5;border-radius:7px;margin:13px 0 0}
+#rvNav{min-width:0}
+#review .rvTrace{display:flex;flex-direction:column;padding:18px 22px;gap:14px}
+.rvTraceSelect{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.rvTraceSelect label{font-size:13px;display:flex;align-items:center;gap:6px}
+.rvTraceSelect select{max-width:175px}
+#rvBody .rvTraceResult{background:#f3f8f6;padding:14px 16px;border-radius:9px}
+#rvBody .rvTraceResult.warn{background:#fff6e6}
+.rvTraceResult .rvTools{gap:12px;flex-wrap:wrap}
+.rvTraceResult p{margin:5px 0 0}
+.rvLink{display:block;white-space:normal;margin:10px 0;text-align:left}
+.rvRail .rvLink{border-radius:8px;background:white;border:1px solid var(--line);padding:9px 11px;font-size:12px;width:100%}
+.rvRail .rvLink.chosen{background:#dff5eb;border-color:#69af9d}
+@media(max-width:1220px){#rvNav button{padding:0 8px}#rvNav button i{display:none}#rvBadge{display:none}}
+@media(max-width:1020px){.rvBar{flex-wrap:wrap}.rvBar h1{max-width:36vw}#rvNav{order:3;width:100%}#rvNav button{flex:1}}
+@media(max-width:670px){#review .rvTrace{padding:12px}#rvNav button{font-size:12px;padding:0 3px}}
+@media(max-width:1150px){#features{gap:10px}#netBar{flex-wrap:wrap;padding:8px 12px;gap:9px}}
+@media(max-width:820px){
+  #kLab{grid-template-columns:1fr;gap:14px}
+  dialog:has(#kLab){padding:15px}
+  .kTop{flex-wrap:wrap;gap:7px;padding:10px}
+  #cutChoices button{font-size:12px;padding:0 5px}
+  #features{gap:12px}
+  #features i{display:none}
+  .kPin{font-size:12px;gap:6px}
+  #kMetrics small{font-size:10px}
+}
+@media(max-height:790px) and (min-width:821px){
+  dialog:has(#kLab){max-width:min(990px,96vw);padding:16px 20px}
+  #kLab{gap:18px}
+  #kMetrics{padding:8px 5px;margin-bottom:9px}
+  #kLab p{margin-top:9px;padding:6px 9px}
+  .kSep{margin-top:10px;padding-top:10px}
+  #kLab h2{margin:4px 0 8px}
+}

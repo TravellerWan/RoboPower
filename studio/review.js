@@ -40,7 +40,7 @@ function activeDesign() {
 }
 function resetReviewData() {
   Object.assign(rv,{harness:new Map(),proposals:new Map(),provenance:"",marks:new Set(),onlyIssues:false,
-    filter:"",zoom:false,overlay:"both",diffRef:"",history:[],net:"",savedBom:null,beforeDemo:null});
+    filter:"",zoom:false,overlay:"both",diffRef:"",history:[],net:"",shunt:"",monitor:"",traceRef:"",savedBom:null,beforeDemo:null});
 }
 function returnToDesign() {
   if(rv.source) {
@@ -88,12 +88,14 @@ function renderReview() {
   $("rvBody").className="rv"+rv.tab;
   if(rv.tab==="cable") renderCables();
   else if(rv.tab==="parts") renderMaterials();
+  else if(rv.tab==="traces") renderTraces();
   else renderChanges();
   $("rvSave").disabled=!rv.board||rv.working||stamp!==rv.epoch;
 }
 function reviewHelp() {
   dialog("如何检查自己的板",`<h2>板图</h2><p>解压专业版工程，在 PCB 目录选 .epcb2。只读单板、顶面、未镜像、90° 倍数封装，支持矩形、椭圆或长圆焊盘。最多 12 MB、1500 位号、8192 焊盘。第一次打开作为 A，再打开另一张作为 B。</p>
     <p>比较位号、标值、封装、型号、脚号、网络、坐标、部分孔位及上下层直线段。未覆盖弧线、铜区、泪滴、丝印和完整板框。图形是定位示意，不能代替原生 DRC。</p>
+    <h2>布线检查</h2><p>选择两脚采样电阻和同接两个网络的测量芯片。追踪两根顶层细线，要求线段在端点相接，最大宽度 0.30 mm。此项仅做几何初筛，未检查全部铜形、过孔桶和阻抗。轴向入盘只看水平或垂直且止于焊盘中心的直线。过孔检查按焊盘轮廓与孔环外径估算。</p>
     <h2>线束表</h2><p>先选位号，导出模板。用 UTF-8 CSV 或 JSON 数组列出设备脚号、设备信号和实际接到的板端脚号。缺线保留一行，接线脚号留空。板端与设备端的正视方向须对照厂家图纸确认。</p>
     <code>ref,device_pin,device_signal,board_pin<br>J3,3,CAN_L,4</code>
     <h2>物料表</h2><p>使用 ref,code,mpn 或本工具的生产清单。候选信息来自仓库中已保存的料库字段。内置设计按独立设计值核对 23 个阻容位号，陌生板按原有型号提示变化。未知料号留待查证。</p>
@@ -108,7 +110,7 @@ function pickLocal(kind,accept) {
 function importBoard(raw,name) {
   const next=readNative(raw,name);
   if(!rv.source) {
-    rv.savedDesign=Object.fromEntries(["ref","part","harness","proposals","provenance","marks","onlyIssues","filter","history","savedBom","beforeDemo","net"].map(k=>[k,rv[k]]));
+    rv.savedDesign=Object.fromEntries(["ref","part","harness","proposals","provenance","marks","onlyIssues","filter","history","savedBom","beforeDemo","net","shunt","monitor","traceRef"].map(k=>[k,rv[k]]));
     rv.designBase=rv.base;
     rv.base=next;
   }

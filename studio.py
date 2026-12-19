@@ -160,7 +160,7 @@ def bootstrap(offline=False):
         cases["2000"]=template("2","000")
         cases["4000"]=template("4","000")
     return dict(offline=offline,review=review_data(),cases=cases,base=DEFAULTS,plan=PLAN,roles=ROLES,
-                comparison=load(ROOT/"docs"/"validation"/"d3_comparison.json")["runs"],
+                comparison=load(ROOT/"docs"/"validation"/"d3k_comparison.json")["runs"],
                 presets=load(DEFAULT),compact_codes={SIGNAL_ROLES[r]:k for r,k in COMPACT_FAMILIES.items()},
                 titles=dict(TITLES,J5="电机 3",J6="电机 4",F3="电机 3 外接保险",F4="电机 4 外接保险"),
                 motors=MOTOR_PLUGS,can=CAN_PLUGS,tht=sorted(HAND_THT|{"J5","J6"}),
@@ -169,8 +169,8 @@ def bootstrap(offline=False):
 
 def render_page(offline=False, nonce=""):
     page=(WEB/"index.html").read_text(encoding="utf-8")
-    page=page.replace("/* STYLE */","\n".join((WEB/name).read_text(encoding="utf-8") for name in ("app.css","review.css")))
-    js="\n".join((WEB/name).read_text(encoding="utf-8") for name in ("app.js","view.js","guides.js","review_core.js","board_reader.js","review.js","review_views.js","review_export.js","actions.js"))
+    page=page.replace("/* STYLE */","\n".join((WEB/name).read_text(encoding="utf-8") for name in ("app.css","review.css","kelvin.css")))
+    js="\n".join((WEB/name).read_text(encoding="utf-8") for name in ("app.js","view.js","guides.js","review_core.js","board_reader.js","trace_review.js","review.js","review_views.js","review_export.js","kelvin.js","actions.js"))
     page=page.replace("/* SCRIPT */",js)
     data=bootstrap(offline)
     data["nonce"]=nonce
@@ -180,7 +180,7 @@ def render_page(offline=False, nonce=""):
 
 def save_result(options,output):
     spec=specification(options)
-    label="plan" if options["mode"]=="plan" else "D3_"+options["mode"]+"ch"
+    label={"plan":"plan", "2":"D3K_2ch", "4":"D3_4ch"}[options["mode"]]
     dest=output/("RoboPower_"+label+"_"+datetime.now().strftime("%Y%m%d_%H%M%S_%f"))
     result=create_draft(dest,spec)
     name=next((dest/"project").glob("*.eprj3"),None) if result["kind"]!="plan" else None

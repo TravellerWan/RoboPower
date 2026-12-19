@@ -1,4 +1,5 @@
 """工作台只传递复核需要的公开器件字段和 PCB 记录。"""
+import base64
 import json
 from pathlib import Path
 
@@ -32,7 +33,12 @@ def review_data():
         value = f"{ohms/1000:g}kΩ" if ohms >= 1000 else f"{ohms:g}Ω" if ohms >= 1 else f"{ohms*1000:g}mΩ"
         specs[ref] = {"阻值": value, "精度": "±1%", "封装": "R2512" if ref == "R8" else "R0805",
                       "功率": "2W" if ref == "R8" else "125mW"}
-    return dict(catalog=list(catalog.values()), specs=specs,
+    validation = ROOT / "docs" / "validation"
+    pictures = {tag: [base64.b64encode((validation / f"{tag.lower()}_tap_{cut}.png").read_bytes()).decode("ascii")
+                      for cut in range(3)] for tag in ("D3", "D3K")}
+    return dict(catalog=list(catalog.values()), specs=specs, pictures=pictures,
+                layout=json.loads((validation / "d3k_layout.json").read_text(encoding="utf8")),
+                cut=json.loads((validation / "d3k_cut.json").read_text(encoding="utf8")),
                 harness=json.loads((examples / "harness.json").read_text(encoding="utf8")),
                 flipped=(examples / "can_flipped.csv").read_text(encoding="utf8"),
                 conflict=(examples / "bom_conflict.csv").read_text(encoding="utf8"))

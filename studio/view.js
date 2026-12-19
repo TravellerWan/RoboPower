@@ -227,6 +227,10 @@ function partDetails(ref) {
     <small class="notes">${clean(info.map(t=>t.replace(/。$/,"")).join(" · "))}</small>`;
   $("partBox").insertAdjacentHTML("beforeend",`<button id="rvFromPart" class="link">${icon("route")}${ref.startsWith("J")?"逐针核对线束":"查同料与规格"}</button>`);
   $("rvFromPart").onclick=()=>openReview(ref.startsWith("J")?"cable":"parts",ref);
+  if(["R8","U2"].includes(ref)&&state.mode==="2") {
+    $("partBox").insertAdjacentHTML("beforeend",'<button id="partKelvin" class="outline">看开尔文取样铜形</button>');
+    $("partKelvin").onclick=showKelvin;
+  }
   hide("partBox",false);
   $("closePart").onclick=closePart;
   all("#partBox .pinRow").forEach(p=>p.onclick=()=>{
@@ -358,6 +362,10 @@ function checks() {
     html+=row("双面地铜",`顶层约 ${c.layers.L1.percent}%，底层约 ${c.layers.L2.percent}%。悬浮铜岛 ${c.layers.L1.isolated+c.layers.L2.isolated} 个。地铜间隙按铺铜轮廓向外扩展 0.125 mm 后检查。`);
     html+=row("CAN H / L",`信号过孔 ${f.can.total_vias} 个，三组端子间最大长度差 ${fmt(max,4)} mm。底层地参考缺口面积 ${fmt(c.layers.L2.can_uncovered_mm2,4)} mm²，排除信号通孔焊盘外 0.6 mm 内区域。未做阻抗或波形验收。`);
     html+=row("设计依据",`按 LTC4368 手册缩短驱动与独立取样支路，R8 两路分别为 ${fmt(f.paths_mm["U2-9/R8-1"])} 和 ${fmt(f.paths_mm["U2-8/R8-2"])} mm。按 TPS2553 手册让 C9 靠近 U3，ILIM 至 R12 为 ${fmt(f.paths_mm["U3-5/R12-1"])} mm。`);
+    const layout=state.view.layout_check,kv=layout.kelvin;
+    html+=row("开尔文取样",`顶层直达两个焊盘。回路面积 ${fmt(kv.area_mm2,2)} mm²，靠近 U2 并行 ${fmt(kv.parallel_mm)} mm。R8 焊盘外取样线到同网主铜分别为 ${kv.paths.map(t=>fmt(t.outside_pad_gap_mm,2)).join(" 和 ")} mm。两端采样电阻，焊接误差待测。`,kv.independent);
+    html+=row("布线细节",`轴向线宽超过焊盘 ${layout.wide_entries.length} 处，显式导线悬端 ${layout.open_ends.length} 处，穿越阻容焊盘间中心线 ${layout.passive_crossings.length} 处，过孔压焊盘 ${layout.via_in_pad.length} 处，最小丝印字高 ${layout.min_legend_mm} mm。`,layout.passed);
+    html+='<button id="checkKelvin" class="outline">对照 D3 / D3K 取样铜形</button>';
     html+=comparisonTable();
     html+=row("原生复核",o.compact.length||!unchanged(o)?"当前参数仅做离线检查。生成后需在嘉立创重铺铜并复查 DRC。":"默认双路样例在嘉立创 4.1.128 首次打开和重铺后，均为 0 条违规、0 根飞线。此次显示的是离线模板，改版需复检。",!o.compact.length&&unchanged(o));
   } else {
@@ -365,6 +373,7 @@ function checks() {
   }
   html+='<div class="alert">当前仅供设计评审。尚未完成实板温升、故障切断、回馈、独立急停和防重启验证，禁止直接下单、接电池带载或装机。</div>';
   $("checkBody").innerHTML=html;
+  if($("checkKelvin")) $("checkKelvin").onclick=showKelvin;
 }
 function activatePage(name,refreshNow=true) {
   state.page=name;

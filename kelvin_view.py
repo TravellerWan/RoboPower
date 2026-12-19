@@ -42,7 +42,7 @@ def crop_images(folder, source, target, tag):
         holes.append(border)
         mask = data.mask(0, net)[section].astype("uint8", copy=True)
         pixels[mask > 0] = tuple(rgb(power[i]))
-        pixels[border] = tuple(rgb(highlight[i]))
+        pixels[border][mask[border] > 0] = tuple(rgb(highlight[i]))
         mask[border] = 0
         _, cc = cv2.connectedComponents(mask, connectivity=8)
         sx, sy = board.pads[sense][:2]

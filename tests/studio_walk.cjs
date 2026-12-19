@@ -115,7 +115,8 @@ let failures=[];
 
     await act("#nets [data-net=can]");await report("can");await act("#nets [data-net=all]");
     await act("[data-page=checks]");
-    assert.match(await $("#checkBody").textContent(),/92.27/);
+    assert.match(await $("#checkBody").textContent(),/92\.27/);
+    assert.match(await $("#checkBody").textContent(),/92\.6/);
     await $(".compare").scrollIntoViewIfNeeded();await report("compare");
     await act("[data-page=design]");
     await act("#more");assert.notEqual(await $("#fit").textContent(),"100%");

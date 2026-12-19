@@ -14,7 +14,7 @@ function reviewMap(board,options={}) {
   const xmax=Math.max(...bs.map(b=>b[0]+b[2])),ymax=Math.max(...bs.map(b=>b[1]+b[3]));
   const width=xmax-xmin,height=ymax-ymin;
   const selected=[board,base].filter(x=>x?.layout).map(x=>rvPart(ref,x)).filter(Boolean);
-  const points=selected.flatMap(p=>p.pins.length?p.pins:[p]);
+  const points=[...selected.flatMap(p=>p.pins.length?p.pins:[p]),...(options.paths||[]).flatMap(p=>p.points.map(([x,y])=>({x,y})))];
   let box=[xmin-3,-ymax-3,width+6,height+6];
   if(rv.zoom&&points.length) {
     const xs=points.map(x=>x.x),ys=points.map(x=>x.y);
@@ -52,14 +52,16 @@ function reviewMap(board,options={}) {
       const bottom=-Math.min(p.y,...p.pins.map(t=>t.y-t.h/2))+.55;
       const showLabel=!under&&(b.parts.length<140||bright||rv.zoom);
       const size=hot?1.95:marked?1.65:1.35;
+      const labelY=options.paths?.length&&marked?(top+bottom)/2+.4:top-.32;
       return `<g data-map-ref="${clean(p.ref)}" class="mapPart" opacity="${bright?1:net?.58:.92}">
         <title>${clean(p.ref+" · "+p.item)}</title>
         <rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" rx=".5" fill="${bright?color:"#123f3c"}" fill-opacity="${bright?.22:.38}" stroke="${bright?color:"#62877e"}" stroke-width="${bright?.35:.11}" ${previous?'stroke-dasharray=".7 .4"':""}/>
-        ${pads}${showLabel?`<text x="${(left+right)/2}" y="${top-.32}" font-size="${size}" stroke="#153c36" stroke-width=".52" paint-order="stroke" text-anchor="middle" fill="${bright?color:"#e4fbf2"}">${clean(p.ref)}</text>`:""}</g>`;
+        ${pads}${showLabel?`<text x="${(left+right)/2}" y="${labelY}" font-size="${size}" stroke="#153c36" stroke-width=".52" paint-order="stroke" text-anchor="middle" fill="${bright?color:"#e4fbf2"}">${clean(p.ref)}</text>`:""}</g>`;
     }).join("");
     return `<rect x="${x}" y="${-y-h}" width="${w}" height="${h}" rx="1.1" stroke="${previous?"#e49a69":"#579487"}" fill="${previous||!showOld?"#13453e":"none"}" stroke-width=".28"/><g stroke-linecap="round">${tracks}</g>${holes}${vias}${parts}`;
   };
-  return `<div class="mapBoard"><svg viewBox="${box.join(" ")}" aria-label="焊盘、孔位与直线走线定位图">${showOld?draw(base,true):""}${showNew?draw(board):""}</svg></div>`;
+  const traces=(options.paths||[]).map((p,i)=>`<polyline points="${p.points.map(([x,y])=>x+","+(-y)).join(" ")}" fill="none" stroke="${i?"#ffa856":"#80fff3"}" stroke-width="0.32" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>`).join("");
+  return `<div class="mapBoard"><svg viewBox="${box.join(" ")}" aria-label="焊盘、孔位与直线走线定位图">${showOld?draw(base,true):""}${showNew?draw(board):""}${traces}</svg></div>`;
 }
 function mapClick(callback) {
   const target=$("rvBody").querySelector(".mapBoard");

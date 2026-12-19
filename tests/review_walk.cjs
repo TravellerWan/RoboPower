@@ -42,6 +42,16 @@ const check=async()=>{
       assert(dims[0]<=dims[1]+1,JSON.stringify(dims));
     };
     await tab.goto(target);await tab.evaluate(()=>document.fonts.ready);
+    await click("#kelvin");
+    await q("#kLab").waitFor();
+    assert.match(await content("#kMetrics"),/16.69/);
+    await click("[data-k-rev=D3]");assert.match(await content("#kMetrics"),/25.60/);
+    await click("[data-k-rev=D3K]");await click("[data-cut='1']");
+    await tab.waitForFunction(()=>document.querySelector("#kPhoto").complete);
+    assert.equal(await q("#kPhoto").evaluate(x=>x.naturalWidth),832);
+    await snap("kelvin");
+    await click("[data-cut='2']");assert.match(await content("#kStatus"),/U2\.8/);
+    await click("#close");
     await click("[data-mark=J3]");await click("#rvFromPart");
     assert.match(await content(".rvResult"),/逐针定义一致/);
     await upload("#rvWireIn","examples/can_flipped.csv");
@@ -68,6 +78,9 @@ const check=async()=>{
     await snap("bom");await download("#rvSave","bom.zip");
     await click("#rvOnly");assert.equal(await q(".rvLocate").count(),1);
     await click("#rvClearBom");assert.equal(await q(".rvConflict").count(),0);
+    await click("[data-review=traces]");await click("#rvTraceZoom");
+    assert.match(await content(".rvTraceResult"),/16.69/);
+    await snap("traces");await click("#rvKelvin");await click("#close");
     await click("[data-review=diff]");await click("#rvSwap");await q("#rvFocus").waitFor();
     assert.match(await content(".rvPitch"),/5.08 → 2.50/);
     await snap("socket");await download("#rvSave","socket.zip");
@@ -101,6 +114,10 @@ const check=async()=>{
       assert.match(await content(".rvIssue"),/J3\.4.*CAN H\/L/);
       await upload("#rvLoad",input);
       assert.equal(await q("[data-difference]").count(),0);
+      await click("[data-review=traces]");
+      assert.equal(await q("#rvShunt").inputValue(),"");
+      await q("#rvShunt").selectOption("R8");
+      assert.match(await content(".rvTraceResult"),/U2.9/);await snap("external_traces");
       await click("[data-review=parts]");await upload("#rvBomIn","examples/bom_conflict.csv");
       assert.match(await content(".rvConflict"),/型号/);
       assert.equal(requests.length,n);
@@ -108,7 +125,7 @@ const check=async()=>{
       await click("#rvExit");assert.equal(await q(".rvConflict").count(),0);
     }
     for(const [w,h] of [[1366,768],[1100,720],[920,720],[768,980],[390,844],[360,760]]) {
-      for(const k of ["cable","parts","diff"]) {
+      for(const k of ["cable","parts","traces","diff"]) {
         await click("[data-review="+k+"]");await viewport(w,h);
         if([1366,360].includes(w)) await snap(k+w);
       }

@@ -154,7 +154,8 @@ $("close").onclick=()=>$("modal").close();
 $("help").onclick=()=>state.page==="review"?reviewHelp():dialog("三步生成分电板",`<h2>1　选方案，填电源</h2>
   <p>双路可以出 PCB。四路生成原理图和接线表。其他电压、支路数或自定义设备，请选通用规划。负载未知可暂时留空。</p>
   <h2>2　点板图，改接口</h2><p>点 J8、J10、J7 可直接换座。每换一次都会切换到相应封装、焊盘与铜形。切到顶层铜或底层铜可以检查走线，点放大泪滴逐个查看。按 Esc 返回。</p>
-  <h2>3　分清装配方式，生成文件</h2>
+  <h2>3　核对改板，再生成文件</h2>
+  <p>在改板复核里测试 CAN 错针、错料或比较两份 .epcb2。设计台下方点开尔文，可看到实际 Gerber 和两端虚拟去焊盘的结果。</p>
   <p>在接线与装配里改贴片或手焊分组。${data.offline?"单文件版直接下载 ZIP。双击仓库里的 start_robopower.cmd 可在本地计算完整评审文件。":"生成按钮会在 out 里新建目录，结果页可直接打开文件夹。"}</p>
   <p class="alert">载流与保护只做设计筛查。使用前须复核电气、装配、散热和故障保护。</p>`);
 $("portToggle").onclick=()=>socketPanel($("sockets").hidden);
@@ -201,6 +202,7 @@ document.querySelector(".settings").addEventListener("change",e=>{
 bindView();
 bindGuides();
 bindReview();
+$("kelvin").onclick=showKelvin;
 renderSettings(data.plan);
 renderSettings(clone(data.base));
 if(!data.offline) {
