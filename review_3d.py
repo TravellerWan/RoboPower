@@ -1,40 +1,24 @@
 """双路 PCB 装配评审版的生成和原生复检。"""
 import argparse
-import shutil
-import tempfile
-import time
+from eda_session import call, review_copy
 from pathlib import Path
 from dual_audit import audit_pair
 from board_review import make_board
 from robopower import load, save, generate
-from verify import ROOT, call, expected, parse_net
+from verify import ROOT, expected, parse_net
 
 
 def validate_board(folder):
     target = folder / "project"
     links = load(folder / "models.json")
     pins = load(folder / "design.json")["pins"]
-    cache = ROOT / ".cache"
-    cache.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=cache) as temp:
-        copy = shutil.copytree(target, Path(temp) / "review")
-        index, = copy.glob("*.eprj3")
-        audit = {}
-        for pattern in ("*.ecfg", "*.esch2", "*.epcb2"):
-            file, = copy.rglob(pattern)
-            result = call("format", "validate", "--file", file)
-            if not result["ok"] or result["summary"]["error"] or result["summary"]["warning"]:
-                raise ValueError(result["problems"][:3])
-            audit[file.name] = result["summary"]
-        sid = call("open", "--path", index, "--headless")["sessionId"]
-        try:
-            time.sleep(3)
-            session = next(s for s in call("session","list") if s["sessionId"] == sid)
-            if not session["headless"] or session["origin"] != "cli" or Path(session["path"]) != index:
-                raise RuntimeError("校验副本会话不一致")
-            data = call("invoke", "--session", sid, "--code-file", ROOT/"check_board.js", "--timeout", 70000)
-        finally:
-            call("session","close","--session",sid)
+    with review_copy(target) as (sid, audit, version):
+        data = call("invoke", "--session", sid, "--code-file", ROOT/"check_board.js", "--timeout", 70000)
+    check_readback(folder, data, pins, links, audit, version)
+
+
+def check_readback(folder, data, pins, links, audit, version):
+    data["version"] = version
     audit_result = audit_pair(data["sch_net"],data["pcb_net"])
     data["independent_wiring"] = audit_result
     for kind in ("sch_net","pcb_net"):
@@ -45,6 +29,11 @@ def validate_board(folder):
     data["missing"] = [ref for ref,m in links.items()
                        if (data["models"].get(ref) or {}).get("uuid") != m["3D Model"].split("|")[0]]
     save(folder/"checks.json",data)
+    copper = data["copper"]
+    if copper["ratlines"] or copper["more"]:
+        raise ValueError("存在未完成的飞线")
+    if ((folder/"copper.json").exists() or copper["boundaries"]) and (copper["boundaries"],copper["fills"])!=(2,2):
+        raise ValueError("未从保存的工程读回完整覆铜")
     checks = data["pcb_drc"]
     if (not audit_result["passed"] or data["missing"] or data["sch_drc"]!=[] or checks["state"]!="passed" or
             checks["totalCount"] or checks["failedItems"] or not data["sch_net_match"] or

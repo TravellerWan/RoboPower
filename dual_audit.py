@@ -70,7 +70,7 @@ def compare(text):
 
 
 def audit_pair(sch, pcb):
-    result = {"scope":"RoboPower dual Rev B", "physical_harness_checked":False,
+    result = {"scope":"RoboPower dual Rev B/C", "physical_harness_checked":False,
               "hardware_released":False, "files":{}}
     for name, content in (("sch_net", sch), ("pcb_net", pcb)):
         try:

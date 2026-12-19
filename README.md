@@ -4,11 +4,22 @@
 
 首个场景是 24 V 电机支路和共享 CAN。按输入配置生成可编辑原理图、线束接线表和材料清单，回读嘉立创专业版网表核对改版结果。此仓库从立项审核通过后开始。所有演示参数仅用于软件测试。
 
-![双路分电板装配评审](docs/validation/view.png)
+![双路分电板 Rev C 装配评审](docs/validation/rev_c.png)
 
 [目标验收表](docs/validation/README.md) · [PCB 俯视图](docs/validation/top.png) · [原生检查数据](docs/validation/checks.json) · [硬件待核实项](docs/validation/hardware_review.json)
 
 **仅供软件和装配评审。** 当前未验证实物载流、故障切断和回馈吸收，不能据此直接投产、上电或穿戴。
+
+## Rev C · 双路分电板评审包
+
+[导出与复验说明](docs/rev_c.md) · [原生检查摘要](docs/validation/rev_c.json) · [装配俯视图](docs/validation/rev_c_top.png)
+
+~~~powershell
+python build_review.py out/dual_rev_c_fit
+python build_review.py out/dual_rev_c_fit --offline-check
+~~~
+
+首条命令从空目录创建独立双路工程、重铺并回读两层接地铜、检查接线和 DRC，导出 14 份评审文件。第二条命令在无编辑器的环境复核文件。请保留完整目录。目标已存在时自动拒绝写入。
 
 ## 来源与范围
 
@@ -20,7 +31,7 @@
 
 运行 `python dual_audit.py out/my_dual` 可离线检查已有双网表。双路 PCB 复检也自动执行此项。检查规则直接按功能写入 dual_audit.py，不读取生成器的引脚表。仅适用于当前双路 Rev B。
 
-## 双路 3D 装配评审版
+## 双路 3D 基础版（无覆铜和安装孔）
 
 在已启动嘉立创专业版的环境运行下列命令，在新目录重建 120 × 82 mm 的双层评审板，自动对副本执行源文件、网表、模型 UUID、原理图和 PCB DRC 检查。
 

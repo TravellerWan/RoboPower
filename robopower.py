@@ -51,7 +51,9 @@ def generate(spec, harness, dest, previous=None):
     n = spec["branches"]
     project = Project("RoboPower_"+str(n))
     note = project.page.annotate
-    note(f"ROBOPOWER    /    {n} CHANNELS     +     CAN                               {spec['voltage']} V     /     CONCEPT",30,25,18)
+    note(f"ROBOPOWER     /     {n} BRANCHES     +     CAN                 {spec['voltage']} V   DC",30,28,21)
+    note("7S     /     DUAL POWER AND CONTROL     /     EVALUATION" if n == 2 else
+         "7S     /     QUAD POWER AND CONTROL     /     EVALUATION",1120,28,16)
     budget = review["current_budget"]
     pack = budget["battery"]
     note(f"01    INPUT   /   {pack['series']}S   {pack['capacity_ah']} Ah   {pack['budget_a']} A TOTAL",30,80,13)
@@ -59,8 +61,8 @@ def generate(spec, harness, dest, previous=None):
     note("BATTERY-SIDE BUDGET   /   NOT A CURRENT LIMIT",30,880,12)
     note(f"Motors {budget['motor_budget_a']:g} A total     /     {budget['per_branch_budget_a']:g} A per branch if equal",30,917,12)
     note(f"5 V supply input reserve {budget['aux_input_reserve_a']:g} A     /     Headroom {budget['headroom_a']:g} A",30,954,12)
-    note("02    BRANCH PROTECTION",380,80,13)
-    note("03    MOTOR HARNESS",730,80,13)
+    note("03    BRANCH FUSES",735,80,13)
+    note("04    MOTOR HARNESS",1095,80,13)
     items = {}
     def add(ref,part,labels,nets,x,y):
         if ref=="U1":
@@ -78,7 +80,9 @@ def generate(spec, harness, dest, previous=None):
             package=footprint("RADIAL_5",[(i*2.5,0,2,2,1) for i in (-1,1)])
         elif ref in ("F0","F1","F2","F3","F4"):
             package=footprint("DC_LINK_EXT",[(i*5,0,5,5,3) for i in (-1,1)])
-        elif ref in ("C3","C4","R1","D1"):
+        elif ref == "D1":
+            package=footprint("SOD123_D1",[(i*1.5,0,1.4,1.8,0) for i in (-1,1)])
+        elif ref in ("C3","C4","R1"):
             package=footprint("SMD_1206",[(i*1.5,0,1.4,1.8,0) for i in (-1,1)])
         elif ref in ("J1","J9"):
             package=footprint("DC_WIRE_10",[(i*5,0,6,6,3) for i in (-1,1)])
@@ -88,7 +92,9 @@ def generate(spec, harness, dest, previous=None):
         elif ref.startswith("F"):
             package = footprint("F_1206",[(i*1.5,0,1.4,1.8,0) for i in (-1,1)])
         else:
-            package = footprint("C_0805",[(i,0,1.1,1.4,0) for i in (-1,1)])
+            package = footprint("R_0805" if ref.startswith("R") else "C_0805",[(i,0,1.1,1.4,0) for i in (-1,1)])
+        if ref in ("F1","F2","F3","F4","J3","J4","J5","J6"):
+            x = 880 if ref.startswith("F") else 1240
         project.add(ref,part,labels,nets,x,y,package)
         items.setdefault(part,[]).append(ref)
     add("J1","XT60_M_LEAD",["+","-"],["RAW","GND"],185,165)
@@ -102,7 +108,14 @@ def generate(spec, harness, dest, previous=None):
         add("F"+str(i),"FUSE_TBD",["IN","OUT"],["VBUS",rail],525,y)
         add(ref,spec["connector"],spec["pinout"],nets,880,y)
         rows.extend([[ref,k,role,net] for k,(role,net) in enumerate(zip(spec["pinout"],nets),1)])
-    note("TEST ONLY    /    Verify fuses, return path, CAN termination and harness before use.",30,1050,12)
+    note("WIRING   /   SIGNAL     J2       MOTOR",748,834,13)
+    note("CAN_H                    1               4",748,868,12)
+    note("CAN_L                    2               3",748,901,12)
+    note("GND                       3               2",748,934,12)
+    note("J8     5 V  /  GND     .     CONTROL ONLY",1100,834,13)
+    note("J7     SENSE  /  GND     .     VBUS / 19",1100,871,12)
+    note("J9     VBUS  /  GND      .     EXTERNAL BRAKE",1100,905,12)
+    note("EVALUATION ONLY    /    CHECK FUSE RATINGS, POLARITY, BREAKING CAPACITY AND REGENERATION BEFORE USE",30,1050,12)
     report = dict(review=review,config=spec,harness=harness,candidate=status,bom=items,pins=project.pins,wiring=rows)
     if previous:
         old = load(previous/"design.json")

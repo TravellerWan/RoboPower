@@ -26,11 +26,11 @@ def pack_review(data, limits):
 
 
 def add_power(add, note):
-    note("04    INPUT  /  REVERSE + SURGE",1090,80,13)
+    note("02    REVERSE  /  SURGE",390,80,13)
     note("05    CONTROL  /  5 V",1450,80,13)
     note("06    CAN  /  TRANSIENTS",1810,80,13)
     def branch(ref, part, pins, nets, col, row):
-        add(ref,part,pins.split(),nets.split(),1240+360*col,175+row*125)
+        add(ref,part,pins.split(),nets.split(),(525 if col == 0 else 1240+360*col),175+row*125)
     branch("F0","MAIN_DC_TBD","IN OUT","RAW FUSED",0,0)
     branch("Q1","PMOS_80V_TBD","G D S","GATE FUSED VBUS",0,1)
     branch("R1","47k_1206","1 2","GATE GND",0,2)

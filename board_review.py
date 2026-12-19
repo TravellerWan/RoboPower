@@ -13,7 +13,31 @@ def mil(x):
     return round(x/0.0254,5)
 
 
-def make_board(folder, stack, models):
+MOUNTS = ((5,5),(115,5),(5,77),(115,77))
+
+
+def add_mechanical(pcb):
+    # M3 装配预留。孔位未与实际机构核对。两个铜面留出直径 8 mm 的退让区域。
+    for i,(x,y) in enumerate(MOUNTS,1):
+        pcb.emit("PAD",key(f"m3_{i}"),groupId=0,netName="",layerId=12,
+                 num="",centerX=mil(x),centerY=mil(y),padAngle=0,
+                 hole=dict(holeType="ROUND",width=mil(3.2),height=mil(3.2)),
+                 defaultPad=dict(padType="ELLIPSE",width=mil(3.2),height=mil(3.2)),
+                 specialPad=[],padOffsetX=0,padOffsetY=0,relativeAngle=0,plated=False,
+                 padType="NORMAL",topSolderExpansion=2,bottomSolderExpansion=2,
+                 topPasteExpansion=None,bottomPasteExpansion=None,locked=False,zIndex=-1,
+                 connectMode=None,spokeSpace=None,spokeWidth=None,spokeAngle=None,padLen=0)
+    # 两层外轮廓均对角部作矩形退让，避免把未验证的金属紧固件接入铜面。
+    outline = [(10,1),(110,1),(110,10),(119,10),(119,72),(110,72),
+               (110,81),(10,81),(10,72),(1,72),(1,10),(10,10),(10,1)]
+    polygon = [mil(10),mil(1),"L"]+[mil(v) for pt in outline[1:] for v in pt]
+    for layer in (1,2):
+        pcb.emit("POUR",key(f"gnd_plane_{layer}"),**BASE,layerId=layer,netName="GND",
+                 name=f"GND_L{layer}",order=layer-1,width=.2,path=[polygon],
+                 pourType=dict(pourType="SOLID",fineness=mil(.25)),keepIsland=False)
+
+
+def make_board(folder, stack, models, rev_c=False):
     project=folder/"project"
     path,=project.glob("*.eprj3")
     info=load(path)
@@ -43,7 +67,7 @@ def make_board(folder, stack, models):
         pcb.emit("NET",compact(["NET",net]),netType=None,specialColor=None,retLine=True,
                  differentialName=None,isPositiveNet=False,equalLengthGroupName=None)
     coords=dict(J1=(14,48),F0=(14,59),Q1=(26.46,59),J9=(14,30),
-                F1=(60,59),F2=(91,59),J3=(65,73),J4=(96,73),J2=(45,73),
+                F1=(60,59),F2=(86,59),J3=(65,73),J4=(91,73),J2=(45,73),
                 JP1=(22,73),R2=(28.08,67),D3=(38.1,66),C2=(42.5,42),
                 D1=(30.5,54.5),R1=(23.7,54.5),D2=(31,43),
                 C1=(30,37),F7=(34,29),C3=(48,29),U1=(55,22),
@@ -68,6 +92,8 @@ def make_board(folder, stack, models):
                      fontSize=38,x=None,y=None,key=k,value=data[k],keyVisible=False,valueVisible=False,locked=False,zIndex=-1)
     pcb.emit("POLY",**BASE,layerId=11,netName="",width=6,
              path=["R",0,mil(82),mil(120),mil(82),0,0],polyType="BOARD_OUTLINE")
+    if rev_c:
+        add_mechanical(pcb)
     def route(net,width,*points,layer=1):
         for (x,y),(u,v) in zip(points,points[1:]):
             pcb.emit("LINE",**BASE,layerId=layer,netName=net,width=mil(width),
@@ -84,10 +110,10 @@ def make_board(folder, stack, models):
     route("VBUS",4.4,(27.2,50),(86,50))
     route("VBUS",2.6,(27.2,50),(24,46.8),(24,38),(21,35),(14,35),(9,30))
     route("GND",3,(19,40),(19,30),layer=2)
-    for x in (55,86):
+    for x in (55,81):
         route("VBUS",3.7,(x,50),(x,59))
     route("PWR_1",3.4,(65,59),(65,73))
-    route("PWR_2",3.4,(96,59),(96,73))
+    route("PWR_2",3.4,(91,59),(91,73))
     # CAN 主干在电机供电处成对换层，端子支线分别引出。
     for net,y,pin in [("CAN_H",65,3),("CAN_L",67,2)]:
         x=45 if net=="CAN_H" else 50.08
@@ -95,7 +121,7 @@ def make_board(folder, stack, models):
             via(net,x,y)
         route(net,.32,(x,73),(x,y),layer=2 if net=="CAN_H" else 1)
         route(net,.32,(39.2,y),(45 if net=="CAN_H" else 50.08,y),(62,y))
-        for cx in (65,96):
+        for cx in (65,91):
             for dx in (-3,3):
                 via(net,cx+dx,y)
             route(net,.32,(cx-3,y),(cx+3,y),layer=2)
@@ -105,15 +131,15 @@ def make_board(folder, stack, models):
                 via(net,end,y)
             route(net,.32,(end,y),(end,73),layer=2 if net=="CAN_H" else 1)
             if cx==65:
-                route(net,.32,(end,y),(93,y))
+                route(net,.32,(end,y),(88,y))
     route("CAN_H",.3,(39.2,65),(22,65),(22,73))
     route("CAN_L",.3,(39.2,67),(29.08,67))
     route("TERM",.3,(27.08,67),(27.08,73))
     via("GND",35.5,66)
     route("GND",.38,(37,66),(35.5,66))
     route("GND",.5,(35.5,66),(35.5,54),layer=2)
-    route("GND",3.1,(19,48),(23.5,48),(23.5,54),(101.08,54),layer=2)
-    for x in (55.16,70.08,101.08):
+    route("GND",3.1,(19,48),(23.5,48),(23.5,54),(96.08,54),layer=2)
+    for x in (55.16,70.08,96.08):
         if x==55.16:
             route("GND",.8,(59,54),(59,62),(55.16,65.84),(55.16,73),layer=2)
         else:
@@ -152,13 +178,18 @@ def make_board(folder, stack, models):
     route("GND",.5,(99.08,23),(99.08,9))
     route("GND",.8,(81.08,16),(99.08,16),(99.08,9),layer=2)
     labels=[(14,41,"J1   +   XT60   -"),(14,64,"F0  MAIN"),(30,64,"Q1"),(14,24,"J9  BRAKE"),
-            (60,54,"F1  EXT"),(91,54,"F2  EXT"),(72.62,80,"J3    +   -   L   H"),
-            (103.62,80,"J4    +   -   L   H"),(50,80,"J2    H   L   G"),(24,80,"JP1  END"),
+            (60,54,"F1  EXT"),(86,54,"F2  EXT"),(72.62,80,"J3    +   -   L   H"),
+            (98.62,80,"J4    +   -   L   H"),(50,80,"J2    H   L   G"),(24,80,"JP1  END"),
             (28,69,"R2"),(38,63,"D3"),(42.5,35,"C2  + / -"),(30,52.6,"D1 K"),(24,52.6,"R1"),
             (31,47,"D2"),(30,35,"C1"),(34,27,"F7"),(48,31,"C3"),(57.5,15,"U1  DC/DC"),
             (66,26,"C4"),(75,24,"F8"),(78.5,2,"J8   5V   G"),(91,31,"R3"),(95,25,"R4"),
             (95,19,"C5"),(96.5,2,"J7  ADC  G"),(25,18,"R O B O P O W E R"),
             (25,13,"7S    /    DUAL    /    CAN"),(25,8,"REV B    -    EVALUATION ONLY")]
+    if rev_c:
+        labels=[(x,y,label.replace("REV B","REV C")) for x,y,label in labels]
+        labels.extend([(73,43,"PWR1   /   PWR2      8 A TOTAL BUDGET"),
+                       (76,38,"7S ONLY     20 - 29.4 V      CTRL 5 V"),
+                       (9,35.5,"+"),(19,35.5,"-"),(9,53,"+"),(19,53,"-")])
     for x,y,label in labels:
         pcb.emit("STRING",**BASE,**FONT,x=mil(x),y=mil(y),text=label,fontSize=mil(2 if y==18 else 1.05))
     (project/"pcb").mkdir()

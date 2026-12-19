@@ -1,0 +1,102 @@
+{
+  "outline_mm": [
+    120,
+    82
+  ],
+  "gerber_files": 14,
+  "npth_mm": 3.2,
+  "mounts": [
+    [
+      5.0,
+      5.0
+    ],
+    [
+      115.0,
+      5.0
+    ],
+    [
+      5.0,
+      77.0
+    ],
+    [
+      115.0,
+      77.0
+    ]
+  ],
+  "copper_layers": 2,
+  "probe_refs": 27,
+  "mechanical": {
+    "j4_body_bbox_mm": [
+      87.86,
+      67.312,
+      108.781,
+      77.912
+    ],
+    "j4_to_hole_center_mm": 6.219,
+    "screen_radius_mm": 4.0,
+    "physical_fit_checked": false
+  },
+  "ipc_pins": 62,
+  "ipc_nets": 14,
+  "bom_refs": 27,
+  "placement_refs": 27,
+  "mechanical_pads_on_U1": 2,
+  "materials": {
+    "candidate": 7,
+    "manual": 4,
+    "unverified": 11,
+    "external": 5,
+    "conflict": 0
+  },
+  "revision": "C",
+  "release_for_production": false,
+  "version": "4.1.128.eafc08c8",
+  "timestamp": "2026-12-19T15:58:10.094590+08:00",
+  "exports": [
+    "assembly.step",
+    "assembly_obj.zip",
+    "board.dxf",
+    "board.pdf",
+    "bom.csv",
+    "bom.xlsx",
+    "flying_probe.zip",
+    "gerber_review.zip",
+    "netlist.ipc",
+    "odb_review.tgz",
+    "positions.csv",
+    "positions.xlsx",
+    "schematic.png",
+    "schematic.svg"
+  ],
+  "board": {
+    "boundaries": 2,
+    "fills": 2,
+    "ratlines": 0,
+    "more": false
+  },
+  "models": 22,
+  "sch_drc": [],
+  "pcb_drc": {
+    "state": "passed",
+    "totalCount": 0,
+    "failedItems": 0,
+    "violations": [],
+    "checkedAt": 1797667027218
+  },
+  "independent_wiring": {
+    "scope": "RoboPower dual Rev B/C",
+    "physical_harness_checked": false,
+    "hardware_released": false,
+    "files": {
+      "sch_net": {
+        "errors": []
+      },
+      "pcb_net": {
+        "errors": []
+      }
+    },
+    "passed": true,
+    "net_count": 14,
+    "pin_count": 62
+  }
+}

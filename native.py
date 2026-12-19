@@ -50,13 +50,16 @@ class SheetFile:
             self.emit("TEXT", color="#15566B", align="LEFT_MIDDLE", **values)
 
 
-def symbol_data(name, labels, prefix, package=None, graphic=None):
+def symbol_data(name, labels, prefix, package=None):
     # 引脚按数据手册的编号排列，左侧向下，右侧向上。
     sym = SheetFile("SYMBOL", name, description="", tags=[], docType=2)
     sym.emit("CANVAS", "CANVAS", originX=0, originY=0)
     small = len(labels) == 2 and prefix in ("R", "C", "D", "F")
     half = (len(labels) + 1) // 2
     width, height = (20, 7) if small else (55, (half-1)*15+15)
+    # 小器件引脚固定在十单位网格上，外框为符号留出极性标记空间。
+    if small:
+        height = 16
     part = sym.emit("PART", BBOX=[-width, -height, width, height], title="")
     def shape(pts):
         sym.emit("POLY", partId=part, groupId="", locked=False, zIndex=len(sym.lines),
@@ -64,16 +67,29 @@ def symbol_data(name, labels, prefix, package=None, graphic=None):
                  strokeStyle="SOLID", fillColor=None, strokeWidth=1, fillStyle="NONE",
                  startShape=None, endShape=None)
     if small and prefix == "C":
-        for side in [-1,1]:
-            shape([(side*19,0),(side*4,0)])
+        for side in (-1,1):
+            shape([(side*20,0),(side*4,0)])
             shape([(side*4,-10),(side*4,10)])
+        if labels[0]=="+":
+            shape([(-15,-9),(-9,-9)])
+            shape([(-12,-12),(-12,-6)])
     elif small and prefix == "D":
-        shape([(-19,0),(-9,0),(-9,10),(-9,-10),(-9,0),(9,10),(9,-10),(-9,0)])
-        shape([(9,0),(19,0)])
+        if "TVS" in name:
+            # 双向 TVS 使用对称反串符号。
+            shape([(-20,0),(-13,0),(-13,-9),(0,0),(-13,9),(-13,0)])
+            shape([(20,0),(13,0),(13,-9),(0,0),(13,9),(13,0)])
+            shape([(-4,-9),(0,-9),(0,9),(4,9)])
+        else:
+            shape([(-20,0),(-8,0)])
+            shape([(-12,-9),(-8,-9),(-8,9),(-4,9)])
+            shape([(-8,0),(8,-9),(8,9),(-8,0)])
+            shape([(8,0),(20,0)])
+    elif small:
+        shape([(-20,-7),(20,-7),(20,7),(-20,7),(-20,-7)])
+        if prefix=="F":
+            shape([(-20,0),(20,0)])
     else:
         shape([(-width,-height),(width,-height),(width,height),(-width,height),(-width,-height)])
-        if prefix == "F":
-            shape([(-width,0),(width,0)])
     points = []
     for n,label in enumerate(labels):
         side = -1 if n < half else 1

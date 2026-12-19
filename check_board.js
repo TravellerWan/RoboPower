@@ -9,8 +9,13 @@ await show_one(await eda.dmt_Schematic.getAllSchematicPagesInfo())
 const sch_net = await eda.sch_Netlist.getNetlist("Protel2")
 const sch_drc = await eda.sch_Drc.check(true,false,true)
 await show_one(await eda.dmt_Pcb.getAllPcbsInfo())
+const boundaries = await eda.pcb_PrimitivePour.getAll()
+const fills = await eda.pcb_PrimitivePoured.getAll()
+const ratlines = await eda.pcb_Document.getRatlines()
+const copper = {boundaries:boundaries.length, fills:fills.length,
+  ratlines:ratlines.total ?? ratlines.items.length, more:ratlines.hasMore}
 const pcb_net = await eda.pcb_Net.getNetlist("Protel2")
 const pcb_drc = await eda.pcb_Drc.checkDetailed()
 const components = await eda.pcb_PrimitiveComponent.getAll()
 const models = Object.fromEntries(components.map(c => [c.getState_Designator(),c.getState_Model3D()]))
-return {sch_net,sch_drc,pcb_net,pcb_drc,models}
+return {copper,sch_net,sch_drc,pcb_net,pcb_drc,models}
