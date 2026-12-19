@@ -14,7 +14,12 @@ FIXED = ROOT/"examples"
 HARNESS = ["VCC", "GND", "CAN_L", "CAN_H"]
 
 
-def package_for(ref, count):
+def package_for(ref, count, compact=False):
+    if compact:
+        if ref not in {"J7","J8","J10"} or count != (3 if ref == "J10" else 2):
+            raise ValueError("小间距焊盘仅限 J7/J8/J10")
+        return footprint(f"XH_250_{count}P_DRAFT", [(2.5*i,0,1.8,1.8,1.0) for i in range(count)])
+
     def pair(name, pitch, w, h, drill=0):
         return footprint(name, [(x*pitch/2,0,w,h,drill) for x in (-1,1)])
 
@@ -68,7 +73,7 @@ def write_table(path, headings, rows):
         w.writerows(rows)
 
 
-def generate(spec, harness, dest, previous=None):
+def generate(spec, harness, dest, previous=None, *, variant="D2"):
     if not isinstance(spec,dict) or not isinstance(harness,dict):
         raise ValueError("配置与线束基线须为对象")
     status = validate(spec,harness)
@@ -77,6 +82,16 @@ def generate(spec, harness, dest, previous=None):
     if "匹配" in status and spec["capacitor"]["rated_v"] != 100:
         raise ValueError("Rev D 的 C1、C8 指定 100 V / 0805")
     plan = connector_plan(spec)
+    from connectors import SIGNAL_ROLES, COMPACT_FAMILIES, DEFAULT_CONNECTOR_PLAN
+    if variant not in {"D2", "D3"}:
+        raise ValueError("未知设计版本")
+    compact = set()
+    for role, entry in plan["roles"].items():
+        if entry["board_family"] == DEFAULT_CONNECTOR_PLAN[role]["board_family"]:
+            continue
+        if variant != "D3" or entry["board_family"] != COMPACT_FAMILIES.get(role):
+            raise ValueError(role + " 板端未定义匹配封装，请从 D3 支持的板座中选择")
+        compact.add(SIGNAL_ROLES[role])
     review = screen(spec)
     review["installation"]=installation(spec,review)
     review["connectors"] = plan
@@ -85,7 +100,7 @@ def generate(spec, harness, dest, previous=None):
     n = spec["branches"]
     project = Project("RoboPower_"+str(n))
     note = project.page.annotate
-    note(f"ROBOPOWER    /    REV D2    /    {n} MOTOR OUTPUTS    +    CAN",35,34,21)
+    note(f"ROBOPOWER    /    REV {variant}    /    {n} MOTOR OUTPUTS    +    CAN",35,34,21)
     note(f"7S   3 Ah   10 A PACK     /     {spec['voltage']:g} V   CASE     /     DESIGN REVIEW ONLY",1350,34,16)
     items, rows, interfaces = {}, [], []
     for col, title in enumerate(("INPUT  /  SWITCH", "WINDOW  /  ENABLE", "MOTOR BUS", "HARNESSES",
@@ -93,7 +108,9 @@ def generate(spec, harness, dest, previous=None):
         note(f"0{col+1}    "+title,30+360*col,93,13)
     def add(col, row, ref, part, labels, nets):
         names, signals = labels.split(), nets.split()
-        project.add(ref,part,names,signals,185+360*col,190+row*127,package_for(ref,len(names)))
+        if ref in compact:
+            part += "_XH250"
+        project.add(ref,part,names,signals,185+360*col,190+row*127,package_for(ref,len(names), ref in compact))
         items.setdefault(part,[]).append(ref)
         if ref.startswith(("J","F")):
             interfaces.extend([ref,i,label,net] for i,(label,net) in enumerate(zip(names,signals),1))
@@ -166,9 +183,13 @@ def generate(spec, harness, dest, previous=None):
     note("REVIEW ONLY    /    PACK-SIDE FUSE, PRECHARGE, FAULT LATCH AND ENERGY ABSORPTION MUST BE VERIFIED BEFORE USE",
          35,1310,12)
 
-    report = dict(revision="D",design_variant="D2",review=review,config=spec,harness=harness,
+    report = dict(revision="D",design_variant=variant,review=review,config=spec,harness=harness,
                   candidate=status,bom=items,pins=project.pins,wiring=rows,interfaces=interfaces,
                   connector_plan=plan)
+    if variant == "D3":
+        report["compact_refs"] = sorted(compact)
+        report["review"]["open_items"].extend(
+            ref + " 为 2.50 mm 待核封装，无三维模型，需复核实物图纸和插拔方向" for ref in sorted(compact))
     if previous:
         old = load(previous/"design.json")
         report["change"] = dict(from_revision=old.get("revision","legacy"),

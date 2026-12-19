@@ -106,6 +106,10 @@ def make_board(folder, stack, models, rev_c=False, layout=None):
                  viaType="NORMAL",holeDiameter=mil(.4),viaDiameter=mil(.85),
                  topSolderExpansion=None,bottomSolderExpansion=None,unusedInnerLayers=[],propagationDelay=0)
     labels=layout.draw(route,via) if layout else previous_layout(route,via,rev_c)
+    if layout and hasattr(layout,"silk"):
+        for (x,y),(u,v),width in layout.silk():
+            pcb.emit("LINE",**BASE,layerId=3,netName="",width=mil(width),
+                     startX=mil(x),startY=mil(y),endX=mil(u),endY=mil(v))
     for x,y,label,size in labels:
         pcb.emit("STRING",**BASE,**FONT,x=mil(x),y=mil(y),text=label,fontSize=mil(size))
     (project/"pcb").mkdir()

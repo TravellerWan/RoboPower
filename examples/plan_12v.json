@@ -1,0 +1,9 @@
+{
+  "mode": "plan",
+  "voltage": 12,
+  "supply_a": 10,
+  "reserve_a": 2,
+  "branches": 4,
+  "branch_dc_a": 1.5,
+  "labels": ["左前轮","右前轮","左后轮","右后轮"]
+}

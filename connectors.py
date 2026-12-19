@@ -154,6 +154,15 @@ CONNECTOR_FAMILIES = {
 }
 
 
+SIGNAL_ROLES = {"control_5v": "J8", "motor_io": "J10", "adc": "J7"}
+COMPACT_FAMILIES = {role: f"XH_{role.upper()}_BOARD" for role in SIGNAL_ROLES}
+for _role, _name in COMPACT_FAMILIES.items():
+    CONNECTOR_FAMILIES[_name] = dict(
+        title=f"XH {len(ROLE_PINS[_role])}P 2.50 mm 直立板座候选", kind="board_terminal",
+        locking=True, pitch_mm=2.50, pins=ROLE_PINS[_role], no_dupont=True,
+        notes="需核实直立方向、定位筋、插拔保持力、针脚和孔径。无已绑定 3D 模型。")
+
+
 DEFAULT_CONNECTOR_PLAN = {
     "battery": {"board_family": "XT60_BOARD_WIRE", "field_family": "XT60_FIELD"},
     "motor": {"board_family": "KF128_4P_5.08_BOARD", "field_family": "AMASS_XT30_2P2_FIELD"},
@@ -183,6 +192,8 @@ def validate_family(name, role, side):
     pins = tuple(family.get("pins", ()))
     if side not in ("board", "field"):
         raise ValueError("接口侧必须是 board 或 field")
+    if name in COMPACT_FAMILIES.values() and side != "board":
+        raise ValueError("2.50 mm 板座仅可用于板端")
     if pins and pins != wanted:
         raise ValueError(f"{role} 的 {name} 脚位与逻辑脚位不一致")
     if role in ("battery", "motor", "brake") and not family.get("no_dupont", False):
