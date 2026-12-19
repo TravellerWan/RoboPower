@@ -4,6 +4,12 @@
 
 首个场景是 24 V 电机支路和共享 CAN。按输入配置生成可编辑原理图、线束接线表和材料清单，回读嘉立创专业版网表核对改版结果。此仓库从立项审核通过后开始。所有演示参数仅用于软件测试。
 
+![双路分电板装配评审](docs/validation/view.png)
+
+[目标验收表](docs/validation/README.md) · [PCB 俯视图](docs/validation/top.png) · [原生检查数据](docs/validation/checks.json) · [硬件待核实项](docs/validation/hardware_review.json)
+
+**仅供软件和装配评审。** 当前未验证实物载流、故障切断和回馈吸收，不能据此直接投产、上电或穿戴。
+
 ## 来源与范围
 
 参赛前已在个人分电板预研中实践嘉立创 CLI、文件格式与网表核对。这里独立实现配置、生成、变更比较与校验，不包含旧工程或历史。格式依据本机专业版 doc format、doc api 和个人预研经验。AI 辅助编码，核心不依赖模型服务。没有台架或实物验收结论。

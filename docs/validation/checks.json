@@ -1,0 +1,167 @@
+{
+  "fitted": true,
+  "sch_drc": [],
+  "pcb_drc": {
+    "state": "passed",
+    "totalCount": 0,
+    "failedItems": 0,
+    "violations": [],
+    "checkedAt": 1797663547445
+  },
+  "sch_net_match": true,
+  "pcb_net_match": true,
+  "files": {
+    "RoboPower_Dual.epcb2": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "RoboPower_2.ecfg": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "RoboPower_2_01.esch2": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    }
+  },
+  "models": {
+    "J1": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87"
+    },
+    "J2": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "77898284e47947d786034f2d0e962b20",
+      "name": "CONN-TH_3P-P5.08_KF128-5.08-3P-A"
+    },
+    "C1": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "1ba041120af144c991958decab20d241",
+      "name": "C0805_L2.0-W1.3-H1.3"
+    },
+    "F0": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87"
+    },
+    "Q1": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "61b625ab855b4726be53be943295af7a",
+      "name": "TO-220-3_L9.9-W4.5-P2.54-L"
+    },
+    "R1": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "89a1f13db2384da588040e0b3c55bf66",
+      "name": "R1206_L3.2-W1.6-H0.6"
+    },
+    "D1": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "ad7e39f9e5534b3c96ffdc5532ebb493",
+      "name": "SOD-123_L2.7-W1.6-H1.4-LS3.7"
+    },
+    "D2": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "05c2c62ba4d6423598e37500421c877c",
+      "name": "SMC_L6.9-W5.9-H2.1-LS7.9"
+    },
+    "J9": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87"
+    },
+    "C2": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "f8cda42f09da4b8bb9bb8bc1bcb9e253",
+      "name": "CAP-TH_BD10.0-P5.00-D0.6-FD_7"
+    },
+    "F7": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "f1628daad26847a79b887277a2bc8541",
+      "name": "F1206_L3.2-W1.7-H0.6"
+    },
+    "C3": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "e4be705b945545a48e666415e3682bd8",
+      "name": "C1206_L3.2-W1.6-H1.3"
+    },
+    "U1": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "70ca88251e414ac5953fd60bb330e06f",
+      "name": "PWRM-TH_TSR1-4850WI"
+    },
+    "C4": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "e4be705b945545a48e666415e3682bd8",
+      "name": "C1206_L3.2-W1.6-H1.3"
+    },
+    "F8": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "f1628daad26847a79b887277a2bc8541",
+      "name": "F1206_L3.2-W1.7-H0.6"
+    },
+    "J8": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "6f7a1f746b984135becb5f1dfffd0b0d",
+      "name": "CONN-TH_EX2EDGVC-5.08-2P"
+    },
+    "D3": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "c62791f0466c4ae2a892c056b845b0ca",
+      "name": "SOT-23-3P_L2.9-W1.3-H1.0-LS2.4-P0.95"
+    },
+    "JP1": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "91ee0a7c4b69475886d36596bbdbca0c",
+      "name": "HDR-TH_2P-P5.08_C9900004333"
+    },
+    "R2": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "37a81e68749a4138bd2dfa6897b24b85",
+      "name": "R0805_L2.0-W1.3-H0.6"
+    },
+    "R3": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "37a81e68749a4138bd2dfa6897b24b85",
+      "name": "R0805_L2.0-W1.3-H0.6"
+    },
+    "R4": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "37a81e68749a4138bd2dfa6897b24b85",
+      "name": "R0805_L2.0-W1.3-H0.6"
+    },
+    "C5": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "1ba041120af144c991958decab20d241",
+      "name": "C0805_L2.0-W1.3-H1.3"
+    },
+    "J7": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "6f7a1f746b984135becb5f1dfffd0b0d",
+      "name": "CONN-TH_EX2EDGVC-5.08-2P"
+    },
+    "F1": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87"
+    },
+    "J3": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "49682f8373114b47bb4d3c9c63f560f3",
+      "name": "CONN-TH_4P-P5.08_KF129-5.08-4P"
+    },
+    "F2": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87"
+    },
+    "J4": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "49682f8373114b47bb4d3c9c63f560f3",
+      "name": "CONN-TH_4P-P5.08_KF129-5.08-4P"
+    }
+  },
+  "missing": []
+}

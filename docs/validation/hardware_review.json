@@ -1,0 +1,41 @@
+{
+  "released": false,
+  "current_budget": {
+    "battery": {
+      "series": 7,
+      "capacity_ah": 3,
+      "budget_a": 10,
+      "connector": "XT60-F"
+    },
+    "input_lead": "XT60-M",
+    "aux_input_reserve_a": 0.5,
+    "headroom_a": 1.5,
+    "motor_budget_a": 8.0,
+    "per_branch_budget_a": 4.0,
+    "bms_continuous_verified": false,
+    "load_data_complete": false,
+    "hardware_current_limit_verified": false
+  },
+  "pack_series": 7,
+  "assumed_max_cell_v": 4.2,
+  "input_v": 24,
+  "adc_nominal_v": 1.2632,
+  "motor_voltage_in_range": true,
+  "startup_policy": "欠压、通信丢失或故障后禁止自动使能，须确认母线稳定、机械支撑与人工复位",
+  "motor_dc_sum_a": null,
+  "motor_peak_sum_a": null,
+  "open_items": [
+    "branch_dc_a 未提供",
+    "branch_peak_a 未提供",
+    "peak_ms 未提供",
+    "control_5v_a 未提供",
+    "fault_a 未提供",
+    "regen_j 未提供",
+    "确认电池端 XT60 母头与板侧公头引线极性，核实 BMS 持续、峰值和充电规格",
+    "核实 5 V 支路电池侧预留及启动浪涌，预算检查不提供实际限流",
+    "核对反接管 VDS、VGS、SOA、I²R、热阻及预充",
+    "总支路保险分断与选择性、线规、连接器、双向载流和温升未核实",
+    "核对 TVS 箝位曲线、脉冲能量与制动泄放路径",
+    "CAN 线序、两端终端、共模、误码和示波器波形未测"
+  ]
+}
