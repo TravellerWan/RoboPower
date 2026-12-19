@@ -149,6 +149,9 @@ const Review = (() => {
       for(const n of counts.values()) if(n>0) minus+=n; else plus-=n;
       return {plus,minus};
     }
+    if(physical&&JSON.stringify(before.layout.outline)!==JSON.stringify(after.layout.outline)) {
+      config.push({name:"矩形板框 [X, Y, 宽, 高] mm",from:(before.layout.outline||[]).join(", "),to:(after.layout.outline||[]).join(", ")});
+    }
     const geometry=physical?Object.fromEntries(["tracks","holes","vias"].map(key=>[key,changes(before.layout[key],after.layout[key])])):null;
     return {added,removed,changed,config,commonPins,rewired,addedPins,removedPins,geometry};
   }

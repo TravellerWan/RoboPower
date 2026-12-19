@@ -25,6 +25,7 @@ from draft import CACHE, DEFAULT, ROOT, MOTOR_PLUGS, SIGNAL_HINTS, check_draft, 
 from production import PROFILES, HAND_THT, EXTERNAL
 from protection import screen
 from robopower import load
+from studio_evidence import review_data, review_board
 
 WEB=ROOT/"studio"
 OUT=ROOT/"out"
@@ -122,6 +123,8 @@ def sample(mode,bits,zip_data):
         target=Path(temp)/"case"
         view=draft_files(target,case_spec(mode,bits))
         item=preview_data(view)
+        if mode=="2":
+            item["board_source"]=review_board(target)
         if zip_data:
             item["download"]=base64.b64encode(archive(target)).decode("ascii")
             # 浏览器定制版只复用已生成并复查的原生工程目录，别带入基线的工况报告。
@@ -155,7 +158,7 @@ def bootstrap(offline=False):
     else:
         cases["2000"]=template("2","000")
         cases["4000"]=template("4","000")
-    return dict(offline=offline,cases=cases,base=DEFAULTS,plan=PLAN,roles=ROLES,
+    return dict(offline=offline,review=review_data(),cases=cases,base=DEFAULTS,plan=PLAN,roles=ROLES,
                 comparison=load(ROOT/"docs"/"validation"/"d3_comparison.json")["runs"],
                 presets=load(DEFAULT),compact_codes={SIGNAL_ROLES[r]:k for r,k in COMPACT_FAMILIES.items()},
                 titles=dict(TITLES,J5="电机 3",J6="电机 4",F3="电机 3 外接保险",F4="电机 4 外接保险"),
@@ -166,7 +169,7 @@ def bootstrap(offline=False):
 def render_page(offline=False, nonce=""):
     page=(WEB/"index.html").read_text(encoding="utf-8")
     page=page.replace("/* STYLE */",(WEB/"app.css").read_text(encoding="utf-8"))
-    js="\n".join((WEB/name).read_text(encoding="utf-8") for name in ("app.js","view.js","guides.js","actions.js"))
+    js="\n".join((WEB/name).read_text(encoding="utf-8") for name in ("app.js","view.js","guides.js","review_core.js","board_reader.js","actions.js"))
     page=page.replace("/* SCRIPT */",js)
     data=bootstrap(offline)
     data["nonce"]=nonce
