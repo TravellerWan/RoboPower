@@ -88,7 +88,7 @@ async function generate() {
         message("已导出电流规划与参数");
       } else {
         const blob=await offlineFiles(o);
-        const name="RoboPower_"+(o.mode==="2"?"D3K":"D3")+"_"+o.mode+"ch_"+bits()+".zip";
+        const name="RoboPower_"+(o.mode==="2"?"D3K2":"D3")+"_"+o.mode+"ch_"+bits()+".zip";
         fileDownload(name,blob,"application/zip");
         dialog("工程包已生成",`<p>浏览器将下载 ${name}。解压整个目录，用嘉立创 EDA 专业版打开 project 文件夹里的 .eprj3。</p>
           <p>${o.mode==="2"?"包含原理图、PCB、接线表和工艺清单。":"四路包含原理图和接线清单，尚无四路 PCB。"}</p>

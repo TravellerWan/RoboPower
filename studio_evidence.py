@@ -35,11 +35,11 @@ def review_data():
                       "功率": "2W" if ref == "R8" else "125mW"}
     validation = ROOT / "docs" / "validation"
     pictures = {tag: [base64.b64encode((validation / f"{tag.lower()}_tap_{cut}.png").read_bytes()).decode("ascii")
-                      for cut in range(3)] for tag in ("D3", "D3K")}
+                      for cut in range(3)] for tag in ("D3", "D3K2")}
     return dict(catalog=list(catalog.values()), specs=specs, pictures=pictures,
-                layout=json.loads((validation / "d3k_layout.json").read_text(encoding="utf8")),
-                fault=json.loads((validation / "d3k_fault.json").read_text(encoding="utf8")),
-                cut=json.loads((validation / "d3k_cut.json").read_text(encoding="utf8")),
+                layout=json.loads((validation / "d3k2_layout.json").read_text(encoding="utf8")),
+                fault=json.loads((validation / "d3k2_fault.json").read_text(encoding="utf8")),
+                cut=json.loads((validation / "d3k2_cut.json").read_text(encoding="utf8")),
                 harness=json.loads((examples / "harness.json").read_text(encoding="utf8")),
                 flipped=(examples / "can_flipped.csv").read_text(encoding="utf8"),
                 conflict=(examples / "bom_conflict.csv").read_text(encoding="utf8"))

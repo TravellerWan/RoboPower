@@ -13,7 +13,7 @@ from pathlib import Path, PurePosixPath
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-PAGE = "RoboPower_D3K.html"
+PAGE = "RoboPower_D3K2.html"
 CASES = {m + "".join(bits) for m in "24" for bits in product("01", repeat=3)}
 EXAMPLES = ("can_flipped.csv", "bom_conflict.csv", "harness.json", "mixed_robot.json")
 COMPARE = {"2000": "compare/A_default.epcb2", "2100": "compare/B_J8_XH.epcb2"}
@@ -83,7 +83,9 @@ def check_case(key, case):
         required = [".ecfg", ".esch2", ".eprj3"] + ([".epcb2"] if dual else [])
         if extensions != sorted(required):
             raise ValueError(key + " 原生文件数量或类型不符")
-        if dual and (case["layout_check"]["passed"] is not True or
+        if dual and (json.loads(z.read("geometry.json"))["corners"]["violations"] or
+                     case["facts"]["corners"]["violations"] != 0 or
+                     case["layout_check"]["passed"] is not True or
                      json.loads(z.read("layout_check.json")) != case["layout_check"]):
             raise ValueError(key + " 布线报告不匹配")
         assembled = []

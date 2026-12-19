@@ -1,14 +1,16 @@
 # RoboPower · 机器人分电板设计工具
 
-#嘉立创EDA AI生态热身赛　·　工具生态赛道　·　D3K
+#嘉立创EDA AI生态热身赛　·　工具生态赛道　·　D3K2
 
 **改了插座，原来的线束还能用吗？** RoboPower 能把两个版本的孔位叠在一起，逐脚对照网络，标出 CAN 接反和物料冲突。也能从 7S 双路模板生成可编辑的嘉立创 EDA 专业版工程、接线表和三份装配清单。
 
-**[下载免安装体验包 · 8.1 MB](https://raw.githubusercontent.com/TravellerWan/RoboPower/main/docs/validation/RoboPower_D3K_try.zip)**　·　[看 1 分 59 秒演示](docs/validation/d3k_demo.mp4)　·　[分段说明](docs/video_description.txt)　·　[用例和验收结果](docs/validation/README.md)　·　[开发记录](docs/d3k_log.md)
+**[下载免安装体验包 · 8.2 MB](https://raw.githubusercontent.com/TravellerWan/RoboPower/main/docs/validation/RoboPower_D3K2_try.zip)**　·　[看 1 分 59 秒演示](docs/validation/d3k2_demo.mp4)　·　[分段说明](docs/video_description.txt)　·　[用例和验收结果](docs/validation/README.md)　·　[开发记录](docs/d3k2_log.md)
 
-解压整个 [体验包](docs/validation/RoboPower_D3K_try.zip)，双击 **RoboPower_D3K.html**。在 Edge 上已验证，无需安装 Python、登录模型服务或上传板图。想编辑生成的原理图和 PCB，再使用嘉立创 EDA 专业版。
+解压整个 [体验包](docs/validation/RoboPower_D3K2_try.zip)，双击 **RoboPower_D3K2.html**。在 Edge 上已验证，无需安装 Python、登录模型服务或上传板图。想编辑生成的原理图和 PCB，再使用嘉立创 EDA 专业版。
 
-![首屏展示双路板，点 J3 查看线束，点下方开尔文查看 R8 的实际铜形](docs/validation/d3k_studio.png)
+![首屏展示双路板，点 J3 查看线束，点下方开尔文查看 R8 的实际铜形](docs/validation/d3k2_studio.png)
+
+[![D3K2 的取样、栅极、CAN 和回流改线对照](docs/validation/d3k2_turns.png)](docs/d3k2_log.md)
 
 ## 第一次用，试着找出三个问题
 
@@ -18,9 +20,9 @@
 |同一颗电容用在哪些位置|在 **改板复核 → 查料定位** 搜索 `C28233`，选中 C8，再试一次错料|C1、C8、C9 同料。给 C1 误绑另一颗电容后，容值、耐压、封装同时报警。撤下对照表恢复|
 |电流取样会不会把功率走线的压降也算进去|回 **设计台 → 开尔文**，点 **去掉 R8.1**，再点 **试一次盘外并线**|正常铜图上取样线与主干分开。错误示例中两者仍经红线连通。点 **移除红线再测**，观察恢复|
 
-|[逐针核线](docs/validation/d3k_wire.png)|[查料和定位](docs/validation/d3k_bom.png)|
+|[逐针核线](docs/validation/d3k2_wire.png)|[查料和定位](docs/validation/d3k2_bom.png)|
 |---|---|
-|![J3 的 CAN H 和 L 接反](docs/validation/d3k_wire.png)|![C1 对照料有三项冲突](docs/validation/d3k_bom.png)|
+|![J3 的 CAN H 和 L 接反](docs/validation/d3k2_wire.png)|![C1 对照料有三项冲突](docs/validation/d3k2_bom.png)|
 
 ## 改自己的板，或生成新工程
 
@@ -40,23 +42,23 @@
 |通用规划|自定义 1–8 路、电压、电流和预留量。逐路选 CAN、RS-485、UART 或仅供电，导出预算与接线任务，无电路图|
 |调整装配|默认嘉立创 SMT 加手焊和外接。双路基线为 30 个贴片候选、11 个手焊和 6 个外接位。C1 改手焊后变为 29、12、6|
 
-|[控制板接口换座](docs/validation/d3k_socket.png)|[从双路到四路](docs/validation/d3k_quad.png)|
+|[控制板接口换座](docs/validation/d3k2_socket.png)|[从双路到四路](docs/validation/d3k2_quad.png)|
 |---|---|
-|![两套孔位叠加，只修改 J8](docs/validation/d3k_socket.png)|![四路增加 6 个位号和 18 个脚](docs/validation/d3k_quad.png)|
+|![两套孔位叠加，只修改 J8](docs/validation/d3k2_socket.png)|![四路增加 6 个位号和 18 个脚](docs/validation/d3k2_quad.png)|
 
 ## 开尔文取样、泪滴和回流
 
 R8 是 8 mΩ 两端分流电阻。两根 0.23 mm 顶层细线分别从焊盘引到 U2 的 SENSE 和 VOUT。将 U2 上移 1 mm 并调整入盘后，中心线围成的回路从 25.60 缩小到 16.69 mm²，减少 **34.8%**。这项几何变化不能直接换算为测量精度。
 
-|[正常取样](docs/validation/d3k_kelvin.png)|[故意加上旁路](docs/validation/d3k_bypass.png)|
+|[正常取样](docs/validation/d3k2_kelvin.png)|[故意加上旁路](docs/validation/d3k2_bypass.png)|
 |---|---|
-|![默认双路实际顶层铜图](docs/validation/d3k_kelvin.png)|![红色模拟线只作用于图像副本](docs/validation/d3k_bypass.png)|
+|![默认双路实际顶层铜图](docs/validation/d3k2_kelvin.png)|![红色模拟线只作用于图像副本](docs/validation/d3k2_bypass.png)|
 
-默认双路在嘉立创 EDA 专业版 4.1.128 首次打开和重铺铜后均为 **0 项 DRC 违规、0 飞线**。两档 Gerber 与 IPC 检查未见开短路，CAN 全程顶层，最长一组 H/L 路径差 0.1901 mm。换座组合均做离线几何检查，改版后需重新运行原生检查。
+默认双路在嘉立创 EDA 专业版 4.1.128 首次打开和重铺铜后均为 **0 项 DRC 违规、0 飞线**。两档 Gerber 与 IPC 检查未见开短路，CAN 全程顶层，最长一组 H/L 路径差 0.0610 mm。换座组合均做离线几何检查，改版后需重新运行原生检查。
 
-![重铺后实际导出的上下两层铜形，均从正面透视](docs/validation/d3k_gerber.png)
+![重铺后实际导出的上下两层铜形，均从正面透视](docs/validation/d3k2_gerber.png)
 
-工作台可切顶底层、选网络、开关地铜显示和逐个放大 [88 个原生泪滴](docs/validation/d3k_drop.png)。普通折线直角或锐角为 0，另列 5 处焊盘或过孔上的垂直接入。电机合计 4.5 A 的同条件铜损试算从 D3 的 92.27 增至 D3K 的 92.60 mW，约增加 0.33 mW。详见 [工艺检查和代价](docs/d3k_log.md) 与 [试算数据](docs/validation/d3k_comparison.json)。
+工作台可切顶底层、选网络、开关地铜显示和逐个放大 [86 个原生泪滴](docs/validation/d3k2_drop.png)。对 325 段同层中心线检查焊盘、过孔、分支和交叉位置，直角和锐角共 0 处，最小夹角 108.43°。电机合计 4.5 A 的铜损试算从上一版 D3K 的 92.60 增至 92.93 mW，按未舍入数据增加约 0.34 mW。详见 [工艺检查和代价](docs/d3k2_log.md) 与 [试算数据](docs/validation/d3k2_comparison.json)。
 
 ## 电气和装配边界
 
@@ -80,7 +82,7 @@ python -m pip install --cache-dir .cache/pip --target .cache/deps -r requirement
 ~~~powershell
 $env:PYTHONPATH = "$PWD\.cache\deps"
 python replay.py
-python studio.py --offline out/RoboPower_D3K.html
+python studio.py --offline out/RoboPower_D3K2.html
 python trial_package.py out/try.zip
 python trial_package.py --check out/try.zip
 ~~~
@@ -89,6 +91,6 @@ python trial_package.py --check out/try.zip
 
 ## 来源和过程
 
-[开发过程](docs/d3k_log.md) · [命令与验收表](docs/validation/README.md) · [公开参考](docs/studio_research.md) · [D3 历史](docs/d3_log.md) · [D2 说明](docs/rev_d.md) · [早期实践](docs/legacy.md)
+[开发过程](docs/d3k2_log.md) · [命令与验收表](docs/validation/README.md) · [公开参考](docs/studio_research.md) · [D3 历史](docs/d3_log.md) · [D2 说明](docs/rev_d.md) · [早期实践](docs/legacy.md)
 
 项目需求来自外骨骼电控系统中的机器人供电和改板问题。立项审核通过后在独立仓库开发。此前已有 CLI、文件格式和网表核对实践，叠层规则来源及使用范围见历史记录。开发使用 Codex 辅助编程和测试。运行时使用本地模板与规则，未做外部模型兼容实测。未移入旧工程或旧 Git 历史，未分发个人资料、考试原件或厂商模型库。

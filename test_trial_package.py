@@ -51,7 +51,7 @@ class TrialPackageTest(unittest.TestCase):
             self.assertEqual(destination.read_bytes(), b"keep")
 
     def test_release(self):
-        package = ROOT / "docs" / "validation" / "RoboPower_D3K_try.zip"
+        package = ROOT / "docs" / "validation" / "RoboPower_D3K2_try.zip"
         self.assertEqual(len(verify(package)), 64)
 
 

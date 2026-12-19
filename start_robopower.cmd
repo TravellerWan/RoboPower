@@ -27,7 +27,7 @@ if not defined PYTHON_CMD (
 )
 if not defined PYTHON_CMD goto missing
 if /i "%MODE%"=="--check" (
-    %PYTHON_CMD% -c "import studio; data=studio.render_page(); print('RoboPower D3K OK',len(data))"
+    %PYTHON_CMD% -c "import studio; data=studio.render_page(); print('RoboPower D3K2 OK',len(data))"
     if errorlevel 1 exit /b 1
     exit /b 0
 )
@@ -38,6 +38,6 @@ exit /b
 echo 需要 Python 3.10 或更高版本和 Shapely。可在仓库目录执行
 echo python -m pip install --target .cache\deps -r requirements_studio.txt
 if /i "%MODE%"=="--check" exit /b 1
-echo 安装后重新运行本文件，也可以直接打开单文件版 RoboPower_D3K.html。
+echo 安装后重新运行本文件，也可以直接打开单文件版 RoboPower_D3K2.html。
 pause
 exit /b 1

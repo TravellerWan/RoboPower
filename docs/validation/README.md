@@ -1,40 +1,41 @@
-# RoboPower · D3K 验收表
+# RoboPower · D3K2 验收表
 
 #嘉立创EDA AI生态热身赛
 
-2026-12-19 UTC。[免安装体验包](RoboPower_D3K_try.zip) · [操作演示](d3k_demo.mp4) · [视频字幕](d3k_zh.srt) · [过程与局限](../d3k_log.md) · [回到首页](../../README.md)
+2026-12-19 UTC。[免安装体验包](RoboPower_D3K2_try.zip) · [操作演示](d3k2_demo.mp4) · [视频字幕](d3k2_zh.srt) · [过程与局限](../d3k2_log.md) · [回到首页](../../README.md)
 
 ## 三分钟核对
 
-解压体验包后双击 `RoboPower_D3K.html`。开始前可先看 [中文上手说明](../trial_start.txt)。检查样例均可在浏览器中复现。设计台导出工程，改板复核导出检查记录。
+解压体验包后双击 `RoboPower_D3K2.html`。开始前可先看 [中文上手说明](../trial_start.txt)。检查样例均可在浏览器中复现。设计台导出工程，改板复核导出检查记录。
 
 |用例|输入与预期|本次实际结果|
 |---|---|---|
 |A 双路|[默认 7S](../../examples/rev_d.json)，需两路电机、8 个电机脚、原生板图及三份清单|47 位号、118 脚、26 网。贴片 30，手焊 11，外接 6。默认双路通过原生重铺前后网表、DRC 和飞线检查|
-|B 四路|[四路样例](../../examples/quad_d3.json)，原有引脚网络保留，新增两路|53 位号、136 脚、16 个电机脚，新增 J5、J6、F3、F4、D7、D8。无四路 PCB。[改版结果](d3k_quad.png)|
+|B 四路|[四路样例](../../examples/quad_d3.json)，原有引脚网络保留，新增两路|53 位号、136 脚、16 个电机脚，新增 J5、J6、F3、F4、D7、D8。无四路 PCB。[改版结果](d3k2_quad.png)|
 |C 越界恢复|双路每路 2.8 A，超过 4.5 A 时应拦截。改回每路 1.5 A，控制板 0.45 A|5.6 A 被拒，3 A 恢复生成。另测 20 V 电机欠压，控制板辅助供电独立|
-|D 换座和分单|只换 J8，再单独将 C1 改手焊|[两套孔位叠加](d3k_socket.png)，5.08 → 2.50 mm，原 118 脚未改网。贴片 29、手焊 12、外接 6。八套板座组合做离线检查|
+|D 换座和分单|只换 J8，再单独将 C1 改手焊|[两套孔位叠加](d3k2_socket.png)，5.08 → 2.50 mm，原 118 脚未改网。贴片 29、手焊 12、外接 6。八套板座组合做离线检查|
 |E 混合支路|[24 V、8 A、预留 1.5 A](../../examples/mixed_robot.json)，四路分别填 2.2、2.2、0.35、0.25 A|可用 6.5 A，需求 5 A。第二路改为 5 A 提示超额 1.3 A。只输出规划|
-|F 逐针核线|在 J3 导入 [对调表](../../examples/can_flipped.csv)，再恢复[手写样例](../../examples/harness.json)|[识别 3、4 脚交叉](d3k_wire.png)，冲突 2 → 0。软件基线未用实物验证|
-|G 料号核对|搜索 C28233，导入 [错料表](../../examples/bom_conflict.csv)，撤下后复查|[同料高亮和三项冲突](d3k_bom.png)，C1 的容值、额定电压、封装不匹配。未将错料写入生产清单|
+|F 逐针核线|在 J3 导入 [对调表](../../examples/can_flipped.csv)，再恢复[手写样例](../../examples/harness.json)|[识别 3、4 脚交叉](d3k2_wire.png)，冲突 2 → 0。软件基线未用实物验证|
+|G 料号核对|搜索 C28233，导入 [错料表](../../examples/bom_conflict.csv)，撤下后复查|[同料高亮和三项冲突](d3k2_bom.png)，C1 的容值、额定电压、封装不匹配。未将错料写入生产清单|
 |H 外部板|顺次打开体验包的 compare/A_default.epcb2 与 B_J8_XH.epcb2，在布线检查选择 R8、U2|读出 47 位号，1 项换座，保留原网络，追踪到两条取样线。用户文件只读，不比较完整铜面|
-|I 盘外并线|在开尔文窗口虚拟去掉 R8.1，故意加红线再恢复|24 与 32 像素/mm 的切除后结果均为断、通、断。[基线](d3k_cut.json) · [旁路](d3k_fault.json) · [对照图](d3k_bypass.png)|
-|J 损坏数据|删走线或地铜，故意制造无效孔位引用、网络重叠、错误 H/L、错配的模板或丢失的文件|对应检查拒绝通过。跳过的对象、未核实的物料和硬件状态保留明确说明|
+|I 盘外并线|在开尔文窗口虚拟去掉 R8.1，故意加红线再恢复|24 与 32 像素/mm 的切除后结果均为断、通、断。[基线](d3k2_cut.json) · [旁路](d3k2_fault.json) · [对照图](d3k2_bypass.png)|
+|J 转角复查|双路在设计检查查看走线转角，分别换装三组控制插座|8 种组合、每种 325 段，焊盘、过孔及分支纳入统计，最小夹角 108.43°。[检查数据](d3k2_angles.json)|
+|K 损坏数据|删走线或地铜，故意制造无效孔位引用、网络重叠、错误 H/L、错配的模板或丢失的文件|对应检查拒绝通过。跳过的对象、未核实的物料和硬件状态保留明确说明|
 
-[演示里首次导出的异常记录](d3k_before.json) 与 [恢复并扩路后的记录](d3k_after.json) 摘自两份复核 ZIP。这两份记录保留核线历史、改版差异与数量变化，均未执行硬件放行。它们与 D3 和 D3K 两种布线版本的 [对照数据](d3k_comparison.json) 分开保存。
+[演示里首次导出的异常记录](d3k_before.json) 与 [恢复并扩路后的记录](d3k_after.json) 摘自两份复核 ZIP。这两份记录保留核线历史、改版差异与数量变化，均未执行硬件放行。它们与 D3 和 D3K2 两种布线版本的 [对照数据](d3k2_comparison.json) 分开保存。
 
 ## 从下载文件开始
 
 在源码仓库根目录运行。第一条命令只用 Python 3.10+ 标准库，读取体验包并核对 16 个内嵌工程、清单、A/B 板图和摘要。其余命令安装工作台依赖，按 A 至 E 的次序实际生成和检查临时工程。
 
 ~~~powershell
-python trial_package.py --check docs/validation/RoboPower_D3K_try.zip
+python trial_package.py --check docs/validation/RoboPower_D3K2_try.zip
 python -m pip install --cache-dir .cache/pip --target .cache/deps -r requirements_studio.txt
 $env:PYTHONPATH = "$PWD\.cache\deps"
 python replay.py
 ~~~
 
-本次上传的 ZIP 共 8,109,821 字节，SHA-256 为 `07c6bc5933198b0be2cc528099c27d7b54073eea368071023194b7c3034f0ee7`。重新构建会写入新的时间字段，整包摘要会不同。`replay.py` 比对默认双路、J8 换座、四路的原生文件，另测电流越界、恢复、欠压、混合支路及原始文件未改动。临时工程位于仓库 .cache 子目录，完成后自行清理。
+本次上传的 ZIP 共 8,218,699 字节，SHA-256 为 `8143b43a66d119e79aa38f6bb3a83ff6f793fb4911d4ceb90905cd5f99ab32f1`。重新构建会写入新的时间字段，整包摘要会不同。`replay.py` 比对默认双路、J8 换座、四路的原生文件，另测电流越界、恢复、欠压、混合支路及原始文件未改动。临时工程位于仓库 .cache 子目录，完成后自行清理。
 
 ## 保留输出并复跑测试
 
@@ -54,7 +55,7 @@ python studio.py --offline out/portable.html
 python trial_package.py out/try.zip
 ~~~
 
-在 `7173c8b` 的干净 Git 快照运行，105 项 Python 测试通过。单独运行下列 Node.js 测试时需要先生成 case_a，设置 ROBO_TEST_PCB 后包括真实板图交叉核对，共 16 项通过。使用安装了 Node.js 和 Edge 的 Windows 环境，Playwright Core 只用于浏览器测试。
+D3K2 共通过 107 项 Python 测试，含段内交叉、过孔落点和钝角分支的回归检查。单独运行下列 Node.js 测试时需要先生成 case_a，设置 ROBO_TEST_PCB 后包括真实板图交叉核对，共 16 项通过。使用安装了 Node.js 和 Edge 的 Windows 环境，Playwright Core 只用于浏览器测试。
 
 ~~~powershell
 $env:ROBO_TEST_PCB = "$PWD\out\case_a\project\pcb\RoboPower_Dual.epcb2"
@@ -79,11 +80,11 @@ python kelvin_gerber.py $review out/case_a --output out/cut.json
 python kelvin_fault.py $review out/case_a out/fault.json
 ~~~
 
-[原生网表与 DRC](d3k_native.json) · [两版布局](d3k_layout.json) · [双面实铜](d3k_gerber.png) · [地铜分布](d3k_coverage.json) · [24 像素/mm](d3k_gerber_24.json) · [32 像素/mm](d3k_gerber_32.json) · [显示偏好和实测限制](../d3k_log.md)
+[原生网表与 DRC](d3k2_native.json) · [两版布局](d3k2_layout.json) · [双面实铜](d3k2_gerber.png) · [地铜分布](d3k2_coverage.json) · [24 像素/mm](d3k2_gerber_24.json) · [32 像素/mm](d3k2_gerber_32.json) · [显示偏好和实测限制](../d3k2_log.md)
 
 ## 历史版本 D3
 
-D3 的验证记录对应旧模板，87 个泪滴等旧版数量不适用于 D3K。[原生记录](d3_native.json) · [旧版演示](d3_demo.mp4) · [开发过程](../d3_log.md) · [旧版比较数据](d3_comparison.json)
+D3 的验证记录对应旧模板，87 个泪滴等旧版数量不适用于 D3K2。[原生记录](d3_native.json) · [旧版演示](d3_demo.mp4) · [开发过程](../d3_log.md) · [旧版比较数据](d3_comparison.json)
 
 <details>
 <summary>展开 D3 原始验收表和历史复现命令</summary>

@@ -46,7 +46,7 @@ const check=async()=>{
     await q("#kLab").waitFor();
     assert.match(await content("#kMetrics"),/16.69/);
     await click("[data-k-rev=D3]");assert.match(await content("#kMetrics"),/25.60/);
-    await click("[data-k-rev=D3K]");await click("[data-cut='1']");
+    await click("[data-k-rev=D3K2]");await click("[data-cut='1']");
     await tab.waitForFunction(()=>document.querySelector("#kPhoto").complete);
     assert.equal(await q("#kPhoto").evaluate(x=>x.naturalWidth),832);
     await snap("kelvin");
@@ -59,7 +59,7 @@ const check=async()=>{
     assert.match(await content("#kVolts"),/24 mV/);
     await click("#kFault");await click("[data-k-rev=D3]");
     assert.equal(await q("#kFault,#kBypass").count(),0);
-    await click("[data-k-rev=D3K]");assert.equal(await q("#kBypass").count(),0);
+    await click("[data-k-rev=D3K2]");assert.equal(await q("#kBypass").count(),0);
     await click("[data-cut='2']");assert.match(await content("#kStatus"),/U2\.8/);
     await click("#close");
     await click("[data-mark=J3]");await click("#rvFromPart");

@@ -33,12 +33,12 @@ test("缺少网络时留空并警告",()=>{
   const b=read(board().split("\r\n").slice(0,-1).join("\n"));
   assert.equal(b.parts[0].pins[1].net,"");assert.match(b.warnings[0],/PAD_NET/);
 });
-if(process.env.ROBO_TEST_PCB) test("从原生 D3K 副本读取元件、电气引脚、地孔和机械孔",()=>{
+if(process.env.ROBO_TEST_PCB) test("从原生 D3K2 副本读取元件、电气引脚、地孔和机械孔",()=>{
   const s=fs.readFileSync(process.env.ROBO_TEST_PCB,"utf8"),b=read(s);
   assert.equal(b.parts.length,47);assert.equal(b.parts.flatMap(p=>p.pins).length,118);
   assert.equal(b.layout.holes.length,6);assert.equal(b.layout.vias.length,19);
   assert.deepEqual(b.parts.find(p=>p.ref==="J3").pins.map(p=>p.net),["PWR_1","GND","CAN_L","CAN_H"]);
   assert.deepEqual(b.layout.outline,[0,0,120,82]);
-  assert.equal(b.layout.tracks.length,266);
+  assert.equal(b.layout.tracks.length,325);
   assert.equal(R.delta(b,read(s)).changed.length,0);
 });

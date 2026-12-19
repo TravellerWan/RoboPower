@@ -32,10 +32,10 @@ function paintGuide() {
   guide.innerHTML='<svg aria-hidden="true">'+lines+'</svg>'+labels;
 }
 function comparisonTable() {
-  const old=data.comparison.D3, newer=data.comparison.D3K;
+  const old=data.comparison.D3, newer=data.comparison.D3K2;
   const a=old.cases[0],b=newer.cases[0];
   const values=[
-    ["取样回路面积",evd.layout.D3.kelvin.area_mm2,evd.layout.D3K.kelvin.area_mm2,"mm²"],
+    ["取样回路面积",evd.layout.D3.kelvin.area_mm2,evd.layout.D3K2.kelvin.area_mm2,"mm²"],
     ["U2 至 Q2 栅极",old.paths_mm["U2-10/Q2-1"],newer.paths_mm["U2-10/Q2-1"],"mm"],
     ["电机 1 铜压降",a.motor_1_mv,b.motor_1_mv,"mV"],
     ["电机 2 铜压降",a.motor_2_mv,b.motor_2_mv,"mV"],
@@ -46,10 +46,10 @@ function comparisonTable() {
   ];
   return `<div class="compare"><h3>默认双路样例 · 改板前后对比</h3>
     <small>固定试算工况，电机共 4.5 A，控制板 5 V / 0.60 A，辅助输入 0.5 A，70 µm 铜，20 °C。</small>
-    ${rowTable(["比较项","D3","D3K","变化"],values.map(([name,from,to,unit])=>[name,
+    ${rowTable(["比较项","D3","D3K2","变化"],values.map(([name,from,to,unit])=>[name,
       fmt(from,2)+" "+unit,fmt(to,2)+" "+unit,
       `<b class="${to>from?"negative":"positive"}">${to>from?"+":""}${fmt((to/from-1)*100,1)}%</b>`]))}
-    <small>长度与面积来自布线坐标。铜阻由同档 Gerber 与 IPC 估算，未计元件、线束、保险及温升。D3K 在焊盘处局部收宽，总铜损略升。这里始终展示默认样例。</small></div>`;
+    <small>长度与面积来自布线坐标。铜阻由同档 Gerber 与 IPC 估算，未计元件、线束、保险及温升。D3K2 采用钝角分流，保留开尔文引线，总铜损略升。这里始终展示默认样例。</small></div>`;
 }
 let tour=-1,savedView=null;
 function endGuide() {

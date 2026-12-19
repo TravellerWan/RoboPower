@@ -1,4 +1,4 @@
-"""复跑 D3K 体验包的双路、四路、异常恢复、换座和通用规划，过程无需桌面编辑器。"""
+"""复跑 D3K2 体验包的双路、四路、异常恢复、换座和通用规划，过程无需桌面编辑器。"""
 from __future__ import annotations
 
 from base64 import b64decode
@@ -17,7 +17,7 @@ from studio import case_spec
 from trial_package import PAGE, ROOT, verify
 
 PUBLIC = ROOT / "docs" / "validation"
-TRIAL = PUBLIC / "RoboPower_D3K_try.zip"
+TRIAL = PUBLIC / "RoboPower_D3K2_try.zip"
 
 
 def require(test, message):
@@ -81,7 +81,7 @@ def run(work):
     before = sha256((a / "draft_manifest.json").read_bytes()).digest()
     geometry = load(a / "geometry.json")
     layout = load(a / "layout_check.json")
-    require(geometry["connected_networks"] == 26 and not geometry["corners"]["right_or_acute"], "网络或转角异常")
+    require(geometry["connected_networks"] == 26 and not geometry["corners"]["violations"], "网络或转角异常")
     require(layout["kelvin"]["independent"] and layout["kelvin"]["area_mm2"] == 16.69375, "取样线有变化")
     print("A  双路 47 位号，118 脚，26 网，R8 取样回路 16.69375 mm²")
 

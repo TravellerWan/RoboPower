@@ -24,7 +24,7 @@ test("阻止中途分叉、同网交叉和换层",()=>{
  const b=demo();b.layout.tracks[2][0]=2;
  assert.equal(R.pair(b,shunt,ic).paths.length,0);
 });
-if(process.env.ROBO_TEST_PCB) test("D3K 浏览器算法与离线几何报告交叉核实",()=>{
+if(process.env.ROBO_TEST_PCB) test("D3K2 浏览器算法与离线几何报告交叉核实",()=>{
  const b=read(fs.readFileSync(process.env.ROBO_TEST_PCB,"utf8"));
  const x=R.pair(b,b.parts.find(p=>p.ref==="R8"),b.parts.find(p=>p.ref==="U2"));
  assert.equal(x.area,16.69375,x.reason);

@@ -36,7 +36,7 @@ let failures=[];
     await report("desk");
     if(process.argv.includes("--smoke")) {assert.deepEqual(failures,[]);return;}
     assert.equal(await $("#diagram .pcb .part").count(),47);
-    assert.equal(await $("#diagram .drop").count(),88);
+    assert.equal(await $("#diagram .drop").count(),86);
     assert.equal(await $("#diagram .plane").count(),2);
     await act("#how");await report("guide");
     for(let step=0;step<6;step++) await act("#tourNext");
@@ -116,7 +116,8 @@ let failures=[];
     await act("#nets [data-net=can]");await report("can");await act("#nets [data-net=all]");
     await act("[data-page=checks]");
     assert.match(await $("#checkBody").textContent(),/92\.27/);
-    assert.match(await $("#checkBody").textContent(),/92\.6/);
+    assert.match(await $("#checkBody").textContent(),/92\.93/);
+    assert.match(await $("#checkBody").textContent(),/108\.43°/);
     await $(".compare").scrollIntoViewIfNeeded();await report("compare");
     await act("[data-page=design]");
     await act("#more");assert.notEqual(await $("#fit").textContent(),"100%");

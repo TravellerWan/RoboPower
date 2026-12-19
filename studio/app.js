@@ -239,7 +239,7 @@ function showMode() {
   hide("planning",!plan); hide("fixed",plan);
   for (const k of ["layers","viewActions","netBar","size"]) hide(k,!dual);
   hide("revision",plan);
-  $("revision").textContent=dual?"D3K":"D3";
+  $("revision").textContent=dual?"D3K2":"D3";
   hide("wireTabs",plan);
   active("[data-mode]","mode",state.mode);
   $("designHeading").textContent=dual?"双路分电板":plan?"自定义电源规划":"四路原理图";

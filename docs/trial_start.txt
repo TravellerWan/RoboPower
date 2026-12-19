@@ -1,7 +1,9 @@
 RoboPower · 机器人分电板设计工具
 #嘉立创EDA AI生态热身赛
 
-请先解压整个 ZIP，再双击 RoboPower_D3K.html。建议用 Edge 或 Chrome。无需安装 Python 或登录模型服务，导入的板图只在本机读取。
+请先解压整个 ZIP，再双击 RoboPower_D3K2.html。建议用 Edge 或 Chrome。无需安装 Python 或登录模型服务，导入的板图只在本机读取。
+
+在“设计检查”查看全板走线转角。D3K2 统计了焊盘、过孔、分流点及段内交叉，默认板最小夹角 108.43°。
 
 第一次用，从首页图下方的“开尔文”开始。
 

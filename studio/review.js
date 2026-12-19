@@ -32,7 +32,7 @@ function designReview(view,o,initial=false) {
       method:methodLabels[process],spec:evd.specs[ref],end:portTarget(ref,o),title:data.titles[ref]||r.item,notes:r.risks};
   });
   const options={"支路数":o.mode,"电压 V":o.voltage,"装配策略":o.profile,...o.loads,...o.installation};
-  const name=(o.mode==="2"?"D3K · 双路 PCB":"D3 · 四路原理图")+(o.compact.length?" · "+o.compact.join("/")+" XH":"");
+  const name=(o.mode==="2"?"D3K2 · 双路 PCB":"D3 · 四路原理图")+(o.compact.length?" · "+o.compact.join("/")+" XH":"");
   return {source:"design",name,parts,layout:raw?.layout,options,warnings:[],settings:clone(o)};
 }
 function activeDesign() {

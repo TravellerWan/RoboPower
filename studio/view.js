@@ -249,7 +249,7 @@ function stats() {
   let list;
   if(o.mode==="2") {
     const g=state.view.facts;
-    list=[["chip",g.components,"个","板上位号","wiring"],["turns",g.corners.right_or_acute,"处","普通直角或锐角","checks"],
+    list=[["chip",g.components,"个","板上位号","wiring"],["turns",g.corners.violations,"处","全板走线直角或锐角","checks"],
       ["drop",g.copper.teardrops,"处","焊盘与过孔泪滴","lens"],["mask",Object.keys(g.copper.layers).length,"层","GND 铺铜","bottom"]];
   } else if(o.mode==="4") {
     list=[["chip",state.view.rows.length,"个","原理图位号","wiring"],["ports",4,"路","电机接口","wiring"],
@@ -357,7 +357,7 @@ function checks() {
     const max=Math.max(...Object.values(f.can.delta_mm));
     html+='<h2>当前 PCB 几何回读</h2>';
     html+=row("网表与间距",`${f.connected_networks} 个网络 · ${f.pins} 个电气引脚 · ${f.tracks} 段走线。显式铜的最小异网间距 ${fmt(f.min_spacing_mm)} mm。`);
-    html+=row("走线转角",`45° 转弯 ${a.bends_45} 处，普通直角或锐角 ${a.right_or_acute} 处。另有 ${a.junctions} 处分支和 ${a.pad_entries} 处焊盘或过孔垂直接入。`);
+    html+=row("走线转角",`同层中心线最小夹角 ${fmt(a.minimum_angle,2)}°。共 ${a.branch_count} 处分支，含焊盘、过孔和线段内部交点在内，直角或锐角 ${a.violations} 处。`);
     html+=row("泪滴",`${c.by_target.pad} 个焊盘接入、${c.by_target.via} 个过孔接入。扩铜到异网最近 ${fmt(c.min_drop_gap_mm,4)} mm。R8 取样与窄间距芯片脚不扩铜。`);
     html+=row("双面地铜",`顶层约 ${c.layers.L1.percent}%，底层约 ${c.layers.L2.percent}%。悬浮铜岛 ${c.layers.L1.isolated+c.layers.L2.isolated} 个。地铜间隙按铺铜轮廓向外扩展 0.125 mm 后检查。`);
     html+=row("CAN H / L",`信号过孔 ${f.can.total_vias} 个，三组端子间最大长度差 ${fmt(max,4)} mm。底层地参考缺口面积 ${fmt(c.layers.L2.can_uncovered_mm2,4)} mm²，排除信号通孔焊盘外 0.6 mm 内区域。未做阻抗或波形验收。`);
@@ -365,7 +365,7 @@ function checks() {
     const layout=state.view.layout_check,kv=layout.kelvin;
     html+=row("开尔文取样",`顶层直达两个焊盘。回路面积 ${fmt(kv.area_mm2,2)} mm²，靠近 U2 并行 ${fmt(kv.parallel_mm)} mm。R8 焊盘外取样线到同网主铜分别为 ${kv.paths.map(t=>fmt(t.outside_pad_gap_mm,2)).join(" 和 ")} mm。两端采样电阻，焊接误差待测。`,kv.independent);
     html+=row("布线细节",`轴向线宽超过焊盘 ${layout.wide_entries.length} 处，显式导线悬端 ${layout.open_ends.length} 处，穿越阻容焊盘间中心线 ${layout.passive_crossings.length} 处，过孔压焊盘 ${layout.via_in_pad.length} 处，最小丝印字高 ${layout.min_legend_mm} mm。`,layout.passed);
-    html+='<button id="checkKelvin" class="outline">对照 D3 / D3K 取样铜形</button>';
+    html+='<button id="checkKelvin" class="outline">对照 D3 / D3K2 取样铜形</button>';
     html+=comparisonTable();
     html+=row("原生复核",o.compact.length||!unchanged(o)?"当前参数仅做离线检查。生成后需在嘉立创重铺铜并复查 DRC。":"默认双路样例在嘉立创 4.1.128 首次打开和重铺后，均为 0 条违规、0 根飞线。此次显示的是离线模板，改版需复检。",!o.compact.length&&unchanged(o));
   } else {
