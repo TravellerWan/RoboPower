@@ -48,6 +48,55 @@ def next_output_path(now: datetime | None = None) -> Path:
     return candidate
 
 
+def build_review_command(spec_path: Path, destination: Path) -> list[str]:
+    """构造 Rev D 评审包命令，供命令行和桌面入口共用。"""
+    return [
+        python_console_executable(),
+        str(ROOT / "build_review.py"),
+        str(destination),
+        "--revision",
+        "D",
+        "--spec",
+        str(spec_path),
+    ]
+
+
+def python_console_executable() -> str:
+    """图形入口可能由 pythonw 启动，子进程需使用同版本 python 以保留日志。"""
+    executable = Path(sys.executable)
+    name = executable.name
+    if name.lower().startswith("pythonw"):
+        console_name = "python" + name[len("pythonw"):]
+        console_executable = executable.with_name(console_name)
+        if console_executable.is_file():
+            return str(console_executable)
+        resolved = shutil.which(console_name) or shutil.which("python")
+        if resolved:
+            return resolved
+        raise FileNotFoundError("没有找到与图形界面同版本的 python.exe。")
+    return str(executable)
+
+
+def validate_rev_d_spec(spec_path: Path) -> dict:
+    """在启动原生工程前，用轻量规则检查 Rev D 配置。"""
+    from connectors import connector_plan
+    from installation import installation
+    from protection import screen
+    from robopower import load, validate
+
+    spec = load(spec_path)
+    if not isinstance(spec, dict):
+        raise ValueError("配置根节点需要是 JSON 对象。")
+    if spec.get("branches") != 2:
+        raise ValueError("Rev D2 布线模板当前只支持双路输出。")
+    harness = load(ROOT / "examples" / "harness.json")
+    validate(spec, harness)
+    review = screen(spec)
+    connector_plan(spec)
+    installation(spec, review)
+    return spec
+
+
 def lceda_cli() -> str | None:
     """定位 CLI，并兼容用户显式配置的路径。"""
     configured = os.environ.get("LCEDA_EXE")
@@ -119,6 +168,11 @@ def choose_path(paths: list[Path], prompt: str) -> Path | None:
 def build_review_package() -> None:
     print("\n将按 examples/rev_d.json 生成双路 Rev D2 评审包。")
     print("需要嘉立创专业版已启动且 CLI 可用。此操作会生成新目录，不覆盖旧结果。")
+    try:
+        validate_rev_d_spec(DEFAULT_SPEC)
+    except (OSError, ValueError) as exc:
+        print(f"参数预检未通过。{exc}")
+        return
     cli = lceda_cli()
     if not cli:
         print("没有找到嘉立创 CLI。请设置 LCEDA_EXE，或检查项目说明中的安装路径。")
@@ -129,15 +183,7 @@ def build_review_package() -> None:
         return
     OUT.mkdir(parents=True, exist_ok=True)
     destination = next_output_path()
-    command = [
-        sys.executable,
-        str(ROOT / "build_review.py"),
-        str(destination),
-        "--revision",
-        "D",
-        "--spec",
-        str(DEFAULT_SPEC),
-    ]
+    command = build_review_command(DEFAULT_SPEC, destination)
     environment = os.environ.copy()
     environment["LCEDA_EXE"] = cli
     try:
@@ -150,7 +196,7 @@ def build_review_package() -> None:
         print("已有输出保留在 out/ 中，请先查看终端报错。")
         return
     print(f"评审包已生成在 {destination.relative_to(ROOT)}")
-    print("状态仍是设计评审，不能据此投产、上电带载或穿戴。")
+    print("状态仍是设计评审，不能据此投产、上电带载或安装到外骨骼上。")
 
 
 def open_existing_project() -> None:

@@ -262,7 +262,7 @@ def export_package(work):
         "先查看 material_review.csv、production_review.csv、connector_plan.csv 与 hardware_review.json。"
         "位号和网络核对通过不代表实物合格。"
         "安装孔位置、接口和保护仍待实测，外接保险、独立断能、预充和制动吸收未形成完整系统。"
-        "禁止直接下单、连接电池带载或穿戴。\n",encoding="utf8")
+        "禁止直接下单、连接电池带载或安装到外骨骼上。\n",encoding="utf8")
     return report
 
 
