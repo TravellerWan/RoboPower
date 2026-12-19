@@ -1,4 +1,4 @@
-"""RoboPower D3 工作台。普通浏览器访问本机，生成、换座和复核均调用同一套离线工程代码。"""
+"""RoboPower D3K 工作台。普通浏览器访问本机，生成、换座和复核均调用同一套离线工程代码。"""
 from __future__ import annotations
 
 import argparse
