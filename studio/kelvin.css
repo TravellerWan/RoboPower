@@ -25,6 +25,11 @@ dialog:has(#kLab){max-width:min(1110px,96vw);padding:22px 24px 24px;max-height:9
 .kPin+small{margin-top:6px}
 .kSep{margin-top:13px;padding-top:13px;border-top:1px solid var(--line);font-size:13px}
 #cutChoices{margin:8px 0}
+#kFault{background:#fff5e6;color:#934510;min-height:27px;border-radius:6px;font-weight:600;padding:4px 10px;font-size:12px;border:1px solid #ffdfb3}
+#kFault:hover,#kFault:focus-visible{border-color:currentColor}
+#kFault[aria-pressed=true]{color:#006b53;background:#ebfaf4;border-color:#a2d8cc}
+#kStatus.kError{background:#542e35;color:#ffe6de}
+#kStatus.kError i{color:#ffada3}
 #cutChoices button{flex:1}
 #kSlider{width:100%;accent-color:#0f8369;margin:12px 0 7px;cursor:pointer}
 .kSep b{color:var(--green)}

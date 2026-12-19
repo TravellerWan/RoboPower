@@ -50,6 +50,16 @@ const check=async()=>{
     await tab.waitForFunction(()=>document.querySelector("#kPhoto").complete);
     assert.equal(await q("#kPhoto").evaluate(x=>x.naturalWidth),832);
     await snap("kelvin");
+    await click("#kFault");assert.match(await content("#kStatus"),/仍经红线/);
+    assert.equal(await q("#kBypass").count(),1);
+    await q("#kSlider").fill("3");assert.match(await content("#kHeat"),/72 mW/);
+    await snap("bypass");
+    await click("#kFault");assert.match(await content("#kStatus"),/与 Q2.2 分离/);
+    assert.equal(await q("#kBypass").count(),0);
+    assert.match(await content("#kVolts"),/24 mV/);
+    await click("#kFault");await click("[data-k-rev=D3]");
+    assert.equal(await q("#kFault,#kBypass").count(),0);
+    await click("[data-k-rev=D3K]");assert.equal(await q("#kBypass").count(),0);
     await click("[data-cut='2']");assert.match(await content("#kStatus"),/U2\.8/);
     await click("#close");
     await click("[data-mark=J3]");await click("#rvFromPart");

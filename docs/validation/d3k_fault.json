@@ -1,0 +1,67 @@
+{
+  "board": "D3K",
+  "pad": "R8-1",
+  "net": "SENSE_P",
+  "sense": "U2-9",
+  "force": "Q2-2",
+  "line_mm": [
+    [
+      45.75,
+      56.5
+    ],
+    [
+      45.75,
+      52.0
+    ],
+    [
+      47.0,
+      50.75
+    ],
+    [
+      47.75,
+      50.75
+    ]
+  ],
+  "width_mm": 0.23,
+  "runs": [
+    {
+      "ppm": 24,
+      "normal": {
+        "before_connected": true,
+        "after_connected": false,
+        "edge_margin_pixels": 1
+      },
+      "simulated": {
+        "before_connected": true,
+        "after_connected": true,
+        "edge_margin_pixels": 1
+      },
+      "restored": {
+        "before_connected": true,
+        "after_connected": false,
+        "edge_margin_pixels": 1
+      }
+    },
+    {
+      "ppm": 32,
+      "normal": {
+        "before_connected": true,
+        "after_connected": false,
+        "edge_margin_pixels": 1
+      },
+      "simulated": {
+        "before_connected": true,
+        "after_connected": true,
+        "edge_margin_pixels": 1
+      },
+      "restored": {
+        "before_connected": true,
+        "after_connected": false,
+        "edge_margin_pixels": 1
+      }
+    }
+  ],
+  "synthetic": true,
+  "hardware_verified": false,
+  "scope": "默认双路 Gerber 顶层副本增加同网旁路，按像素取整。仅演示连通关系，不写入工程。"
+}

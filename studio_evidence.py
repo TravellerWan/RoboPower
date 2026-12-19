@@ -38,6 +38,7 @@ def review_data():
                       for cut in range(3)] for tag in ("D3", "D3K")}
     return dict(catalog=list(catalog.values()), specs=specs, pictures=pictures,
                 layout=json.loads((validation / "d3k_layout.json").read_text(encoding="utf8")),
+                fault=json.loads((validation / "d3k_fault.json").read_text(encoding="utf8")),
                 cut=json.loads((validation / "d3k_cut.json").read_text(encoding="utf8")),
                 harness=json.loads((examples / "harness.json").read_text(encoding="utf8")),
                 flipped=(examples / "can_flipped.csv").read_text(encoding="utf8"),
