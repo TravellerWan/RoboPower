@@ -36,7 +36,7 @@ let failures=[];
     await report("desk");
     if(process.argv.includes("--smoke")) {assert.deepEqual(failures,[]);return;}
     assert.equal(await $("#diagram .pcb .part").count(),47);
-    assert.equal(await $("#diagram .drop").count(),87);
+    assert.equal(await $("#diagram .drop").count(),88);
     assert.equal(await $("#diagram .plane").count(),2);
     await act("#how");await report("guide");
     for(let step=0;step<6;step++) await act("#tourNext");

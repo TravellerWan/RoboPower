@@ -16,7 +16,7 @@ def mil(x):
 MOUNTS = ((5,5),(115,5),(5,77),(115,77))
 
 
-def add_mechanical(pcb):
+def add_mechanical(pcb, lock_anchors=False):
     # M3 装配预留。孔位未与实际机构核对。两个铜面留出直径 8 mm 的退让区域。
     for i,(x,y) in enumerate(MOUNTS,1):
         pcb.emit("PAD",key(f"m3_{i}"),groupId=0,netName="",layerId=12,
@@ -25,7 +25,7 @@ def add_mechanical(pcb):
                  defaultPad=dict(padType="ELLIPSE",width=mil(3.2),height=mil(3.2)),
                  specialPad=[],padOffsetX=0,padOffsetY=0,relativeAngle=0,plated=False,
                  padType="NORMAL",topSolderExpansion=2,bottomSolderExpansion=2,
-                 topPasteExpansion=None,bottomPasteExpansion=None,locked=False,zIndex=-1,
+                 topPasteExpansion=None,bottomPasteExpansion=None,locked=lock_anchors,zIndex=-1,
                  connectMode=None,spokeSpace=None,spokeWidth=None,spokeAngle=None,padLen=0)
     # 两层外轮廓均对角部作矩形退让，避免把未验证的金属紧固件接入铜面。
     outline = [(10,1),(110,1),(110,10),(119,10),(119,72),(110,72),
@@ -93,10 +93,11 @@ def make_board(folder, stack, models, rev_c=False, layout=None):
         for j,k in enumerate(["Device","Footprint","Designator","Name"]):
             pcb.emit("ATTR",comp+"e"+str(30+j),partitionId="",groupID=0,parentId=comp,**FONT,
                      fontSize=38,x=None,y=None,key=k,value=data[k],keyVisible=False,valueVisible=False,locked=False,zIndex=-1)
-    pcb.emit("POLY",**BASE,layerId=11,netName="",width=6,
+    lock_anchors = bool(getattr(layout, "lock_anchors", False))
+    pcb.emit("POLY",**dict(BASE, locked=lock_anchors),layerId=11,netName="",width=6,
              path=["R",0,mil(82),mil(120),mil(82),0,0],polyType="BOARD_OUTLINE")
     if rev_c:
-        add_mechanical(pcb)
+        add_mechanical(pcb, lock_anchors)
     def route(net,width,*points,layer=1):
         for (x,y),(u,v) in zip(points,points[1:]):
             pcb.emit("LINE",**BASE,layerId=layer,netName=net,width=mil(width),

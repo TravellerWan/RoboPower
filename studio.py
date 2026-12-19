@@ -111,6 +111,7 @@ def preview_data(view):
     if "geometry" in view:
         report=view["geometry"]
         item["svg"]=view["svg"]
+        item["layout_check"]=view["layout_check"]
         item["facts"]={k:report[k] for k in ("components","tracks","pins","connected_networks","min_spacing_mm",
                                            "edge_mm","mount_centre_mm","paths_mm","can","copper")}
         item["facts"]["corners"]={k:len(v) if isinstance(v,list) else v for k,v in report["corners"].items()}

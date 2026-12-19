@@ -16,6 +16,7 @@ from board_review import make_board
 from board_view import svg, TITLES
 from connectors import COMPACT_FAMILIES, SIGNAL_ROLES, connector_plan, DEFAULT_CONNECTOR_PLAN
 from mechanical import screens
+from layout_audit import review_layout
 from pcb_geometry import audit, read_board
 from routing_rules import corner_audit
 from copper_d3 import install_copper, audit_copper
@@ -26,7 +27,7 @@ from robopower import load, save
 
 DEFAULT = FIXED / "rev_d.json"
 CACHE = ROOT / ".cache"
-DRAFT_NOTE = "D3 离线版已生成泪滴和双层地铜。换版后需在嘉立创重铺铜并运行 DRC，未实测。"
+DRAFT_NOTE = "D3K 离线版已生成泪滴和双层地铜。换版后需在嘉立创重铺铜并运行 DRC，未实测。"
 MOTOR_PLUGS = {"AMASS_XT30_2P2_FIELD": "艾迈斯 XT30 (2+2)", "KF128_4P_5.08_BOARD": "5.08 mm 四位端子"}
 
 
@@ -99,6 +100,10 @@ def check_draft(folder):
         raise ValueError("文件清单或复核标记与生成时不符")
     if record["kind"]=="pcb":
         report = review_geometry(folder)
+        if (folder/"layout_check.json").exists():
+            layout = review_layout(read_board(folder))
+            if not layout["passed"] or layout != load(folder/"layout_check.json"):
+                raise ValueError("布线复查与初次记录不一致")
         if report != load(folder/"geometry.json"):
             raise ValueError("几何复查与初次记录不一致")
     return record
@@ -172,6 +177,10 @@ def draft_files(folder: Path, spec: dict):
             report = review_geometry(folder)
             save(folder/"geometry.json",report)
             board=read_board(folder)
+            practice = review_layout(board)
+            if not practice["passed"]:
+                raise ValueError("布线复核未通过，" + "，".join(practice["errors"]))
+            save(folder/"layout_check.json", practice)
             for file,mode in (("board","assembly"),("top","top"),("bottom","bottom")):
                 (folder/(file+".svg")).write_text(svg(board,mode=mode),encoding="utf-8")
         report = build_production_report(folder)
@@ -187,6 +196,7 @@ def draft_files(folder: Path, spec: dict):
                     rows=report["rows"], assembly={k:len(report[k+"_refs"]) for k in ("smt","hand","external")},
                     compact=compact, status=note)
         if dual:
+            view["layout_check"]=practice
             view["geometry"]=load(folder/"geometry.json")
             view["svg"]=(folder/"board.svg").read_text(encoding="utf-8")
         (folder/"READ_ME.md").write_text(

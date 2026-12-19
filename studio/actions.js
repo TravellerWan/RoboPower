@@ -55,7 +55,10 @@ async function offlineFiles(o) {
 定制导出只调整输入工况文字和装配、接线清单。需要完整保护筛查与文件校验，可使用仓库中的 start_robopower.cmd 载入 design_spec.json 再生成。
 换座或改板应重新在嘉立创中铺铜并运行 DRC。未经实物验证，禁止直接投产和带载。
 `};
-  if(o.mode==="2") files["board.svg"]=current.svg;
+  if(o.mode==="2") {
+    files["board.svg"]=current.svg;
+    files["layout_check.json"]=JSON.stringify(current.layout_check,null,2);
+  }
   const bytes=decoded(current.project);
   const unpacked=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
   const contents=await new Response(unpacked).json();
@@ -85,7 +88,7 @@ async function generate() {
         message("已导出电流规划与参数");
       } else {
         const blob=await offlineFiles(o);
-        const name="RoboPower_D3_"+o.mode+"ch_"+bits()+".zip";
+        const name="RoboPower_"+(o.mode==="2"?"D3K":"D3")+"_"+o.mode+"ch_"+bits()+".zip";
         fileDownload(name,blob,"application/zip");
         dialog("工程包已生成",`<p>浏览器将下载 ${name}。解压整个目录，用嘉立创 EDA 专业版打开 project 文件夹里的 .eprj3。</p>
           <p>${o.mode==="2"?"包含原理图、PCB、接线表和工艺清单。":"四路包含原理图和接线清单，尚无四路 PCB。"}</p>

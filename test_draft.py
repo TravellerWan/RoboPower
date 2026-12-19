@@ -37,6 +37,8 @@ class DraftTest(unittest.TestCase):
             self.assertEqual(report["connected_networks"],26)
             self.assertGreaterEqual(report["min_spacing_mm"],.20)
             self.assertEqual(report["assembly"]["warnings"],[])
+            self.assertTrue(view["layout_check"]["passed"])
+            self.assertTrue(view["layout_check"]["kelvin"]["independent"])
             self.assertEqual(report["corners"]["right_or_acute"],[])
             self.assertEqual(report["corners"]["acute_branches"],[])
             self.assertTrue(all(i["angle"] >= 90 for i in report["corners"]["pad_entries"]))

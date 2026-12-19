@@ -265,7 +265,7 @@ function stats() {
 function flow() {
   const o=options(),plan=o.mode==="plan", err=validate(o);
   if(plan&&err) { $("diagram").innerHTML=`<div class="flow"><p>${clean(err)}</p></div>`;return; }
-  const a=o.supply_a-o.reserve_a,total=o.branches*o.branch_dc_a;
+  const a=o.supply_a-o.reserve_a,total=requiredSum(o);
   const title=plan?"电流分配与接线规划":"四路电机接口";
   const info=plan?"自定义电源 · 只输出接线规划和电流预算":"原理图的接线示意 · 点击接口可查看引脚定义";
   const cells=(plan?o.labels:["J3","J4","J5","J6"]).map((ref,i)=>plan?
@@ -335,8 +335,8 @@ function checks() {
   let html=err?`<div class="alert">${clean(err)}</div>`:"";
   if(o.mode==="plan") {
     if(!err) {
-      const a=o.supply_a-o.reserve_a,total=o.branches*o.branch_dc_a;
-      html+=row("电流预算",`可分配 ${fmt(a)} A，需求 ${fmt(total)} A。${overLimit(o)?"已超出预算，需重新配置。":"按等分计算仍有余量。"}`,!overLimit(o));
+      const a=o.supply_a-o.reserve_a,total=requiredSum(o);
+      html+=row("电流预算",`可分配 ${fmt(a)} A，需求 ${fmt(total)} A。${overLimit(o)?"已超出预算，需重新配置。":"需求在预算内。"}`,!overLimit(o));
     }
     html+=row("适用范围","没有选择板卡、线材、保护或连接器。通用规划只估算电流并列出接线任务。",false);
     $("checkBody").innerHTML=html;return;

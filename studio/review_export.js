@@ -17,7 +17,7 @@ function exportReview() {
     });
   const brief=b=>({name:b.name,source:b.source,warnings:b.warnings,parts:b.parts.length,pins:pinCount(b),settings:b.settings});
   const report={version:1,generated:new Date().toISOString(),hardware_verified:false,native_drc_performed:false,
-    before:brief(rv.base),after:brief(rv.board),parameter_warning:rv.source?"未评估外部板供电":validate(options()),changes:d,harness:cables,history:rv.history.slice(-100),proposal:rv.provenance,
+    before:brief(rv.base),after:brief(rv.board),layout_check:rv.source?undefined:state.view?.layout_check,parameter_warning:rv.source?"未评估外部板供电":validate(options()),changes:d,harness:cables,history:rv.history.slice(-100),proposal:rv.provenance,
     materials:items.map(({p,m,reviewed,proposed})=>({ref:p.ref,item:p.item,design_code:p.code,design_mpn:p.mpn,method:p.method,spec:p.spec,reviewed,proposed,...m}))};
   const hx=[["位号","板端脚号","网络","预期功能","设备脚号","设备端功能","结果","设备视角","来源"]];
   for(const c of cables) for(const row of c.rows)

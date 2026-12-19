@@ -95,7 +95,7 @@ class Parameters(unittest.TestCase):
         self.assertIn("原生复核",source)
         self.assertNotIn("<svg",source.split('id="payload"')[1].split("</script>")[0])
         self.assertNotIn("svg",template("4","000"))
-        self.assertEqual(template("2","000")["facts"]["copper"]["teardrops"],87)
+        self.assertEqual(template("2","000")["facts"]["copper"]["teardrops"],88)
 
 
 class LocalService(unittest.TestCase):
