@@ -52,7 +52,13 @@ def generate(spec, harness, dest, previous=None):
     project = Project("RoboPower_"+str(n))
     note = project.page.annotate
     note(f"ROBOPOWER    /    {n} CHANNELS     +     CAN                               {spec['voltage']} V     /     CONCEPT",30,25,18)
-    note("01    SOURCE",30,80,13)
+    budget = review["current_budget"]
+    pack = budget["battery"]
+    note(f"01    INPUT   /   {pack['series']}S   {pack['capacity_ah']} Ah   {pack['budget_a']} A TOTAL",30,80,13)
+    note("XT60-F pack    /    XT60-M lead    /    J1.1 +    J1.2 -",30,222,10)
+    note("BATTERY-SIDE BUDGET   /   NOT A CURRENT LIMIT",30,880,12)
+    note(f"Motors {budget['motor_budget_a']:g} A total     /     {budget['per_branch_budget_a']:g} A per branch if equal",30,917,12)
+    note(f"5 V supply input reserve {budget['aux_input_reserve_a']:g} A     /     Headroom {budget['headroom_a']:g} A",30,954,12)
     note("02    BRANCH PROTECTION",380,80,13)
     note("03    MOTOR HARNESS",730,80,13)
     items = {}
@@ -85,7 +91,7 @@ def generate(spec, harness, dest, previous=None):
             package = footprint("C_0805",[(i,0,1.1,1.4,0) for i in (-1,1)])
         project.add(ref,part,labels,nets,x,y,package)
         items.setdefault(part,[]).append(ref)
-    add("J1","DC_IN",["+","-"],["RAW","GND"],185,165)
+    add("J1","XT60_M_LEAD",["+","-"],["RAW","GND"],185,165)
     add("J2","CAN_IN",["H","L","REF"],["CAN_H","CAN_L","GND"],185,325)
     add("C1","100n_0805",["1","2"],["VBUS","GND"],185,440)
     add_power(add,note)
@@ -111,6 +117,9 @@ def generate(spec, harness, dest, previous=None):
     if previous:
         save(dest/"change.json", report["change"])
     for name,header,content in [
+        ("battery_lead",["电池端","板侧引线","焊线孔","网络","极性"],
+         [[pack["connector"],budget["input_lead"],"J1-1","RAW","正极"],
+          [pack["connector"],budget["input_lead"],"J1-2","GND","负极"]]),
         ("wiring",["位号","脚号","功能","网络"],rows),
         ("bom",["类型","数量","位号"],[[k,len(v)," ".join(v)] for k,v in items.items()])]:
         with (dest/(name+".csv")).open("w",encoding="utf-8-sig",newline="") as stream:
@@ -133,6 +142,9 @@ if __name__ == "__main__":
         data["branches"] = args.branches
     try:
         result = generate(data,load(args.harness),args.output,args.previous)
+        budget = result["review"]["current_budget"]
+        print(f"电机预算合计 {budget['motor_budget_a']:g} A，均分每路 {budget['per_branch_budget_a']:g} A，"
+              "仅配置检查，实际载流与限流未验证")
         print(args.output, result["candidate"], len(result["wiring"]), "个端子")
     except (ValueError,OSError) as exc:
         parser.error(str(exc))

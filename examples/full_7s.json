@@ -1,5 +1,6 @@
 {
   "voltage": 29.4,
+  "battery": {"series": 7, "capacity_ah": 3, "budget_a": 10, "connector": "XT60-F"},
   "branches": 2,
   "connector": "MOTOR_4P",
   "pinout": ["VCC", "GND", "CAN_L", "CAN_H"],

@@ -8,7 +8,16 @@
     "drc": [],
     "matches": true,
     "version": "4.1.128.eafc08c8",
-    "warnings": 0
+    "warnings": 0,
+    "battery": {
+      "series": 7,
+      "capacity_ah": 3,
+      "budget_a": 10,
+      "connector": "XT60-F"
+    },
+    "motor_budget_a": 8.0,
+    "per_branch_budget_a": 4.0,
+    "hardware_released": false
   },
   "quad": {
     "voltage": 24,
@@ -19,7 +28,16 @@
     "drc": [],
     "matches": true,
     "version": "4.1.128.eafc08c8",
-    "warnings": 0
+    "warnings": 0,
+    "battery": {
+      "series": 7,
+      "capacity_ah": 3,
+      "budget_a": 10,
+      "connector": "XT60-F"
+    },
+    "motor_budget_a": 8.0,
+    "per_branch_budget_a": 2.0,
+    "hardware_released": false
   },
   "full_7s": {
     "voltage": 29.4,
@@ -30,6 +48,15 @@
     "drc": [],
     "matches": true,
     "version": "4.1.128.eafc08c8",
-    "warnings": 0
+    "warnings": 0,
+    "battery": {
+      "series": 7,
+      "capacity_ah": 3,
+      "budget_a": 10,
+      "connector": "XT60-F"
+    },
+    "motor_budget_a": 8.0,
+    "per_branch_budget_a": 4.0,
+    "hardware_released": false
   }
 }
