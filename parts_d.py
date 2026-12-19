@@ -11,12 +11,15 @@ CAPACITORS = {
     "C5":("10n_50V","C_0805",10,50,"X7R"),
     "C6":("4u7_100V","C_1210",4700,100,"X7R"),
     "C7":("47n_100V","C_0805",47,100,"X7R"),
+    "C9":("100n_100V","C_0805",100,100,"X7R"),
+    "C10":("10u_25V","C_1206",10000,25,"X7R"),
     "C8":("100n_100V","C_0805",100,100,"X7R"),
 }
 RESISTORS = {
     "R1":("22k_1pct",22000),"R2":("120R_1pct",120),"R3":("180k_1pct",180000),
     "R4":("10k_1pct",10000),"R5":("649k_1pct",649000),"R6":("3k_1pct",3000),
     "R7":("10k_1pct",10000),"R8":("8mR_1pct_2W",.008),"R9":("47k_1pct",47000),
+    "R12":("33k2_1pct",33200),"R13":("100k_1pct",100000),
     "R10":("1k_1pct",1000),"R11":("1k_1pct",1000),
 }
 # 精确料号约束可防止把同封装、同系列、不同极性或动作阈值的型号互换。
@@ -29,7 +32,7 @@ ACTIVE = {
     "D1":("TVS_33V_BI","SMCJ","SMCJ33CA-13-F","SMC_","双向 TVS。负脉冲仍可能超出 U2 耐受"),
     "D2":("SMCJ33A_KA","SMCJ","SMCJ33A-13-F","SMC_","单向 TVS，K 接母线。禁止作为制动吸收器"),
     "D6":("B2100_KA","SMB_KA","B2100-13-F","SMB_","K 接降压输入，复核反向耐压、热阻和浪涌"),
-    "F8":("PTC_1A1_16V","F_1206","1206L110/16WR","F1206","标称保持 1.1 A，动作 2.2 A。模块可能先限流，需实测"),
+    "U3":("TPS2553DBVR-1","SOT23_6_DBV","TPS2553DBVR-1","SOT-23-6","高有效锁断版，按 R12 设定。复核启动、压降和故障关断"),
 }
 PORTS = {"J2":("CAN_IN",3),"J3":("MOTOR_4P",4),"J4":("MOTOR_4P",4),
          "J7":("ADC_OUT_3V3",2),"J8":("CTRL_OUT",2),"J10":("MOTOR_IO",3)}
@@ -74,10 +77,6 @@ def check(ref, name, package, model):
         if name!=expected or package!=fp or model:
             raise ValueError("外接端子与设计不符")
         return "external",note
-    if ref == "JP1":
-        if name!="END_ONLY" or package!="TH_508_2P" or model.get("supplier_match",True):
-            raise ValueError("终端选择位仅为外形参考，缺省必须断开")
-        return "unverified","仅供外形查看。5.08 mm 插帽待确认，默认开路"
     if (not model.get("supplier_match",True) or not re.fullmatch(r"C\d+",model.get("Supplier Part",""))
             or not model.get("Manufacturer Part") or not model.get("Manufacturer")):
         raise LookupError("缺少厂商、型号、候选编号或仅为外形参考")
@@ -85,6 +84,11 @@ def check(ref, name, package, model):
     if not lib:
         raise LookupError("缺少库封装")
     info=fields(model.get("evidence") or "")
+    if ref=="JP1":
+        if (name!="END_ONLY" or package!="HDR_254_2P" or model["Manufacturer Part"]!="61300211121"
+                or value(info,"间距",{"mm":1})!=2.54 or info.get("插针结构")!="1x2P"):
+            raise ValueError("只允许双针 2.54 mm 候选，默认不装插帽")
+        return "candidate","2.54 mm 双针，默认不装插帽，配对插帽须另核实"
     if ref in ACTIVE:
         expected,fp,part,series,note=ACTIVE[ref]
         if name!=expected or fp!=package or model["Manufacturer Part"]!=part or not lib.startswith(series):

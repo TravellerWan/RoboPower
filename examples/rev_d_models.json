@@ -11,6 +11,18 @@
     "evidence": "容值:100nF;精度:±10%;额定电压:100V;温度系数:X7R;",
     "footprint_id": "ccb32feceadc4298b406326a506ce8e7"
   },
+  "C10": {
+    "Manufacturer Part": "GRM31CR71E106KA12L",
+    "Supplier Part": "C77093",
+    "library_package": "C1206",
+    "3D Model Title": "C1206_L3.2-W1.6-H1.3",
+    "3D Model": "e4be705b945545a48e666415e3682bd8|0819f05c4eef4c71ace90d822a990e87",
+    "3D Model Transform": "125.984,62.992,0,0,0,0,0,0,0",
+    "device_id": "81a97f5a3e474150972656bb6c2d1902",
+    "Manufacturer": "muRata(村田)",
+    "evidence": "容值:10uF;精度:±10%;额定电压:25V;温度系数:X7R;",
+    "footprint_id": "f9883b5edc654f83a19cf28e812ef37d"
+  },
   "C2": {
     "Manufacturer Part": "EEUFR1J221L",
     "Supplier Part": "C178712",
@@ -95,6 +107,18 @@
     "evidence": "容值:100nF;精度:±10%;额定电压:100V;温度系数:X7R;",
     "footprint_id": "ccb32feceadc4298b406326a506ce8e7"
   },
+  "C9": {
+    "Manufacturer Part": "CL21B104KCFNNNE",
+    "Supplier Part": "C28233",
+    "library_package": "C0805",
+    "3D Model Title": "C0805_L2.0-W1.3-H1.3",
+    "3D Model": "1ba041120af144c991958decab20d241|0819f05c4eef4c71ace90d822a990e87",
+    "3D Model Transform": "78.74,51.181,0,0,0,0,0,0.0005,0",
+    "device_id": "7fe1204034d143ac9ddb217b3ea8de3e",
+    "Manufacturer": "SAMSUNG(三星)",
+    "evidence": "容值:100nF;精度:±10%;额定电压:100V;温度系数:X7R;",
+    "footprint_id": "ccb32feceadc4298b406326a506ce8e7"
+  },
   "D1": {
     "Manufacturer Part": "SMCJ33CA-13-F",
     "Supplier Part": "C135163",
@@ -166,18 +190,6 @@
     "Manufacturer": "DIODES(美台)",
     "evidence": "二极管配置:独立式;正向压降(Vf):790mV@2A;直流反向耐压(Vr):100V;整流电流:2A;",
     "footprint_id": "c167b71becf44403bc24886c573a5209"
-  },
-  "F8": {
-    "Manufacturer Part": "1206L110/16WR",
-    "Supplier Part": "C3761685",
-    "library_package": "F1206",
-    "3D Model Title": "F1206_L3.2-W1.7-H0.6",
-    "3D Model": "f1628daad26847a79b887277a2bc8541|0819f05c4eef4c71ace90d822a990e87",
-    "3D Model Transform": "125.984,66.929,0,0,0,0,0,0,0",
-    "device_id": "51640aafe32447e48cbd1655d6c9b2a0",
-    "Manufacturer": "Littelfuse(美国力特)",
-    "evidence": "耐压(Vmax):16V;最大电流(Imax):100A;保持电流(Ihold):1.1A;跳闸电流(Itrip):2.2A;",
-    "footprint_id": "bceff88935294c458669a62ec8559940"
   },
   "J10": {
     "Manufacturer Part": "KF128-5.08-3P-AA",
@@ -252,12 +264,16 @@
     "footprint_id": "5ebe50af60434f5892b3101e48003fcc"
   },
   "JP1": {
-    "library_package": "HDR-TH_2P-P5.08_C9900004333",
-    "3D Model Title": "HDR-TH_2P-P5.08_C9900004333",
-    "3D Model": "91ee0a7c4b69475886d36596bbdbca0c|0819f05c4eef4c71ace90d822a990e87",
-    "3D Model Transform": "299.9994,98.425,0,0,0,0,100.0,0,-118.11",
-    "footprint_id": "6eaa14b06beb4f59a6f41d807d34effd",
-    "supplier_match": false
+    "Manufacturer Part": "61300211121",
+    "Supplier Part": "C2915055",
+    "library_package": "HDR-TH_2P-P2.54-V-M",
+    "3D Model Title": "HDR2.54-M-LI-1X2P",
+    "3D Model": "e35305ec3aa84b66b849f914b715e73f|0819f05c4eef4c71ace90d822a990e87",
+    "3D Model Transform": "200.004,98.425,0,0,0,0,50,0,-118.11",
+    "device_id": "2999afb1efd8469697f08ed2752df94b",
+    "Manufacturer": "Wurth(伍尔特)",
+    "evidence": "插针结构:1x2P;间距:2.54mm;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:2P;额定电流:3A;额定电压:250V;配合针长度:6mm;触头材质:铜合金;工作温度:-40℃~+105℃;颜色:黑色;",
+    "footprint_id": "dab68a6adbcd41feaaacbb580297e3ac"
   },
   "Q1": {
     "Manufacturer Part": "CSD19536KCS",
@@ -317,6 +333,30 @@
     "device_id": "bb42a40a4c514c729b3c2928e464ad80",
     "Manufacturer": "UNI-ROYAL(厚声)",
     "evidence": "电阻类型:厚膜电阻;阻值:1kΩ;精度:±1%;功率:125mW;最大工作电压:150V;温度系数:±100ppm/℃;",
+    "footprint_id": "6cfdf2d0c1ca4752bd1a0125f55b71e9"
+  },
+  "R12": {
+    "Manufacturer Part": "0805W8F3322T5E",
+    "Supplier Part": "C37252",
+    "library_package": "R0805",
+    "3D Model Title": "R0805_L2.0-W1.3-H0.6",
+    "3D Model": "37a81e68749a4138bd2dfa6897b24b85|0819f05c4eef4c71ace90d822a990e87",
+    "3D Model Transform": "78.74,51.181,0,0,0,0,0,-0.0005,0",
+    "device_id": "3257110dfb014392ab9b17ed1d38cc6a",
+    "Manufacturer": "UNI-ROYAL(厚声)",
+    "evidence": "电阻类型:厚膜电阻;阻值:33.2kΩ;精度:±1%;功率:125mW;最大工作电压:150V;温度系数:±100ppm/℃;",
+    "footprint_id": "6cfdf2d0c1ca4752bd1a0125f55b71e9"
+  },
+  "R13": {
+    "Manufacturer Part": "0805W8F1003T5E",
+    "Supplier Part": "C149504",
+    "library_package": "R0805",
+    "3D Model Title": "R0805_L2.0-W1.3-H0.6",
+    "3D Model": "37a81e68749a4138bd2dfa6897b24b85|0819f05c4eef4c71ace90d822a990e87",
+    "3D Model Transform": "78.74,51.181,0,0,0,0,0,-0.0005,0",
+    "device_id": "70d0676a7e554bf2bb2f7d2e56e17c75",
+    "Manufacturer": "UNI-ROYAL(厚声)",
+    "evidence": "电阻类型:厚膜电阻;阻值:100kΩ;精度:±1%;功率:125mW;工作电压:150V;温度系数:±100ppm/℃;",
     "footprint_id": "6cfdf2d0c1ca4752bd1a0125f55b71e9"
   },
   "R2": {
@@ -438,5 +478,17 @@
     "Manufacturer": "ADI(亚德诺)",
     "evidence": "通道数:1;工作电压:2.5V~60V;工作电压:2.5V~60V;安装方式:表面安装;",
     "footprint_id": "0410a7744ab64f6b9a8107a9b83504ef"
+  },
+  "U3": {
+    "Manufacturer Part": "TPS2553DBVR-1",
+    "Supplier Part": "C111738",
+    "library_package": "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL",
+    "3D Model Title": "SOT-23-6_L2.9-W1.6-H1.5-LS2.8-P0.95",
+    "3D Model": "18da8f6c14a34920b3e136b5c401a119|0819f05c4eef4c71ace90d822a990e87",
+    "3D Model Transform": "110.236,113.364,0,270,0,0,0.0005,0.0005,0",
+    "device_id": "f3d74656e5d94c048425ecfc157e753a",
+    "Manufacturer": "TI(德州仪器)",
+    "evidence": "类型:高侧开关;通道数:1;输入控制逻辑:高电平有效;工作电压:2.5V~6.5V;最大连续电流:1.5A;导通电阻:85mΩ;",
+    "footprint_id": "3c60dc918974420eb4105dc403eb98d3"
   }
 }

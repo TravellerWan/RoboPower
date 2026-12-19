@@ -54,6 +54,12 @@ def trips():
     return result
 
 
+def auxiliary_limits():
+    # TI 数据手册式 1 至 3。电阻单位为 kΩ，以下结果为 A。
+    r=33.2
+    return span([25.23/(r*1.01)**1.016,22.98/(r*.99)**.94],23.95/r**.977)
+
+
 def adc_window(v):
     factors = [10000*(1+a*.01)/(180000*(1+b*.01)+10000*(1+a*.01))
                for a,b in product((-1,1), repeat=2)]
@@ -106,6 +112,8 @@ def screen(data):
         raise ValueError("支路峰值小于持续电流")
     if (loads.get("control_5v_a") or 0) > 1:
         raise ValueError("控制负载超过 TSR 1-4850WI 候选额定 1 A")
+    if (loads.get("control_5v_a") or 0) > .6:
+        raise ValueError("Rev D 的 5 V 输出按 0.60 A 筛查，启动峰值及锁断裕量待核实")
     budget = pack_review(data,loads)
     n, vin = data["branches"], data["voltage"]
     for value in (dc,peak):
@@ -137,7 +145,7 @@ def screen(data):
         "J10 使能默认下拉。正向过流锁存，但欠压、过压和反向故障可自动恢复，外部须锁存停机",
         "D1 不能保证负向瞬变低于 U2 的极限。禁止热插拔和带电反插",
         "J9 必接经验证的外部制动吸收装置。反向关断会使电机母线升压，不能依靠 TVS 或电池吸收",
-        "5 V 支路独立取电，电机关闭后仍可带电。U1 短路恢复、F8 热降额、线束压降未测",
+        "5 V 支路独立取电，电机关闭后仍可带电。U1 短路恢复、U3 锁断与启动、线束压降未测",
         "ADC 输入范围、钳位与掉电反灌、J10 逻辑电平和外部上拉待核对",
         "分流取样误差、MOS 安全工作区、铜厚温升、端子与真实线束、CAN 终端和带载波形未验证",
         "尚无独立急停、硬件防重启或人体安全验证。禁止直接下单、接电池带载或穿戴"])
@@ -154,5 +162,6 @@ def screen(data):
                 motor_startup=start, regen=energy_screen(loads.get("external_cap_uf"),loads.get("regen_j")),
                 auxiliary=dict(output_nominal_v=5, output_rated_a=1, after_diode_at_20v=20-AUX_VF_SCREEN,
                                typical_24v_full_load_input_a=round(5/(24*.87),4),
-                               ptc_trip_on_short_verified=False, motor_switch_independent=True),
+                               load_screen_a=.6, switch_limit_a=auxiliary_limits(), switch_fault_verified=False,
+                               motor_switch_independent=True),
                 open_items=reasons)

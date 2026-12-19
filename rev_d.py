@@ -20,6 +20,11 @@ def package_for(ref, count):
         pads = [(i*2.54,0,1.8,1.8,1) for i in range(3)]
         pads.extend((dx,-1.1,1.7,3.1,(1,2.4)) for dx in (-3.21,8.29))
         return footprint("SIP3_254",pads,signal_count=3)
+    if ref == "U3":
+        return footprint("SOT23_6_DBV",[(-s*(i-1)*.95,s*1.2,.62,1.08,0)
+                                        for s in (1,-1) for i in range(3)])
+    if ref == "JP1":
+        return footprint("HDR_254_2P",[(i*2.54,0,1.85,1.85,1.05) for i in range(2)])
     if ref == "U2":
         # 顶视图。1 脚在左下，底排从左向右，顶排从右向左。
         return footprint("MSOP10_050",[(s*(i-2)*.5,-s*2.2,.29,1.05,0)
@@ -37,7 +42,7 @@ def package_for(ref, count):
         return pair("RADIAL_5",5,2.3,2.3,1.1)
     if ref in ("C3","C6"):
         return pair("C_1210",3.2,1.4,2.8)
-    if ref == "C4":
+    if ref in ("C4","C10"):
         return pair("C_1206",3,1.4,1.8)
     if ref == "R8":
         return pair("R_2512",5.5,2.05,3.6)
@@ -45,8 +50,6 @@ def package_for(ref, count):
         return pair("DC_WIRE_10",10,6,6,3)
     if ref.startswith("J"):
         return footprint(f"TH_508_{count}P",[(5.08*i,0,2.8,2.8,1.4) for i in range(count)])
-    if ref == "F8":
-        return pair("F_1206",3,1.4,1.8)
     if ref == "F7":
         return pair("AUX_FUSE_EXT",7,3.6,3.6,1.8)
     if ref.startswith("F"):
@@ -121,10 +124,10 @@ def generate(spec, harness, dest, previous=None):
         add(3,(i-1)*1.5,ref,"MOTOR_4P","VCC GND L H",rail+" GND CAN_L CAN_H")
         rows.extend([ref,k,role,net] for k,(role,net) in enumerate(zip(HARNESS,project.pins[ref]),1))
         add(5,i+2,"D"+str((4,5,7,8)[i-1]),"CAN_ESD_36","IO1 IO2 REF","CAN_H CAN_L GND")
-    note("J3+   1 PWR    2 GND    3 L    4 H",1110,995,11)
-    note(f"Screen {review['motor_screen_a']:g} A total    /    {review['branch_screen_a']:g} A each if equal",1110,1035,11)
-    note("Battery side. No phase current claim.",1110,1075,11)
-    note("No long CAN stars. Verify both ends.",1110,1115,11)
+    note("J3+   1 PWR    2 GND    3 L    4 H",750,1140,11)
+    note(f"Screen {review['motor_screen_a']:g} A total    /    {review['branch_screen_a']:g} A each if equal",750,1170,11)
+    note("Battery side. No phase current claim.",750,1200,11)
+    note("No long CAN stars. Verify both ends.",750,1230,11)
 
     add(4,0,"F7","T1.25A_DC_EXT","IN OUT","FUSED AUX_F")
     add(4,1,"D6","B2100_KA","K A","AUX_IN AUX_F")
@@ -132,7 +135,11 @@ def generate(spec, harness, dest, previous=None):
     add(4,3,"C6","4u7_100V","1 2","AUX_IN GND")
     add(4,4,"U1","TSR_1-4850WI","VIN GND VOUT","AUX_IN GND BUCK5")
     add(4,5,"C4","10u_25V","1 2","BUCK5 GND")
-    add(4,6,"F8","PTC_1A1_16V","IN OUT","BUCK5 CTRL5")
+    add(4,6,"U3","TPS2553DBVR-1","IN GND EN FLT_N ILIM OUT","BUCK5 GND BUCK5 AUX_FLT ILIM CTRL5")
+    add(4,8,"C10","10u_25V","1 2","CTRL5 GND")
+    add(3,6,"C9","100n_100V","1 2","BUCK5 GND")
+    add(3,7,"R12","33k2_1pct","1 2","ILIM GND")
+    add(3,8,"R13","100k_1pct","1 2","BUCK5 AUX_FLT")
     add(4,7,"J8","CTRL_OUT","5V RET","CTRL5 GND")
 
     add(5,0,"J2","CAN_IN","H L REF","CAN_H CAN_L GND")
@@ -140,6 +147,7 @@ def generate(spec, harness, dest, previous=None):
     add(5,2,"R2","120R_1pct","1 2","TERM CAN_L")
     add(5,7,"D3","CAN_ESD_36","IO1 IO2 REF","CAN_L CAN_H GND")
     note("JP1 normally open   /   ends only",1830,1190,11)
+    note("J8   5 V   /   screen at 0.60 A",1830,1225,11)
     add(6,0,"R3","180k_1pct","1 2","VBUS VSENSE")
     add(6,1,"R4","10k_1pct","1 2","VSENSE GND")
     add(6,2,"C5","10n_50V","1 2","VSENSE GND")

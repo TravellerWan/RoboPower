@@ -33,13 +33,36 @@ class DCase(unittest.TestCase):
     def install(self,**kwargs):
         return installation(dict(self.spec,installation=kwargs),screen(self.spec))
 
+    def test_pin_order(self):
+        # 与器件数据手册顶视图逐个比对，不能只依赖同名网表。
+        import json
+        for ref,expected in (("U3",[(.95,1.2),(0,1.2),(-.95,1.2),(-.95,-1.2),(0,-1.2),(.95,-1.2)]),
+                             ("U2",[(-1,-2.2),(-.5,-2.2),(0,-2.2),(.5,-2.2),(1,-2.2),
+                                    (1,2.2),(.5,2.2),(0,2.2),(-.5,2.2),(-1,2.2)]),
+                             ("D3",[(.95,1.1),(-.95,1.1),(0,-1.1)])):
+            obj=package_for(ref,len(expected))
+            pads=[json.loads(x.split("||")[1].strip()[:-1]) for x in obj.lines if '"type":"PAD"' in x]
+            self.assertEqual([int(x["num"]) for x in pads],list(range(1,len(expected)+1)))
+            self.assertEqual([(round(x["centerX"]*.0254,3),round(x["centerY"]*.0254,3))
+                              for x in pads],expected)
+
+    def test_aux_switch(self):
+        aux=screen(self.spec)["auxiliary"]
+        self.assertGreater(aux["switch_limit_a"]["low"],.6)
+        self.assertLess(aux["switch_limit_a"]["high"],1)
+        with self.assertRaisesRegex(ValueError,"0.60"):
+            screen(dict(self.spec,loads={"control_5v_a":.601}))
+        ref=dict(self.models["U3"])
+        ref["Manufacturer Part"]="TPS2553DBVR"
+        self.assertEqual(review("U3","TPS2553DBVR-1","SOT23_6_DBV",ref)[0],"conflict")
+
     def test_native_map(self):
         board=generate(self.spec,self.base,self.work/"d")
-        self.assertEqual(len(board["pins"]),43)
+        self.assertEqual(len(board["pins"]),47)
         self.assertEqual(len(board["wiring"]),8)
-        self.assertEqual(len(CONTRACT_D),24)
+        self.assertEqual(len(CONTRACT_D),26)
         pp={k+"-"+str(i):n for k,signals in board["pins"].items() for i,n in enumerate(signals,1)}
-        self.assertEqual(len(pp),106)
+        self.assertEqual(len(pp),118)
         self.assertEqual({p:net for net,terms in CONTRACT_D.items() for p in terms.split()},pp)
         self.assertEqual(board["pins"]["U2"][3:5],["GND","GND"])
         self.assertEqual(board["pins"]["D6"],["AUX_IN","AUX_F"])
@@ -60,7 +83,7 @@ class DCase(unittest.TestCase):
         first=generate(self.spec,self.base,baseline)
         before=hashes(baseline)
         change=generate(dict(self.spec,branches=4),self.base,self.work/"b",baseline)
-        self.assertEqual(len(change["pins"]),49)
+        self.assertEqual(len(change["pins"]),53)
         self.assertEqual(len(change["wiring"]),16)
         self.assertEqual(len(change["review"]["installation"]["motor_harness"]),16)
         self.assertEqual(change["wiring"][:8],first["wiring"])
@@ -139,7 +162,7 @@ class DCase(unittest.TestCase):
             for ref in refs:
                 fp=package_for(ref,len(design["pins"][ref])).title
                 status,desc=review(ref,name,fp,self.models.get(ref,{}))
-                expected=("external" if ref not in self.models else "unverified" if ref=="JP1" else
+                expected=("external" if ref not in self.models else
                           "candidate" if ref[0] in "RCJ" else "manual")
                 self.assertEqual(status,expected,(ref,desc))
 

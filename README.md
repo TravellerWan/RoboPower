@@ -14,6 +14,12 @@
 
 [导出与复验说明](docs/rev_c.md) · [原生检查摘要](docs/validation/rev_c.json) · [装配俯视图](docs/validation/rev_c_top.png)
 
+## Rev D · 双路保护与线束评审包
+
+[Rev D 说明](docs/rev_d.md) · [嘉立创工程](out/dual_rev_d_review/project/RoboPower_2.eprj3) · [Gerber 连通性复核](out/dual_rev_d_review/gerber_audit.json) · [CAN 路径复核](out/dual_rev_d_review/can_review.json) · [铜层压降试算](out/dual_rev_d_review/dc_review.json)
+
+Rev D 将电机默认关闭、正反向过流检测、5 V 辅助支路锁断、RS02 逐针线束表和 F407 终端检查纳入同一评审流程。仍是软件与装配评审资料，不能替代故障电流、温升、回馈吸收、波形和实物安全测试。
+
 ~~~powershell
 python build_review.py out/dual_rev_c_fit
 python build_review.py out/dual_rev_c_fit --offline-check
