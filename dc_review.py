@@ -136,10 +136,10 @@ def calculate(board,net,sources,ppm,foil_um,barrel_um=20,thickness_mm=1.6,temp=2
     return network(idx,links,contacts,sources,rsq)
 
 
-def report_case(board,ppm,foil_um):
+def report_case(board,ppm,foil_um,*,motors=6.0):
     require(board.revision=="D","电源路径仅覆盖双路 Rev D")
     report={}
-    for net,sources in currents().items():
+    for net,sources in currents(motors=motors).items():
         report[net]=calculate(board,net,sources,ppm if net=="GND" else 2*ppm,foil_um)
     def drop(net,a,b):
         data=report[net]["mV"]
@@ -153,7 +153,8 @@ def report_case(board,ppm,foil_um):
     loss["control_5v_mv"]=round(drop("BUCK5","U1-3","U3-1")+drop("CTRL5","U3-6","J8-1")
                                  +drop("GND","J8-2","U1-2"),4)
     loss["differential_ground_mv"]=round(abs(drop("GND","J3-2","J4-2")),4)
-    return dict(ground_cells_per_mm=ppm,power_cells_per_mm=2*ppm,foil_um=foil_um,
+    return dict(motor_total_a=motors,control_output_a=.6,auxiliary_input_a=.5,
+                ground_cells_per_mm=ppm,power_cells_per_mm=2*ppm,foil_um=foil_um,
                 barrel_um=20,board_thickness_mm=1.6,temperature_c=20,net_results=report,
                 copper_mw=round(1000*sum(n["power_w"] for n in report.values()),4),**loss)
 
@@ -165,20 +166,23 @@ def main():
     # 高分辨率网格会显著增加稀疏网络构造期间的临时内存占用，默认只跑已验证档。
     parser.add_argument("--mesh",nargs="+",type=int,default=[4])
     parser.add_argument("--foil",nargs="+",type=int,default=[35,70])
+    parser.add_argument("--motors",type=float,default=6.0,help="两路合计电流，A，仅用于铜层推算")
+    parser.add_argument("--raster",type=int,default=40,choices=(24,32,40),help="导出铜区分辨率，像素/mm")
     args=parser.parse_args()
     require(not args.output.exists(),"请为直流报告选新文件")
-    board=CopperMap(args.folder,40)
+    cv2.setNumThreads(1)
+    board=CopperMap(args.folder,args.raster)
     connected=board.connected()
-    result=dict(hardware_released=False,connected=connected,load_case_a=currents(),cases=[],
-                design_target=dict(motor_total_a=6.0,motor_branch_a=3.0,
+    result=dict(hardware_released=False,connected=connected,load_case_a=currents(motors=args.motors),cases=[],
+                design_target=dict(motor_total_a=args.motors,motor_branch_a=args.motors/2,
                                    copper_weight_oz=2,
-                                   note="提高后的板内铜层试算工况，未形成实物额定值"),
+                                   note="板内铜层试算工况，未形成实物额定值"),
                 limitations=["仅铜层、孔壁和理想接触模型，未计入电池、线束、保险、接插件、焊点、MOS、采样电阻、U3 和模块压降",
-                             "电机各 3 A、辅助输入 0.5 A 和输出 0.6 A 是提高后的板内布线试算载荷，未对降压损耗建模",
+                             f"电机各 {args.motors/2:g} A、辅助输入 0.5 A 和输出 0.6 A 是板内布线试算载荷，未对降压损耗建模",
                              "网格化几何近似，未包含铜厚公差、电热耦合、瞬态、工艺与实物温升。不能据此确认载流额定值"])
     for foil in args.foil:
         for ppm in args.mesh:
-            case=report_case(board,ppm,foil)
+            case=report_case(board,ppm,foil,motors=args.motors)
             result["cases"].append(case)
             print(foil,ppm,case["copper_mw"],case["motor_1_mv"],case["motor_2_mv"],
                   case["control_5v_mv"],case["net_results"]["GND"]["nodes"],flush=True)

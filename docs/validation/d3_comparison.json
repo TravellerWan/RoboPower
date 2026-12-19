@@ -1,0 +1,234 @@
+{
+  "runs": {
+    "D2": {
+      "raster": {
+        "pixels_per_mm": 32,
+        "nets": 26,
+        "terminals": 118,
+        "plated_drills": 63,
+        "vias": 18,
+        "npth": 4,
+        "shorts": 0,
+        "opens": 0
+      },
+      "can_reference": {
+        "CAN_H": {
+          "top_area_mm2": 33.6045,
+          "missing_ground_mm2": 0.0,
+          "over_ground_pct": 100.0
+        },
+        "CAN_L": {
+          "top_area_mm2": 34.8359,
+          "missing_ground_mm2": 0.0,
+          "over_ground_pct": 100.0
+        }
+      },
+      "paths_mm": {
+        "U2-9/R8-1": 17.3575,
+        "U2-8/R8-2": 20.5122,
+        "U2-10/Q1-1": 25.4379,
+        "U2-10/Q2-1": 17.7308,
+        "U2-1/Q1-2": 62.7463,
+        "U2-1/C8-1": 5.4184,
+        "R8-2/C1-1": 19.6391,
+        "U3-1/C9-1": 3.9849,
+        "U3-5/R12-1": 2.35,
+        "U3-6/C10-1": null,
+        "J1-1/F0-1": 15.0,
+        "F1-2/J3-1": 14.0,
+        "F2-2/J4-1": 14.0,
+        "U1-3/C4-1": 9.2898,
+        "J2-1/D3-2": 7.0586,
+        "J2-2/D3-1": 7.0586,
+        "J3-3/D4-2": 7.0586,
+        "J3-4/D4-1": 7.0586,
+        "J4-3/D5-2": 7.0586,
+        "J4-4/D5-1": 7.0586
+      },
+      "can_delta_mm": {
+        "J2_J3": 2.2869,
+        "J2_J4": 0.3554,
+        "J3_J4": 1.9314
+      },
+      "right_or_acute": 4,
+      "cases": [
+        {
+          "motor_total_a": 4.5,
+          "control_output_a": 0.6,
+          "auxiliary_input_a": 0.5,
+          "ground_cells_per_mm": 4,
+          "power_cells_per_mm": 8,
+          "foil_um": 70,
+          "barrel_um": 20,
+          "board_thickness_mm": 1.6,
+          "temperature_c": 20,
+          "copper_mw": 99.4097,
+          "motor_1_mv": 19.0334,
+          "motor_2_mv": 21.717,
+          "control_5v_mv": 5.5758,
+          "differential_ground_mv": 0.002,
+          "net_mw": {
+            "RAW": 14.2765,
+            "FUSED": 19.3358,
+            "COMMON_S": 14.8686,
+            "SENSE_P": 18.9035,
+            "VBUS": 8.7568,
+            "PWR_1": 3.4562,
+            "PWR_2": 3.4562,
+            "AUX_F": 0.1796,
+            "AUX_IN": 1.0526,
+            "BUCK5": 2.1817,
+            "CTRL5": 0.927,
+            "GND": 12.0152
+          }
+        },
+        {
+          "motor_total_a": 6.0,
+          "control_output_a": 0.6,
+          "auxiliary_input_a": 0.5,
+          "ground_cells_per_mm": 4,
+          "power_cells_per_mm": 8,
+          "foil_um": 70,
+          "barrel_um": 20,
+          "board_thickness_mm": 1.6,
+          "temperature_c": 20,
+          "copper_mw": 170.5217,
+          "motor_1_mv": 25.2446,
+          "motor_2_mv": 28.8209,
+          "control_5v_mv": 5.6482,
+          "differential_ground_mv": 0.0008,
+          "net_mw": {
+            "RAW": 24.1273,
+            "FUSED": 33.3728,
+            "COMMON_S": 26.433,
+            "SENSE_P": 33.6063,
+            "VBUS": 15.5677,
+            "PWR_1": 6.1444,
+            "PWR_2": 6.1444,
+            "AUX_F": 0.1796,
+            "AUX_IN": 1.0526,
+            "BUCK5": 2.1817,
+            "CTRL5": 0.927,
+            "GND": 20.785
+          }
+        }
+      ]
+    },
+    "D3": {
+      "raster": {
+        "pixels_per_mm": 32,
+        "nets": 26,
+        "terminals": 118,
+        "plated_drills": 64,
+        "vias": 19,
+        "npth": 4,
+        "shorts": 0,
+        "opens": 0
+      },
+      "can_reference": {
+        "CAN_H": {
+          "top_area_mm2": 33.6025,
+          "missing_ground_mm2": 0.0,
+          "over_ground_pct": 100.0
+        },
+        "CAN_L": {
+          "top_area_mm2": 34.8389,
+          "missing_ground_mm2": 0.0,
+          "over_ground_pct": 100.0
+        }
+      },
+      "paths_mm": {
+        "U2-9/R8-1": 7.7071,
+        "U2-8/R8-2": 10.2426,
+        "U2-10/Q1-1": 24.4765,
+        "U2-10/Q2-1": 10.1965,
+        "U2-1/Q1-2": 25.8152,
+        "U2-1/C8-1": 1.85,
+        "R8-2/C1-1": 7.35,
+        "U3-1/C9-1": 2.4349,
+        "U3-5/R12-1": 2.1,
+        "U3-6/C10-1": 2.4314,
+        "J1-1/F0-1": 12.0,
+        "F1-2/J3-1": 13.35,
+        "F2-2/J4-1": 13.35,
+        "U1-3/C4-1": 5.174,
+        "J2-1/D3-2": 6.8586,
+        "J2-2/D3-1": 6.8586,
+        "J3-3/D4-2": 6.8586,
+        "J3-4/D4-1": 6.8586,
+        "J4-3/D5-2": 6.8586,
+        "J4-4/D5-1": 6.8586
+      },
+      "can_delta_mm": {
+        "J2_J3": 0.0375,
+        "J2_J4": 0.1525,
+        "J3_J4": 0.1901
+      },
+      "right_or_acute": 0,
+      "cases": [
+        {
+          "motor_total_a": 4.5,
+          "control_output_a": 0.6,
+          "auxiliary_input_a": 0.5,
+          "ground_cells_per_mm": 4,
+          "power_cells_per_mm": 8,
+          "foil_um": 70,
+          "barrel_um": 20,
+          "board_thickness_mm": 1.6,
+          "temperature_c": 20,
+          "copper_mw": 92.269,
+          "motor_1_mv": 17.6704,
+          "motor_2_mv": 20.104,
+          "control_5v_mv": 5.7932,
+          "differential_ground_mv": 0.014,
+          "net_mw": {
+            "RAW": 10.9179,
+            "FUSED": 18.2184,
+            "COMMON_S": 10.9049,
+            "SENSE_P": 19.8621,
+            "VBUS": 9.7713,
+            "PWR_1": 3.283,
+            "PWR_2": 3.283,
+            "AUX_F": 0.1676,
+            "AUX_IN": 1.0282,
+            "BUCK5": 2.3346,
+            "CTRL5": 0.9315,
+            "GND": 11.5666
+          }
+        },
+        {
+          "motor_total_a": 6.0,
+          "control_output_a": 0.6,
+          "auxiliary_input_a": 0.5,
+          "ground_cells_per_mm": 4,
+          "power_cells_per_mm": 8,
+          "foil_um": 70,
+          "barrel_um": 20,
+          "board_thickness_mm": 1.6,
+          "temperature_c": 20,
+          "copper_mw": 158.2045,
+          "motor_1_mv": 23.4486,
+          "motor_2_mv": 26.691,
+          "control_5v_mv": 5.8553,
+          "differential_ground_mv": 0.0162,
+          "net_mw": {
+            "RAW": 18.4512,
+            "FUSED": 31.5141,
+            "COMMON_S": 19.3866,
+            "SENSE_P": 35.3103,
+            "VBUS": 17.3712,
+            "PWR_1": 5.8365,
+            "PWR_2": 5.8365,
+            "AUX_F": 0.1676,
+            "AUX_IN": 1.0282,
+            "BUCK5": 2.3346,
+            "CTRL5": 0.9315,
+            "GND": 20.0362
+          }
+        }
+      ]
+    }
+  },
+  "scope": "相同 32 像素/mm 的原生 Gerber 和 IPC 铜形，地 4 格/mm、其余 8 格/mm。忽略器件、外部保险、焊点、线束压降和电热耦合。6 A 仅试算。",
+  "hardware_released": false
+}
