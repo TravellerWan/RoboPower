@@ -18,13 +18,14 @@ from connectors import COMPACT_FAMILIES, SIGNAL_ROLES, connector_plan, DEFAULT_C
 from mechanical import screens
 from pcb_geometry import audit, read_board
 from routing_rules import corner_audit
+from copper_d3 import install_copper, audit_copper
 from production import build_production_report, write_production_files
 from rev_d import FIXED, ROOT, generate, write_table
 from robopower import load, save
 
 DEFAULT = FIXED / "rev_d.json"
 CACHE = ROOT / ".cache"
-DRAFT_NOTE = "离线草图。未重建覆铜，未运行嘉立创 DRC，未实测。"
+DRAFT_NOTE = "D3 离线版已生成泪滴和双层地铜。换版后需在嘉立创重铺铜并运行 DRC，未实测。"
 MOTOR_PLUGS = {"AMASS_XT30_2P2_FIELD": "艾迈斯 XT30 (2+2)", "KF128_4P_5.08_BOARD": "5.08 mm 四位端子"}
 
 
@@ -87,6 +88,7 @@ def review_geometry(folder):
     report = audit(folder)
     board = read_board(folder)
     report["assembly"] = screens(board)
+    report["copper"] = audit_copper(board)
     angles = report["corners"] = corner_audit(board)
     if angles["right_or_acute"] or angles["acute_branches"] or any(
             item["angle"] < 90 for item in angles["pad_entries"]):
@@ -121,11 +123,14 @@ def draft_files(folder: Path, spec: dict):
         if dual:
             models = {k:v for k,v in load(FIXED/"rev_d_models.json").items() if k not in compact}
             make_board(folder,load(FIXED/"board_stack.json"),models,True,board_d3.layout_for(compact))
+            install_copper(folder)
             save(folder/"layout_review.json",dict(board_d3.LAYOUT_PROFILE, compact_refs=compact,
-                                                native_drc=False, ground_fill_rebuilt=False))
+                                                native_drc=False, ground_fill_rebuilt=False, ground_fill="offline"))
             report = review_geometry(folder)
             save(folder/"geometry.json",report)
-            (folder/"board.svg").write_text(svg(read_board(folder)),encoding="utf-8")
+            board=read_board(folder)
+            for file,mode in (("board","assembly"),("top","top"),("bottom","bottom")):
+                (folder/(file+".svg")).write_text(svg(board,mode=mode),encoding="utf-8")
         report = build_production_report(folder)
         for row in report["rows"]:
             if row["ref"] in compact:

@@ -37,6 +37,7 @@ class Copper:
     rect: bool = False
     drill: float = 0
     kind: str = "track"
+    native_id: str = ""
 
     @property
     def box(self):
@@ -57,8 +58,11 @@ class Board:
     width: float = 0
     height: float = 0
     planes: list = field(default_factory=list)
+    borders: dict = field(default_factory=dict)
+    teardrops: dict = field(default_factory=dict)
+    fills: dict = field(default_factory=dict)
 
-    def add_pad(self, ref, comp, rec, net):
+    def add_pad(self, ref, comp, rec, net, native_id):
         x, y, angle, _ = self.components[ref]
         dx, dy = rotate(mm(rec["centerX"]), mm(rec["centerY"]), angle)
         cx, cy = round(x + dx, 5), round(y + dy, 5)
@@ -80,7 +84,7 @@ class Board:
         drill = mm(min(hole["width"], hole["height"])) if hole else 0
         if rec["layerId"] not in (1, 12) or (rec["layerId"] == 12 and not rec["plated"]):
             raise ValueError("不支持的焊盘层")
-        copper = Copper(name, net, rec["layerId"], a, b, r, rectangular, drill, "pad")
+        copper = Copper(name, net, rec["layerId"], a, b, r, rectangular, drill, "pad", native_id)
         if name in self.pads:
             raise ValueError("重复焊盘 " + name)
         self.pads[name] = (cx, cy, w, h, net, rectangular, drill)
@@ -101,7 +105,7 @@ def read_board(folder: Path) -> Board:
             scope, uid = doc["docType"], doc["uuid"]
         if scope == "FOOTPRINT" and kind == "PAD":
             footprints[uid].append((ident, json.loads(raw)))
-        if scope != "PCB" or kind == "POURED":
+        if scope != "PCB":
             continue
         v = json.loads(raw)
         if kind == "ATTR":
@@ -121,13 +125,13 @@ def read_board(folder: Path) -> Board:
                 board.silk.append((*seg, mm(v["width"])))
             elif v["layerId"] in (1, 2):
                 net = v["netName"]
-                board.pieces.append(Copper(f"{net}@{seg[0]}", net, v["layerId"], *seg, mm(v["width"])/2))
+                board.pieces.append(Copper(f"{net}@{seg[0]}", net, v["layerId"], *seg, mm(v["width"])/2, native_id=ident))
             else:
                 raise ValueError("未知线段层")
         elif kind == "VIA":
             p = mm(v["centerX"]), mm(v["centerY"])
             board.pieces.append(Copper(f"过孔{p}", v["netName"], 12, p, p, mm(v["viaDiameter"])/2,
-                                       drill=mm(v["holeDiameter"]), kind="via"))
+                                       drill=mm(v["holeDiameter"]), kind="via", native_id=ident))
         elif kind == "STRING":
             board.text.append((mm(v["x"]), mm(v["y"]), v["text"], mm(v["fontSize"])))
         elif kind == "PAD":
@@ -140,6 +144,16 @@ def read_board(folder: Path) -> Board:
             board.width, board.height = map(mm, v["path"][3:5])
         elif kind == "POUR":
             board.planes.append((v["layerId"], v["netName"]))
+            board.borders[ident] = v
+        elif kind == "TEARDROP":
+            if ident in board.teardrops:
+                raise ValueError("重复泪滴")
+            board.teardrops[ident] = v
+        elif kind == "POURED":
+            label, parent = json.loads(ident)
+            if label != "POURED" or parent in board.fills:
+                raise ValueError("填充标识重复或错误")
+            board.fills[parent] = v["pourFill"]
     for comp, value in components.items():
         attrs = attributes[comp]
         ref = attrs["Designator"]
@@ -151,7 +165,7 @@ def read_board(folder: Path) -> Board:
             raise ValueError("未找到封装 " + ref)
         for pad_id, pad in pads:
             signal = nets.pop((comp, pad["num"], pad_id)) if pad["num"] else ""
-            board.add_pad(ref, pad_id, pad, signal)
+            board.add_pad(ref, pad_id, pad, signal, comp + pad_id)
     if nets:
         raise ValueError("存在未绑定焊盘")
     return board

@@ -57,13 +57,24 @@ def body_box(board, ref):
     return x+dx-w/2,y+dy-h/2,x+dx+w/2,y+dy+h/2
 
 
-def svg(board: Board, prefix="rp"):
+def svg(board: Board, prefix="rp", mode="assembly"):
+    from copper_d3 import flatten,FILL_UNIT
+    if mode not in ("assembly","top","bottom"):
+        raise ValueError("未知图层")
+    visible = {"top":1,"bottom":2,"assembly":0}[mode]
     w,h = board.width,board.height
     rows=[]
     add=rows.append
 
     def paint(name):
         return f"url(#{prefix}-{name})"
+
+    def contour(paths,unit):
+        rings = []
+        for path in paths:
+            pts = flatten(path,unit)
+            rings.append("M"+" ".join(f"{u:.4f},{h-v:.4f}" for u,v in pts)+"Z")
+        return "".join(rings)
 
     def rect(x,y,width,height,fill,r=.08,stroke="",line=.08):
         edge = f' stroke="{stroke}" stroke-width="{line}"' if stroke else ""
@@ -83,7 +94,7 @@ def svg(board: Board, prefix="rp"):
             f'font-family="Consolas,monospace" font-weight="bold" text-anchor="middle" '
             f'dominant-baseline="central" xml:space="preserve">{escape(s)}</text>')
 
-    add(f'<svg xmlns="http://www.w3.org/2000/svg" class="pcb" viewBox="-.4 -.4 {w+.8} {h+.8}" '
+    add(f'<svg xmlns="http://www.w3.org/2000/svg" class="pcb {mode}" viewBox="-.4 -.4 {w+.8} {h+.8}" '
         f'role="img" aria-label="RoboPower 双路分电板正视图"><defs>')
     for name,a,b in (
         ("mask","#105449","#063f3a"), ("tin","#f6fbfb","#95a4ac"), ("gold","#ffde8b","#d59d43"),
@@ -93,7 +104,21 @@ def svg(board: Board, prefix="rp"):
         add(f'<linearGradient id="{prefix}-{name}" x1="0%" x2="30%" y1="0%" y2="100%">'
             f'<stop stop-color="{a}"/><stop offset="1" stop-color="{b}"/></linearGradient>')
     add('</defs>')
-    rect(0,0,w,h,paint("mask"),0,"#245349",.22)
+    add('<style>.pcb .plane{opacity:.19}.pcb .plane.l2{opacity:.045}'
+        '.pcb.top .l2,.pcb.bottom .l1,.pcb.top .body,.pcb.bottom .body,.pcb.bottom .smd,'
+        '.pcb.top .printing,.pcb.bottom .printing{display:none}'
+        '.pcb.top .plane.l1,.pcb.bottom .plane.l2{opacity:.86}'
+        '.pcb.top .route path,.pcb.bottom .route path{stroke:var(--net)}'
+        '.pcb.top .route .edge,.pcb.bottom .route .edge{display:none}'
+        '.pcb.top .drop path,.pcb.bottom .drop path{fill:var(--net)}</style>')
+    rect(0,0,w,h,"#0e2332" if visible else paint("mask"),0,"#245349",.22)
+    for parent,entries in board.fills.items():
+        layer=board.borders[parent]["layerId"]
+        color="#2e856d" if layer==1 else "#25678f"
+        add(f'<g class="plane l{layer}" data-layer="{layer}" fill="{color}" fill-rule="evenodd">')
+        for record in entries:
+            add(f'<path d="{contour(record["path"],FILL_UNIT)}"/>')
+        add('</g>')
     for x,y in board.holes:
         circle(x,y,3.99,"#063830","#47887c",.12)
         circle(x,y,2.35,"none","#b6dcd1",.16)
@@ -101,10 +126,12 @@ def svg(board: Board, prefix="rp"):
         circle(x,y-.11,1.44,"#e4ecee")
     for layer in (2,1):
         for key in (*NETS, "signal"):
-            add(f'<g class="route {key} l{layer}" data-layer="{layer}" data-netgroup="{key}">')
+            add(f'<g class="route {key} l{layer}" data-layer="{layer}" data-netgroup="{key}" style="--net:{COLORS[key]}">')
             segs=[p for p in board.pieces if p.layer==layer and p.kind=="track" and group(p.net)==key]
+            add('<g class="edge">')
             for part in segs:
                 line(part.a,part.b,part.radius*2+.30,"#073931" if layer==1 else "#114842")
+            add('</g>')
             for part in segs:
                 color = "#236d5b" if layer==1 else "#26645e"
                 if key=="can":
@@ -113,6 +140,15 @@ def svg(board: Board, prefix="rp"):
                 line(part.a,part.b,part.radius*2,color)
                 add('</g>')
             add('</g>')
+    lookup = {piece.native_id:piece.name for piece in board.pieces}
+    for record in board.teardrops.values():
+        layer,net=record["layerId"],record["netName"]
+        key=group(net)
+        base="#66ddca" if key=="can" else ("#236d5b" if layer==1 else "#26645e")
+        ref=lookup[record["refs"][1]]
+        add(f'<g class="drop l{layer} {key}" data-net="{escape(net)}" data-pad="{escape(ref)}" '
+            f'style="--net:{COLORS[key]}"><title>{escape(ref)} · {escape(net)} 泪滴</title>'
+            f'<path fill="{base}" d="{contour([record["path"]],.0254)}"/></g>')
     for item in board.pieces:
         if item.kind=="via":
             circle(*item.a,item.radius,"#93b4a9","#032d2b",.09)
@@ -128,7 +164,8 @@ def svg(board: Board, prefix="rp"):
         pads = [(name,v) for name,v in board.pads.items() if name.startswith(ref+"-")]
         add(f'<g class="part" data-ref="{ref}" aria-label="{ref} {desc}"><title>{ref}  {desc}</title>')
         for name,(cx,cy,pw,ph,net,rectangular,drill) in pads:
-            add(f'<g class="pin" data-net="{escape(net)}"><title>{name} · {escape(net)}</title>')
+            side="through" if drill else "smd"
+            add(f'<g class="pin {side}" data-net="{escape(net)}"><title>{name} · {escape(net)}</title>')
             if rectangular:
                 rect(cx-pw/2,cy-ph/2,pw,ph,paint("tin"),.05,"#20313a")
             else:

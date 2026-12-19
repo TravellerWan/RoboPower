@@ -26,7 +26,7 @@ ANGLES = {"Q2":180, "R1":180, "C7":180, "C8":180, "R7":180, "F7":180, "C9":180,
           "R12":180, "R13":180, "R11":270}
 
 LAYOUT_PROFILE = dict(D2_PROFILE, variant="D3", copper_weight_oz=2, clearance_target_mm=.20,
-                      note="铜厚为设计目标。显式走线筛查后还需在编辑器重建地平面和复查载流。")
+                      note="铜厚为设计目标。双面地铜按实际走线离线计算，换版后在编辑器重铺并复查载流。")
 
 
 def distribution(route, via):
