@@ -1,0 +1,176 @@
+{
+  "phase": "after",
+  "changes": {
+    "added": [
+      "D7",
+      "D8",
+      "F3",
+      "F4",
+      "J5",
+      "J6"
+    ],
+    "removed": [],
+    "changed": [],
+    "config": [
+      {
+        "name": "支路数",
+        "from": "2",
+        "to": "4"
+      }
+    ],
+    "commonPins": 118,
+    "rewired": 0,
+    "addedPins": 18,
+    "removedPins": 0,
+    "geometry": null,
+    "quantities": [
+      {
+        "item": "CAN_ESD_36",
+        "pkg": "SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR",
+        "code": "C5311558",
+        "mpn": "PESD2CANFD36VT-QR",
+        "method": "嘉立创 SMT",
+        "before": [
+          "D3",
+          "D4",
+          "D5"
+        ],
+        "after": [
+          "D3",
+          "D4",
+          "D5",
+          "D7",
+          "D8"
+        ],
+        "delta": 2
+      },
+      {
+        "item": "BRANCH_DC_EXT",
+        "pkg": "",
+        "code": "",
+        "mpn": "",
+        "method": "外接",
+        "before": [
+          "F1",
+          "F2"
+        ],
+        "after": [
+          "F1",
+          "F2",
+          "F3",
+          "F4"
+        ],
+        "delta": 2
+      },
+      {
+        "item": "MOTOR_4P",
+        "pkg": "CONN-TH_4P-P5.08_KF128-5.08-4P",
+        "code": "C22450485",
+        "mpn": "XY128V-A-5.08-4P",
+        "method": "手焊",
+        "before": [
+          "J3",
+          "J4"
+        ],
+        "after": [
+          "J3",
+          "J4",
+          "J5",
+          "J6"
+        ],
+        "delta": 2
+      }
+    ]
+  },
+  "harness": [
+    {
+      "ref": "J3",
+      "source": "手写软件样例",
+      "direction": "未确认",
+      "rows": [
+        {
+          "ref": "J3",
+          "device_pin": "1",
+          "device_signal": "VCC",
+          "board_pin": "1",
+          "net": "PWR_1",
+          "expected": "VCC",
+          "issue": ""
+        },
+        {
+          "ref": "J3",
+          "device_pin": "2",
+          "device_signal": "GND",
+          "board_pin": "2",
+          "net": "GND",
+          "expected": "GND",
+          "issue": ""
+        },
+        {
+          "ref": "J3",
+          "device_pin": "3",
+          "device_signal": "CAN_L",
+          "board_pin": "3",
+          "net": "CAN_L",
+          "expected": "CAN_L",
+          "issue": ""
+        },
+        {
+          "ref": "J3",
+          "device_pin": "4",
+          "device_signal": "CAN_H",
+          "board_pin": "4",
+          "net": "CAN_H",
+          "expected": "CAN_H",
+          "issue": ""
+        }
+      ],
+      "missing": [],
+      "conflicts": 0,
+      "hardware_verified": false
+    }
+  ],
+  "history": [
+    {
+      "action": "核线",
+      "ref": "J3",
+      "source": "错针样例 · CAN H/L 对调",
+      "conflicts": 2,
+      "missing": [],
+      "issues": [
+        [
+          "4",
+          "3",
+          "CAN H/L 反接"
+        ],
+        [
+          "3",
+          "4",
+          "CAN H/L 反接"
+        ]
+      ]
+    },
+    {
+      "action": "核线",
+      "ref": "J3",
+      "source": "手写软件样例",
+      "conflicts": 0,
+      "missing": [],
+      "issues": []
+    },
+    {
+      "action": "核料",
+      "source": "错料样例",
+      "conflicts": [
+        "C1"
+      ],
+      "count": 3
+    },
+    {
+      "action": "撤下物料表",
+      "source": "当前工程"
+    }
+  ],
+  "hardware_verified": false,
+  "native_drc_performed": false
+}

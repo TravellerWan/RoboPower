@@ -1,0 +1,99 @@
+{
+  "phase": "before",
+  "changes": {
+    "added": [],
+    "removed": [],
+    "changed": [],
+    "config": [],
+    "commonPins": 118,
+    "rewired": 0,
+    "addedPins": 0,
+    "removedPins": 0,
+    "geometry": {
+      "tracks": {
+        "plus": 0,
+        "minus": 0
+      },
+      "holes": {
+        "plus": 0,
+        "minus": 0
+      },
+      "vias": {
+        "plus": 0,
+        "minus": 0
+      }
+    },
+    "quantities": []
+  },
+  "harness": [
+    {
+      "ref": "J3",
+      "source": "错针样例 · CAN H/L 对调",
+      "direction": "未确认",
+      "rows": [
+        {
+          "ref": "J3",
+          "device_pin": "1",
+          "device_signal": "VCC",
+          "board_pin": "1",
+          "net": "PWR_1",
+          "expected": "VCC",
+          "issue": ""
+        },
+        {
+          "ref": "J3",
+          "device_pin": "2",
+          "device_signal": "GND",
+          "board_pin": "2",
+          "net": "GND",
+          "expected": "GND",
+          "issue": ""
+        },
+        {
+          "ref": "J3",
+          "device_pin": "3",
+          "device_signal": "CAN_L",
+          "board_pin": "4",
+          "net": "CAN_H",
+          "expected": "CAN_H",
+          "issue": "CAN H/L 反接"
+        },
+        {
+          "ref": "J3",
+          "device_pin": "4",
+          "device_signal": "CAN_H",
+          "board_pin": "3",
+          "net": "CAN_L",
+          "expected": "CAN_L",
+          "issue": "CAN H/L 反接"
+        }
+      ],
+      "missing": [],
+      "conflicts": 2,
+      "hardware_verified": false
+    }
+  ],
+  "history": [
+    {
+      "action": "核线",
+      "ref": "J3",
+      "source": "错针样例 · CAN H/L 对调",
+      "conflicts": 2,
+      "missing": [],
+      "issues": [
+        [
+          "4",
+          "3",
+          "CAN H/L 反接"
+        ],
+        [
+          "3",
+          "4",
+          "CAN H/L 反接"
+        ]
+      ]
+    }
+  ],
+  "hardware_verified": false,
+  "native_drc_performed": false
+}
