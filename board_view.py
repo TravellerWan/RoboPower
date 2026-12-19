@@ -58,7 +58,7 @@ def body_box(board, ref):
 
 
 def svg(board: Board, prefix="rp", mode="assembly"):
-    from copper_d3 import flatten,FILL_UNIT
+    from copper_d3 import flatten,FILL_UNIT,spread_mm
     if mode not in ("assembly","top","bottom"):
         raise ValueError("未知图层")
     visible = {"top":1,"bottom":2,"assembly":0}[mode]
@@ -115,7 +115,8 @@ def svg(board: Board, prefix="rp", mode="assembly"):
     for parent,entries in board.fills.items():
         layer=board.borders[parent]["layerId"]
         color="#2e856d" if layer==1 else "#25678f"
-        add(f'<g class="plane l{layer}" data-layer="{layer}" fill="{color}" fill-rule="evenodd">')
+        spread=spread_mm(board.borders[parent])
+        add(f'<g stroke="{color}" stroke-width="{2*spread:.4f}" stroke-linejoin="round" class="plane l{layer}" data-layer="{layer}" fill="{color}" fill-rule="evenodd">')
         for record in entries:
             add(f'<path d="{contour(record["path"],FILL_UNIT)}"/>')
         add('</g>')

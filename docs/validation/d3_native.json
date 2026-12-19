@@ -1,0 +1,135 @@
+{
+  "schematic_equal": true,
+  "pcb_equal": true,
+  "schematic_networks": 26,
+  "pcb_networks": 26,
+  "schematic_drc": [],
+  "pcb_drc": {
+    "state": "passed",
+    "totalCount": 0,
+    "failedItems": 0,
+    "violations": [],
+    "checkedAt": 1797702589025
+  },
+  "copper": {
+    "boundaries": 2,
+    "fills": 2,
+    "ratlines": 0,
+    "more": false
+  },
+  "components": 47,
+  "teardrops_saved": 87,
+  "hardware_released": false,
+  "passed": true,
+  "source_sha256": "54f651abf74acf1b7af8b22022eb2e0b3cefb233547d6a6f3a9e423df82be164",
+  "version": "4.1.128.eafc08c8",
+  "mode": "HALF_OFFLINE",
+  "source_validation": {
+    "RoboPower_2.ecfg": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "RoboPower_2_01.esch2": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "RoboPower_Dual.epcb2": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    }
+  },
+  "raw_save_problems": [
+    {
+      "code": "SCHEMA_REQUIRED",
+      "type": "PRIMITIVE",
+      "field": "display"
+    },
+    {
+      "code": "SCHEMA_REQUIRED",
+      "type": "PRIMITIVE",
+      "field": "display"
+    },
+    {
+      "code": "SCHEMA_REQUIRED",
+      "type": "PRIMITIVE",
+      "field": "display"
+    }
+  ],
+  "verified_sha256": "61b9c244a810f125ec4cac9e0860f43e50e1e4b8f03569c0e58e163c12af0eee",
+  "verified_validation": {
+    "RoboPower_2.ecfg": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "RoboPower_2_01.esch2": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "RoboPower_Dual.epcb2": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    }
+  },
+  "before": {
+    "schematic_equal": true,
+    "pcb_equal": true,
+    "schematic_networks": 26,
+    "pcb_networks": 26,
+    "schematic_drc": [],
+    "pcb_drc": {
+      "state": "passed",
+      "totalCount": 0,
+      "failedItems": 0,
+      "violations": [],
+      "checkedAt": 1797702571091
+    },
+    "copper": {
+      "boundaries": 2,
+      "fills": 2,
+      "ratlines": 0,
+      "more": false
+    },
+    "model_links": 47,
+    "components": 47,
+    "teardrops_saved": 87,
+    "hardware_released": false,
+    "passed": true
+  },
+  "rebuilt": {
+    "count": 2,
+    "drc": {
+      "state": "passed",
+      "totalCount": 0,
+      "failedItems": 0,
+      "violations": [],
+      "checkedAt": 1797702579087
+    }
+  },
+  "original_teardrops": 87,
+  "headless": false,
+  "scope": "默认双路，首次打开及在嘉立创重新铺铜后。编辑器自写偏好单列，交付只合并 POURED。模型链接存在不代表三维尺寸已经确认。"
+}

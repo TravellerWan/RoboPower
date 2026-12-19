@@ -19,7 +19,8 @@ MIL = .0254
 FILL_UNIT = 10 * MIL
 CLEAR = .20
 FILL_GAP = .32
-WEB = .32
+WEB = .20
+PLANE_MIN = .254
 ANCHOR = .003
 DETAIL = 20
 
@@ -165,7 +166,7 @@ def layer_objects(board, items, layer):
     return union_all(ground),union_all(blockers)
 
 
-def reliefs(items,layer):
+def reliefs(items,layer,spread):
     # 控制与信号插座、低电流贴片焊盘留十字连接。主电源回路的过孔和大焊盘直连。
     gaps = []
     for p,pad in items.values():
@@ -174,9 +175,9 @@ def reliefs(items,layer):
         if p.name.split("-")[0] in ("J1","J3","J4","J9","D1","D2","C2","U1"):
             continue
         x,y = pad.centroid.coords[0]
-        d = .25 if p.drill else .185
+        d = (.27 if p.drill else .235) - spread
         cross = union_all([box(x-d,y-6,x+d,y+6),box(x-6,y-d,x+6,y+d)])
-        gaps.append(pad.buffer(.34).difference(cross))
+        gaps.append(pad.buffer(.34+spread).difference(cross))
     return union_all(gaps)
 
 
@@ -190,14 +191,23 @@ def outline(row):
     return boundary
 
 
+def spread_mm(row):
+    # 嘉立创把 SOLID 轮廓按填充精度半径扩展。0.25 mm 的精度会向两侧各延伸 0.125 mm。
+    val = row["pourType"]["fineness"]*MIL/2
+    if not math.isclose(val,.125,abs_tol=.00001):
+        raise ValueError("铺铜精度和离线模板不一致")
+    return round(val,5)
+
+
 def build_fills(board, items):
     data = {}
     for parent,row in board.borders.items():
         layer = row["layerId"]
         ground,other = layer_objects(board,items,layer)
-        region = outline(row).buffer(-.125)
-        region = region.difference(other.buffer(FILL_GAP,quad_segs=12))
-        region = region.difference(reliefs(items,layer))
+        spread=spread_mm(row)
+        region = outline(row).buffer(-spread-.012)
+        region = region.difference(other.buffer(FILL_GAP+spread,quad_segs=16))
+        region = region.difference(reliefs(items,layer,spread))
         # 形态学开运算去除小尖角和过窄连桥，显式回流始终保留。
         eroded = region.buffer(-WEB/2,quad_segs=10)
         region = eroded.buffer(WEB/2,quad_segs=10).intersection(region).simplify(.003)
@@ -285,16 +295,20 @@ def audit_copper(board):
         parts = list(fill_shapes(board,side))
         if not parts or any(p.intersection(ground).area<.025 for p in parts):
             raise ValueError("存在悬浮铜岛或缺少实心铜")
-        copper = union_all(parts)
+        spread=spread_mm(row)
+        centre_lines=union_all(parts)
+        copper = centre_lines.buffer(spread,quad_segs=16)
         clearance = copper.distance(other)
         mount = min(copper.distance(Point(p)) for p in board.holes)
-        if not outline(row).covers(copper) or clearance<CLEAR or mount<4:
+        if not outline(row).covers(copper) or clearance<PLANE_MIN or mount<4:
             raise ValueError(f"L{side} 地铜越界或间距不足 {clearance:.4f}")
         if copper.area<board.width*board.height*.45:
             raise ValueError("地铜覆盖异常，检查坐标单位或边界")
         layers["L"+str(side)] = dict(polygons=len(parts),area_mm2=round(copper.area,2),
                 percent=round(100*copper.area/(board.width*board.height),2),
-                min_gap_mm=round(clearance,4),mount_mm=round(mount,3),isolated=0)
+                min_gap_mm=round(clearance,4),mount_mm=round(mount,3),isolated=0,
+                radial_expansion_mm=spread,minimum_rule_mm=PLANE_MIN,
+                boundary_gap_mm=round(centre_lines.distance(other),4))
         if side==2:
             bus = union_all([g for p,g in items.values() if p.kind=="track" and
                              p.net in ("CAN_H","CAN_L")])
@@ -308,4 +322,4 @@ def audit_copper(board):
                 raise ValueError("CAN 走线下方地铜不连续，请检查回流路径")
     return dict(teardrops=len(seen), by_target=dict(count), min_drop_gap_mm=round(tight,4),
                 layers=layers, source="offline",native_drc=False,
-                scope="地铜面积按填充多边形并集计算，未扣钻孔，不计单独走线。CAN 检查排除信号通孔焊盘外 0.6 mm 内。")
+                scope="地铜面积按计入填充精度半径的轮廓并集估算，未扣钻孔，不计单独走线。CAN 检查排除信号通孔焊盘外 0.6 mm 内。")

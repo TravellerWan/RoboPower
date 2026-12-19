@@ -38,6 +38,8 @@ class D3CopperTest(unittest.TestCase):
         for key in ["L1","L2"]:
             self.assertEqual(metrics["layers"][key]["isolated"],0)
             self.assertGreater(metrics["layers"][key]["min_gap_mm"],.3)
+            self.assertEqual(metrics["layers"][key]["radial_expansion_mm"],.125)
+            self.assertGreater(metrics["layers"][key]["boundary_gap_mm"],.42)
         self.assertEqual(self.view["geometry"]["copper"],metrics)
         segs = {p.native_id:p for p in self.board.pieces}
         self.assertFalse(any(segs[t["refs"][1]].name.startswith(("R8-","U2-","U3-"))
@@ -60,6 +62,15 @@ class D3CopperTest(unittest.TestCase):
             audit_copper(self.board)
         del self.board.teardrops[first]
         with self.assertRaisesRegex(ValueError,"缺失"):
+            audit_copper(self.board)
+
+    def test_native_fill_expands_by_half_fineness(self):
+        from unittest.mock import patch
+        from copper_d3 import build_fills,objects
+        with patch("copper_d3.FILL_GAP",.195):
+            fills=build_fills(self.board,objects(self.board))
+        self.board.fills={k:v[1]["pourFill"] for k,v in fills.items()}
+        with self.assertRaisesRegex(ValueError,"间距不足"):
             audit_copper(self.board)
 
     def test_wrong_net(self):
