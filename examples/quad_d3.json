@@ -1,0 +1,55 @@
+{
+  "voltage": 29.4,
+  "battery": {
+    "series": 7,
+    "capacity_ah": 3,
+    "budget_a": 10,
+    "connector": "XT60-F"
+  },
+  "branches": 4,
+  "connector": "MOTOR_4P",
+  "pinout": [
+    "VCC",
+    "GND",
+    "CAN_L",
+    "CAN_H"
+  ],
+  "assembly_profile": "jlc_smt_mixed",
+  "connector_plan": {
+    "battery": {
+      "board_family": "XT60_BOARD_WIRE",
+      "field_family": "XT60_FIELD"
+    },
+    "motor": {
+      "board_family": "KF128_4P_5.08_BOARD",
+      "field_family": "AMASS_XT30_2P2_FIELD"
+    },
+    "can_in": {
+      "board_family": "KF128_3P_5.08_BOARD",
+      "field_family": "JST_XH_3P_2.5_LOCK"
+    },
+    "motor_io": {
+      "board_family": "TH_508_3P",
+      "field_family": "JST_XH_3P_CONTROL_LOCK"
+    },
+    "control_5v": {
+      "board_family": "KF128_2P_5.08_BOARD",
+      "field_family": "JST_XH_2P_2.5_LOCK"
+    },
+    "adc": {
+      "board_family": "KF128_2P_ADC_5.08_BOARD",
+      "field_family": "JST_XH_2P_ADC_LOCK"
+    },
+    "brake": {
+      "board_family": "DC_WIRE_PAIR_FIELD",
+      "field_family": "DC_WIRE_PAIR_FIELD"
+    }
+  },
+  "capacitor": {
+    "value_nf": 100,
+    "rated_v": 100,
+    "package": "0805",
+    "evidence": "CL21B104KCFNNNE / C28233"
+  },
+  "loads": {}
+}

@@ -54,3 +54,11 @@ python native_d3.py out/d3_demo --window
 - [32 像素/mm 结果](validation/d3_gerber_32.json)
 
 本轮专业版的可选 PCB PDF 导出曾超时。后续复核命令只保留必要的成像导出。板面和上下层可直接看 SVG，制板数据只用于独立检查。
+
+## 查看编辑器重铺后的铜面
+
+![Gerber 双面铜形](validation/d3_gerber.png)
+
+两面均从顶部观察，便于对齐同一焊盘和通孔。颜色依据 IPC 网络和 Gerber 电气连接关系指定。未分配铜包括降压模块的非电气安装脚。此图不叠加丝印、阻焊或模型。使用 python gerber_view.py <原生复核目录> <新输出目录> --ppm 32 可以复现两张原始铜面图和 [像素统计](validation/d3_coverage.json)。
+
+这项统计包含原生重铺后的接地走线、焊盘和地铜并扣除钻孔。它与工作台对生成时填充多边形的单独估算口径不同。

@@ -1,0 +1,45 @@
+{
+  "pixels_per_mm": 32,
+  "nets": 26,
+  "terminals": 118,
+  "plated_drills": 64,
+  "vias": 19,
+  "npth": 4,
+  "shorts": 0,
+  "opens": 0,
+  "can_reference": {
+    "CAN_H": {
+      "top_area_mm2": 33.6025,
+      "missing_ground_mm2": 0.0,
+      "over_ground_pct": 100.0
+    },
+    "CAN_L": {
+      "top_area_mm2": 34.8389,
+      "missing_ground_mm2": 0.0,
+      "over_ground_pct": 100.0
+    }
+  },
+  "orientation": "top_view",
+  "palette": {
+    "ground": "#21836d",
+    "power": "#f6af53",
+    "aux": "#67e6bc",
+    "can": "#4ad9ff",
+    "signal": "#c8b1ff",
+    "other": "#93a5b0",
+    "mask": "#102535"
+  },
+  "hardware_released": false,
+  "layers": {
+    "top": {
+      "gnd_mm2": 7301.03,
+      "total_copper_mm2": 8468.7,
+      "ratio_pct": 74.2
+    },
+    "bottom": {
+      "gnd_mm2": 8652.68,
+      "total_copper_mm2": 8875.02,
+      "ratio_pct": 87.93
+    }
+  }
+}
