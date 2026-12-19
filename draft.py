@@ -34,11 +34,21 @@ def compact_parts(spec):
     return [ref for role,ref in SIGNAL_ROLES.items() if plan[role]["board_family"] == COMPACT_FAMILIES[role]]
 
 
+SIGNAL_HINTS = {
+    "CAN": "H/L 双绞，核实参考地和两端终端",
+    "RS-485": "核对 A/B 定义、参考地和两端终端",
+    "UART": "核实电平、共地及 TX/RX 交叉",
+    "POWER": "只供电，核实极性、保险、线规和锁止",
+}
+
+
 def validate_custom(raw):
     """通用规划模式不使用固定 7S 保护门限或 RS02 的脚号映射。"""
+    if not isinstance(raw,dict) or raw.get("mode")!="plan":
+        raise ValueError("通用规划需要 mode=plan")
     fields = {"voltage":(1,100), "supply_a":(.1,200), "reserve_a":(0,200),
               "branches":(1,8), "branch_dc_a":(0,200)}
-    if set(raw) - (set(fields) | {"mode","labels"}):
+    if set(raw) - (set(fields) | {"mode","labels","channels"}):
         raise ValueError("通用规划中含有未识别的参数")
     for key,(lo,hi) in fields.items():
         if type(raw.get(key)) not in (float,int) or not lo <= raw[key] <= hi:
@@ -58,10 +68,19 @@ def validate_custom(raw):
         raise ValueError("支路名称重复")
     count = raw["branches"]
     available = raw["supply_a"] - raw["reserve_a"]
-    requested = raw["branch_dc_a"] * count
-    return dict(mode="plan", config=raw, available_a=round(available,6),
+    channels=raw.get("channels",[{"current_a":raw["branch_dc_a"],"signal":"CAN"} for _ in range(count)])
+    if not isinstance(channels,list) or len(channels)!=count:
+        raise ValueError("分路明细必须与支路数量相同")
+    for i,channel in enumerate(channels,1):
+        if (not isinstance(channel,dict) or set(channel)!={"signal","current_a"}
+                or type(channel["current_a"]) not in (int,float) or not 0<=channel["current_a"]<=200
+                or not isinstance(channel["signal"],str) or channel["signal"] not in SIGNAL_HINTS):
+            raise ValueError(f"第 {i} 路请核实需求电流和信号类型")
+    requested = math.fsum(channel["current_a"] for channel in channels)
+    return dict(kind="plan",mode="plan", config=raw, available_a=round(available,6),
                 equal_share_a=round(available/count,6), requested_a=round(requested,6),
-                over=round(requested-available,6)>0,
+                over=round(requested-available,6)>0, channels=channels,
+                excess_a=round(max(0,requested-available),6),
                 branches=labels or [f"电机 {i+1}" for i in range(count)],
                 status="仅作电源预算和线束规划，未匹配板卡、封装、保护或电机脚序。",
                 native_drc=False,hardware_released=False)
@@ -109,9 +128,11 @@ def draft_files(folder: Path, spec: dict):
         view = validate_custom(spec)
         folder.mkdir(parents=True, exist_ok=False)
         save(folder/"plan.json",view)
-        rows = [[label,spec["voltage"],spec["branch_dc_a"],view["equal_share_a"],"待确认正负极、CAN H/L 与插头"]
-                for label in view["branches"]]
-        write_table(folder/"wiring_plan.csv",["支路","输入 V","每路需求 A","等分预算 A","待办"],rows)
+        rows = [[label,spec["voltage"],line["current_a"],view["equal_share_a"],line["signal"],
+                 view["requested_a"],view["available_a"],view["excess_a"],SIGNAL_HINTS[line["signal"]]]
+                for label,line in zip(view["branches"],view["channels"])]
+        write_table(folder/"wiring_plan.csv",["支路","输入 V","每路需求 A","等分预算 A","信号",
+                    "合计需求 A","可用 A","超额 A","待核实"],rows)
         kind, note = "plan",view["status"]
     else:
         if spec.get("mode") is not None:

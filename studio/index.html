@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>RoboPower · 机器人分电板</title>
+<link rel="icon" href="data:,">
+<style>/* STYLE */</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect height="36" width="36" rx="10" fill="#0c7560"/><path d="M8 11h12l6 7-6 7H8l6-7z" fill="none" stroke="#bff27d" stroke-width="3" stroke-linejoin="round"/><circle cx="19" cy="18" r="2" fill="white"/></svg><strong>RoboPower</strong><span>机器人分电板</span></div>
+  <nav aria-label="工作区">
+    <button data-page="design" class="active"><i data-icon="board"></i>设计台</button>
+    <button data-page="wiring"><i data-icon="cable"></i>接线与装配</button>
+    <button data-page="checks"><i data-icon="report"></i>设计检查</button>
+  </nav>
+  <div class="headtools"><span id="edition"></span><button id="how" class="link"><i data-icon="route"></i>看流程</button><button id="help" class="square" aria-label="使用说明" title="使用说明"><i data-icon="help"></i></button></div>
+</header>
+<main>
+  <aside id="side">
+    <div class="settings">
+      <div class="between"><h1>设计参数</h1><button id="reset" class="link" title="恢复当前模式默认值"><i data-icon="reset"></i>重置</button></div>
+      <div id="mode" class="segmented" aria-label="方案类型"><button data-mode="2" class="active">双路 PCB</button><button data-mode="4">四路原理图</button><button data-mode="plan">通用规划</button></div>
+      <div id="fixed">
+        <h2>电源与负载</h2>
+        <div class="pack"><i data-icon="battery"></i><div><b>7S 电池 · XT60 母头</b><small>3 Ah 容量 &nbsp; / &nbsp; 10 A 整包预算</small></div></div>
+        <div class="fieldrow"><label for="vin">输入电压</label><div class="number"><input id="vin" min="20" max="29.4" step="0.1" value="29.4" type="number"><span>V</span></div></div>
+        <div class="fieldrow"><label for="dc">每路持续电流</label><div class="number"><input id="dc" min=".01" step=".05" type="number" placeholder="未知"><span>A</span></div></div>
+        <div class="fieldrow"><label for="aux">5 V 控制板负载</label><div class="number"><input id="aux" min=".01" max=".6" step=".05" type="number" placeholder="未知"><span>A</span></div></div>
+        <div class="budget"><div class="between"><span>电机合计筛查</span><b id="meterText"></b></div><div class="meter"><div id="bar"></div></div><small id="budgetTip"></small></div>
+        <details id="advanced"><summary>峰值、回馈与保护</summary>
+          <div id="advancedInputs"></div>
+        </details>
+        <div class="divider"></div>
+        <h2>接口与工艺</h2>
+        <label class="selectrow" for="motor"><span>电机线束</span><select id="motor"></select></label>
+        <label class="selectrow" for="canEnd"><span>CAN 线束</span><select id="canEnd"></select></label>
+        <button id="portToggle" class="portButton"><i data-icon="ports"></i><b>更换板座</b><small id="portSummary">5.08 mm × 3</small><i data-icon="chevron"></i></button>
+        <div id="sockets" hidden>
+          <div class="between"><small>控制接口 · 板端间距</small><button class="link" id="allXh">全部换 XH</button></div>
+          <div id="socketFields"></div>
+          <small>换座会调整焊盘和走线。XH 是候选封装，待核实实物方向。</small>
+        </div>
+        <label class="selectrow" for="profile"><span>装配</span><select id="profile"><option value="jlc_smt_mixed">嘉立创 SMT + 手焊</option><option value="hand_assembly">手焊为主</option><option value="smt_only">SMT 优先</option></select></label>
+      </div>
+      <div id="planning" hidden>
+        <h2>自定义电源</h2><p>按自己的机器人分配电流，导出接线表。支持 1 到 8 路。</p>
+        <div id="planInputs"></div><div class="between"><h2>支路设置</h2><label class="checkline"><input type="checkbox" id="split">逐路填写</label></div><div id="names"></div>
+      </div>
+    </div>
+    <div class="action">
+      <div id="warning" role="status" hidden></div>
+      <button class="primary" id="generate"><i data-icon="box"></i><span>生成嘉立创工程</span><i data-icon="arrow"></i></button>
+      <div class="footActions"><button class="link" id="import"><i data-icon="in"></i>载入参数</button><button class="link" id="save"><i data-icon="out"></i>保存参数</button></div>
+      <input type="file" accept="application/json,.json" id="file" hidden>
+    </div>
+  </aside>
+  <section id="workspace">
+    <section id="design" class="pane">
+      <div class="toolbar">
+        <div class="docTitle"><h2 id="designHeading">双路分电板</h2><b id="revision">D3</b><span id="size">120 × 82 mm</span></div>
+        <div id="layers" class="segmented"><button data-layer="assembly" class="active">装配</button><button data-layer="ports">接口图</button><button data-layer="top">顶层铜</button><button data-layer="bottom">底层铜</button></div>
+        <div id="viewActions"><button id="less" aria-label="缩小" class="square"><i data-icon="minus"></i></button><button id="fit" title="适合窗口">100%</button><button id="more" class="square" aria-label="放大"><i data-icon="plus"></i></button><span></span><button id="full" class="square" title="放大工作区" aria-label="放大工作区"><i data-icon="fit"></i></button></div>
+      </div>
+      <div id="canvas">
+        <div id="diagram"></div><div id="portGuide" hidden></div>
+        <div id="viewHint"><i data-icon="pointer"></i><span>点器件看引脚 · 滚轮缩放 · 拖动平移</span></div>
+        <div id="lens" hidden><button class="square" id="prev" aria-label="上一个泪滴"><i data-icon="left"></i></button><span id="dropName"></span><button class="square" id="next" aria-label="下一个泪滴"><i data-icon="chevron"></i></button><button class="square" id="closeLens" aria-label="退出放大"><i data-icon="close"></i></button></div>
+        <div id="steps" hidden></div>
+        <div id="loading" hidden>正在重算封装、走线和地铜…</div>
+        <div id="partBox" hidden></div>
+      </div>
+      <div id="netBar">
+        <div id="nets">
+          <button data-net="all" class="active">全部</button>
+          <button data-net="power"><em></em>主电源</button>
+          <button data-net="aux"><em></em>5 V</button>
+          <button data-net="can"><em></em>CAN</button>
+          <button data-net="ground"><em></em>回流</button>
+        </div>
+        <div id="features">
+          <label><input type="checkbox" id="planes" checked>铺铜</label>
+          <label><input type="checkbox" id="tears" checked>泪滴</label>
+          <button id="inspect" class="link"><i data-icon="lens"></i>放大泪滴</button>
+        </div>
+      </div>
+      <div class="metrics" id="stats"></div>
+    </section>
+    <section id="wiring" class="pane doc" hidden>
+      <div class="between"><h1>接线与装配</h1><button id="csv" class="outline"><i data-icon="out"></i>导出 CSV</button></div>
+      <div id="wireTabs" class="chips"><button data-filter="wires" class="active">接口接线</button><button data-filter="all">全部物料</button><button data-filter="smt">嘉立创 SMT</button><button data-filter="hand">手焊</button><button data-filter="external">外接</button></div>
+      <div id="wireNote"></div><div id="tables"></div>
+    </section>
+    <section id="checks" class="pane doc" hidden><div class="between"><h1>设计检查</h1><button id="back" class="outline">返回板图</button></div><div id="checkBody"></div></section>
+    <footer><div id="state"><i data-icon="info"></i><span></span></div><button id="checkLink" class="link">查看检查项<i data-icon="chevron"></i></button></footer>
+  </section>
+</main>
+<dialog id="modal"><button class="square" id="close" aria-label="关闭"><i data-icon="close"></i></button><div id="dialogBody"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script id="payload" type="application/json">/* DATA */</script>
+<script>/* SCRIPT */</script>
+</body></html>

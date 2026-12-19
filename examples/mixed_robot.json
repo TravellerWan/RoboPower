@@ -1,0 +1,15 @@
+{
+  "mode": "plan",
+  "voltage": 24,
+  "supply_a": 8,
+  "reserve_a": 1.5,
+  "branches": 4,
+  "branch_dc_a": 0,
+  "labels": ["左轮", "右轮", "测距模块", "状态灯"],
+  "channels": [
+    {"current_a": 2.2, "signal": "CAN"},
+    {"current_a": 2.2, "signal": "CAN"},
+    {"current_a": 0.35, "signal": "RS-485"},
+    {"current_a": 0.25, "signal": "POWER"}
+  ]
+}
