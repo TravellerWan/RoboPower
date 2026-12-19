@@ -29,7 +29,10 @@ class KelvinChecks(unittest.TestCase):
         self.assertTrue(report["passed"], report["errors"])
         self.assertAlmostEqual(report["kelvin"]["area_mm2"], 16.69375, places=4)
         self.assertEqual(report["kelvin"]["parallel_mm"], 3.1)
-        self.assertEqual([p["outside_pad_gap_mm"] for p in report["kelvin"]["paths"]], [.8, .3])
+        # 新版斜入盘的圆端按多边形离散化。严格保持原下限，并核对 1 µm 内的几何偏差。
+        for path, target in zip(report["kelvin"]["paths"], (.8, .3), strict=True):
+            self.assertGreaterEqual(path["outside_pad_gap_mm"], target)
+            self.assertAlmostEqual(path["outside_pad_gap_mm"], target, delta=.001)
         self.assertEqual(report["ground_vias"], 18)
         self.assertFalse(report["kelvin"]["four_terminal_component"])
 

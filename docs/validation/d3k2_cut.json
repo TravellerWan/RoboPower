@@ -1,0 +1,54 @@
+[
+  {
+    "ppm": 24,
+    "paths": [
+      {
+        "before_connected": true,
+        "after_connected": false,
+        "edge_margin_pixels": 1,
+        "pad": "R8-1",
+        "sense": "U2-9",
+        "force": "Q2-2",
+        "net": "SENSE_P"
+      },
+      {
+        "before_connected": true,
+        "after_connected": false,
+        "edge_margin_pixels": 1,
+        "pad": "R8-2",
+        "sense": "U2-8",
+        "force": "F1-1",
+        "net": "VBUS"
+      }
+    ],
+    "passed": true,
+    "hardware_verified": false,
+    "scope": "顶层离散铜形。虚拟删除 R8 单个焊盘并外扩一个像素，检查指定焊点之间是否仍有旁路。"
+  },
+  {
+    "ppm": 32,
+    "paths": [
+      {
+        "before_connected": true,
+        "after_connected": false,
+        "edge_margin_pixels": 1,
+        "pad": "R8-1",
+        "sense": "U2-9",
+        "force": "Q2-2",
+        "net": "SENSE_P"
+      },
+      {
+        "before_connected": true,
+        "after_connected": false,
+        "edge_margin_pixels": 1,
+        "pad": "R8-2",
+        "sense": "U2-8",
+        "force": "F1-1",
+        "net": "VBUS"
+      }
+    ],
+    "passed": true,
+    "hardware_verified": false,
+    "scope": "顶层离散铜形。虚拟删除 R8 单个焊盘并外扩一个像素，检查指定焊点之间是否仍有旁路。"
+  }
+]

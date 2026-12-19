@@ -13,7 +13,7 @@ class VirtualPadTest(unittest.TestCase):
         import json
         from kelvin_fault import bridge_mask, LINE_MM, WIDTH_MM
         folder = Path(__file__).resolve().parent / "docs" / "validation"
-        d = json.loads((folder/"d3k_fault.json").read_text(encoding="utf8"))
+        d = json.loads((folder/"d3k2_fault.json").read_text(encoding="utf8"))
         self.assertTrue(d["synthetic"])
         self.assertEqual(d["line_mm"], [list(p) for p in LINE_MM])
         self.assertEqual(d["width_mm"], WIDTH_MM)
@@ -24,7 +24,7 @@ class VirtualPadTest(unittest.TestCase):
             self.assertTrue(run["simulated"]["after_connected"])
         area = bridge_mask((61*32, 62*32), 32)[40*32:,36*32:][::-1]
         for cut in (0, 1):
-            raw = (folder / f"d3k_tap_{cut}.png").read_bytes()
+            raw = (folder / f"d3k2_tap_{cut}.png").read_bytes()
             image = cv2.imdecode(np.frombuffer(raw, dtype=np.uint8), cv2.IMREAD_COLOR)
             def color(code):
                 return np.all(image == list(bytes.fromhex(code)[::-1]), axis=2)

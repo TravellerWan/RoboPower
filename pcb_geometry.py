@@ -291,8 +291,9 @@ def audit(folder: Path):
                 faults.append(f"{piece.name} 进入螺钉退让区 {hole}")
         if piece.kind == "track":
             dx,dy = (abs(a-b) for a,b in zip(piece.a,piece.b))
+            # 允许 1:2 和 2:1 斜线构成三条射线互为钝角的 Y 形分流。
             if not piece.net or piece.radius*2 < .203-EPS or (dx+dy < EPS) or (
-                    min(dx,dy)>EPS and abs(dx-dy)>EPS):
+                    min(dx,dy)>EPS and min(abs(dx-dy),abs(2*dx-dy),abs(dx-2*dy))>EPS):
                 faults.append(f"异常线段 {piece.name} {piece.b}")
     for i,j in combinations(range(len(pieces)),2):
         a,b = pieces[i],pieces[j]

@@ -66,7 +66,7 @@ if __name__ == "__main__":
     cli.add_argument("exports_parent", type=Path)
     cli.add_argument("source", type=Path)
     cli.add_argument("output", type=Path)
-    cli.add_argument("--tag", choices=("d3", "d3k"), default="d3k")
+    cli.add_argument("--tag", choices=("d3", "d3k", "d3k2"), default="d3k2")
     args = cli.parse_args()
     cv2.setNumThreads(1)
     crop_images(args.exports_parent, args.source, args.output, args.tag)

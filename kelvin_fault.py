@@ -55,7 +55,7 @@ def report(folder, source):
         copper.connected()
         runs.append(try_fault(copper, board))
         del copper
-    return dict(board="D3K", pad="R8-1", net="SENSE_P", sense="U2-9", force="Q2-2",
+    return dict(board="D3K2", pad="R8-1", net="SENSE_P", sense="U2-9", force="Q2-2",
                 line_mm=LINE_MM, width_mm=WIDTH_MM, runs=runs, synthetic=True, hardware_verified=False,
                 scope="默认双路 Gerber 顶层副本增加同网旁路，按像素取整。仅演示连通关系，不写入工程。")
 

@@ -1,0 +1,1351 @@
+{
+  "D3K": {
+    "tracks": 266,
+    "bends_45": 124,
+    "right_or_acute": [],
+    "pad_entries": [
+      {
+        "net": "FUSED",
+        "layer": 1,
+        "xy": [
+          17.0,
+          54.0
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "VBUS",
+        "layer": 1,
+        "xy": [
+          52.75,
+          54.0
+        ],
+        "angle": 90.0,
+        "legs": 2
+      },
+      {
+        "net": "FUSED",
+        "layer": 1,
+        "xy": [
+          45.4,
+          43.1
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "CAN_H",
+        "layer": 1,
+        "xy": [
+          78.65,
+          66.8
+        ],
+        "angle": 90.0,
+        "legs": 2
+      },
+      {
+        "net": "CAN_L",
+        "layer": 1,
+        "xy": [
+          48.49,
+          66.8
+        ],
+        "angle": 90.0,
+        "legs": 3
+      }
+    ],
+    "junctions": [
+      {
+        "net": "VBUS",
+        "layer": 1,
+        "xy": [
+          55.0,
+          54.0
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "VBUS",
+        "layer": 1,
+        "xy": [
+          61.5,
+          54.0
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "VBUS",
+        "layer": 1,
+        "xy": [
+          73.0,
+          54.0
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "VBUS",
+        "layer": 1,
+        "xy": [
+          81.0,
+          54.0
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "VBUS",
+        "layer": 1,
+        "xy": [
+          86.5,
+          54.0
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          70.08,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          96.08,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          66.5,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "xy": [
+          19.1,
+          45.6
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          19.75,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "VBUS",
+        "layer": 1,
+        "xy": [
+          55.1,
+          54.0
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          58.5,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "xy": [
+          80.6,
+          45.6
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          79.95,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          81.25,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "GATE",
+        "layer": 1,
+        "xy": [
+          35.0,
+          52.3
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "GATE",
+        "layer": 1,
+        "xy": [
+          42.74,
+          52.3
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          42.0,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          49.25,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          54.4,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          57.0,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "CAN_H",
+        "layer": 1,
+        "xy": [
+          45.0,
+          76.1
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          46.14,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          77.1,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          58.8,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          21.5,
+          22.3
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "BUCK5",
+        "layer": 1,
+        "xy": [
+          29.85,
+          26.0
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "BUCK5",
+        "layer": 1,
+        "xy": [
+          29.85,
+          21.6
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          28.8,
+          22.3
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          39.08,
+          16.5
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          92.0,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          18.45,
+          47.45
+        ],
+        "angle": 45.0,
+        "legs": 4
+      }
+    ],
+    "acute_branches": [
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          18.45,
+          47.45
+        ],
+        "angle": 45.0,
+        "legs": 4
+      }
+    ],
+    "violations": [
+      {
+        "net": "FUSED",
+        "layer": 1,
+        "xy": [
+          17.0,
+          54.0
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "pad_or_via"
+      },
+      {
+        "net": "VBUS",
+        "layer": 1,
+        "xy": [
+          52.75,
+          54.0
+        ],
+        "angle": 90.0,
+        "legs": 2,
+        "kind": "pad_or_via"
+      },
+      {
+        "net": "VBUS",
+        "layer": 1,
+        "xy": [
+          55.0,
+          54.0
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "VBUS",
+        "layer": 1,
+        "xy": [
+          61.5,
+          54.0
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "VBUS",
+        "layer": 1,
+        "xy": [
+          73.0,
+          54.0
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "VBUS",
+        "layer": 1,
+        "xy": [
+          81.0,
+          54.0
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "VBUS",
+        "layer": 1,
+        "xy": [
+          86.5,
+          54.0
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          70.08,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          96.08,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          66.5,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "xy": [
+          19.1,
+          45.6
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          19.75,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "VBUS",
+        "layer": 1,
+        "xy": [
+          55.1,
+          54.0
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          58.5,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "xy": [
+          80.6,
+          45.6
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          79.95,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          81.25,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "GATE",
+        "layer": 1,
+        "xy": [
+          35.0,
+          52.3
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "GATE",
+        "layer": 1,
+        "xy": [
+          42.74,
+          52.3
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "FUSED",
+        "layer": 1,
+        "xy": [
+          45.4,
+          43.1
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "pad_or_via"
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          42.0,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          49.25,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          54.4,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          57.0,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "CAN_H",
+        "layer": 1,
+        "xy": [
+          45.0,
+          76.1
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "CAN_H",
+        "layer": 1,
+        "xy": [
+          78.65,
+          66.8
+        ],
+        "angle": 90.0,
+        "legs": 2,
+        "kind": "pad_or_via"
+      },
+      {
+        "net": "CAN_L",
+        "layer": 1,
+        "xy": [
+          48.49,
+          66.8
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "pad_or_via"
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          46.14,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          77.1,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          58.8,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          21.5,
+          22.3
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "BUCK5",
+        "layer": 1,
+        "xy": [
+          29.85,
+          26.0
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "BUCK5",
+        "layer": 1,
+        "xy": [
+          29.85,
+          21.6
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          28.8,
+          22.3
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          39.08,
+          16.5
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          92.0,
+          48.0
+        ],
+        "angle": 90.0,
+        "legs": 3,
+        "kind": "branch"
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          18.45,
+          47.45
+        ],
+        "angle": 45.0,
+        "legs": 4,
+        "kind": "branch"
+      }
+    ],
+    "minimum_angle": 45.0,
+    "branch_count": 35,
+    "angled_bends": 124
+  },
+  "D3K2": {
+    "tracks": 325,
+    "bends_45": 124,
+    "right_or_acute": [],
+    "pad_entries": [],
+    "junctions": [
+      {
+        "net": "VBUS",
+        "layer": 1,
+        "xy": [
+          55.0,
+          55.125
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "VBUS",
+        "layer": 1,
+        "xy": [
+          56.8,
+          54.225
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "VBUS",
+        "layer": 1,
+        "xy": [
+          61.5,
+          53.625
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "VBUS",
+        "layer": 1,
+        "xy": [
+          73.0,
+          53.625
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "VBUS",
+        "layer": 1,
+        "xy": [
+          81.0,
+          55.0
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "VBUS",
+        "layer": 1,
+        "xy": [
+          86.5,
+          53.25
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          70.08,
+          48.75
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          96.08,
+          48.75
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          42.0,
+          47.5
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          46.14,
+          48.5
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          49.25,
+          47.5
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          54.4,
+          47.5
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          57.0,
+          47.6
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          58.8,
+          48.5
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          66.5,
+          47.25
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          77.1,
+          48.75
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          92.0,
+          47.25
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "xy": [
+          19.1,
+          45.925
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "xy": [
+          80.6,
+          45.275
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GATE",
+        "layer": 1,
+        "xy": [
+          35.0,
+          51.8
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GATE",
+        "layer": 1,
+        "xy": [
+          42.74,
+          52.8
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "CAN_H",
+        "layer": 1,
+        "xy": [
+          45.0,
+          76.5
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          21.5,
+          22.9
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "BUCK5",
+        "layer": 1,
+        "xy": [
+          29.85,
+          25.4
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "BUCK5",
+        "layer": 1,
+        "xy": [
+          29.85,
+          21.6
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          28.8,
+          21.8
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      }
+    ],
+    "acute_branches": [],
+    "violations": [],
+    "minimum_angle": 108.4349,
+    "branch_count": 29,
+    "angled_bends": 176
+  },
+  "D3K2_rebuilt": {
+    "tracks": 325,
+    "bends_45": 124,
+    "right_or_acute": [],
+    "pad_entries": [],
+    "junctions": [
+      {
+        "net": "VBUS",
+        "layer": 1,
+        "xy": [
+          55.0,
+          55.125
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "VBUS",
+        "layer": 1,
+        "xy": [
+          56.8,
+          54.225
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "VBUS",
+        "layer": 1,
+        "xy": [
+          61.5,
+          53.625
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "VBUS",
+        "layer": 1,
+        "xy": [
+          73.0,
+          53.625
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "VBUS",
+        "layer": 1,
+        "xy": [
+          81.0,
+          55.0
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "VBUS",
+        "layer": 1,
+        "xy": [
+          86.5,
+          53.25
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          70.08,
+          48.75
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          96.08,
+          48.75
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          42.0,
+          47.5
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          46.14,
+          48.5
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          49.25,
+          47.5
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          54.4,
+          47.5
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          57.0,
+          47.6
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          58.8,
+          48.5
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          66.5,
+          47.25
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          77.1,
+          48.75
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          92.0,
+          47.25
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "xy": [
+          19.1,
+          45.925
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "xy": [
+          80.6,
+          45.275
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GATE",
+        "layer": 1,
+        "xy": [
+          35.0,
+          51.8
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GATE",
+        "layer": 1,
+        "xy": [
+          42.74,
+          52.8
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "CAN_H",
+        "layer": 1,
+        "xy": [
+          45.0,
+          76.5
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          21.5,
+          22.9
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "BUCK5",
+        "layer": 1,
+        "xy": [
+          29.85,
+          25.4
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "BUCK5",
+        "layer": 1,
+        "xy": [
+          29.85,
+          21.6
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "xy": [
+          28.8,
+          21.8
+        ],
+        "angle": 116.5651,
+        "legs": 3
+      }
+    ],
+    "acute_branches": [],
+    "violations": [],
+    "minimum_angle": 108.4349,
+    "branch_count": 29,
+    "angled_bends": 176
+  }
+}

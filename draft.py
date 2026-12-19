@@ -27,7 +27,7 @@ from robopower import load, save
 
 DEFAULT = FIXED / "rev_d.json"
 CACHE = ROOT / ".cache"
-DRAFT_NOTE = "D3K 离线版已生成泪滴和双层地铜。换版后需在嘉立创重铺铜并运行 DRC，未实测。"
+DRAFT_NOTE = "D3K2 离线版已生成泪滴和双层地铜。换版后需在嘉立创重铺铜并运行 DRC，未实测。"
 MOTOR_PLUGS = {"AMASS_XT30_2P2_FIELD": "艾迈斯 XT30 (2+2)", "KF128_4P_5.08_BOARD": "5.08 mm 四位端子"}
 
 
@@ -115,9 +115,8 @@ def review_geometry(folder):
     report["assembly"] = screens(board)
     report["copper"] = audit_copper(board)
     angles = report["corners"] = corner_audit(board)
-    if angles["right_or_acute"] or angles["acute_branches"] or any(
-            item["angle"] < 90 for item in angles["pad_entries"]):
-        report["errors"].append("普通走线出现直角或锐角，或焊盘和分支出现锐角")
+    if angles["violations"]:
+        report["errors"].append("同层走线存在直角或锐角，含焊盘、过孔、分支与交点 " + str(angles["violations"][:4]))
     report["errors"].extend(report["assembly"]["errors"])
     if max(report["can"]["delta_mm"].values()) > .25:
         report["errors"].append("CAN 端子路径差大于 D3 的 0.25 mm 设计目标")

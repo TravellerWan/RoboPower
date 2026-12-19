@@ -98,6 +98,31 @@ class D3CopperTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 audit_copper(self.board)
 
+    def test_interior_crossing(self):
+        # 交点没有端点，线段相交仍需报告。换层后互不构成拐点。
+        first = Copper("main", "N", 1, (-3, 0), (3, 0), .3)
+        second = Copper("tap", "N", 1, (0, -2), (0, 2), .2)
+        b = Board(pieces=[first, second])
+        self.assertEqual(corner_audit(b)["violations"][0]["angle"], 90)
+        second.b = (3, 1)
+        second.a = (-2, -4)
+        self.assertEqual(corner_audit(b)["violations"][0]["angle"], 45)
+        second.layer = 2
+        self.assertFalse(corner_audit(b)["violations"])
+
+    def test_at_via_and_on_straight_run(self):
+        lines = [Copper("main", "N", 1, (-2, 0), (2, 0), .3),
+                 Copper("tap", "N", 1, (0, 0), (0, 3), .2)]
+        b = Board(pieces=lines)
+        self.assertEqual(corner_audit(b)["violations"][0]["kind"], "branch")
+        b.pieces.append(Copper("v", "N", 12, (0, 0), (0, 0), .45, kind="via"))
+        self.assertEqual(corner_audit(b)["violations"][0]["kind"], "pad_or_via")
+        b.pieces[0].b = (0, 0)
+        b.pieces[0].a = (-2, -1)
+        b.pieces.append(Copper("out", "N", 1, (0, 0), (2, -1), .3))
+        self.assertFalse(corner_audit(b)["violations"])
+        self.assertGreater(corner_audit(b)["minimum_angle"], 116)
+
     def test_turn_and_branch_are_distinct(self):
         def edge(a,b):
             return Copper("test","N",1,a,b,.3)

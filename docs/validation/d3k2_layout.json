@@ -1,0 +1,290 @@
+{
+  "D3": {
+    "via_in_pad": [],
+    "wide_entries": [
+      [
+        "F0-1",
+        "RAW",
+        5.5,
+        5.0
+      ],
+      [
+        "Q1-2",
+        "FUSED",
+        2.3,
+        2.12
+      ],
+      [
+        "Q1-3",
+        "COMMON_S",
+        2.25,
+        2.12
+      ],
+      [
+        "Q2-3",
+        "COMMON_S",
+        2.25,
+        2.12
+      ],
+      [
+        "Q2-2",
+        "SENSE_P",
+        2.3,
+        2.12
+      ],
+      [
+        "R8-1",
+        "SENSE_P",
+        3.6,
+        2.05
+      ],
+      [
+        "J3-1",
+        "PWR_1",
+        4.4,
+        2.8
+      ],
+      [
+        "J3-2",
+        "GND",
+        4.4,
+        2.8
+      ],
+      [
+        "J4-1",
+        "PWR_2",
+        4.4,
+        2.8
+      ],
+      [
+        "J4-2",
+        "GND",
+        4.4,
+        2.8
+      ],
+      [
+        "D1-2",
+        "GND",
+        2.6,
+        2.5
+      ],
+      [
+        "C2-1",
+        "VBUS",
+        4.0,
+        2.3
+      ],
+      [
+        "C2-2",
+        "GND",
+        3.4,
+        2.3
+      ],
+      [
+        "D2-1",
+        "VBUS",
+        4.0,
+        2.5
+      ]
+    ],
+    "open_ends": [],
+    "passive_crossings": [],
+    "min_legend_mm": 0.8,
+    "can_layers": [
+      1
+    ],
+    "can_vias": 0,
+    "via_count": 19,
+    "ground_vias": 18,
+    "kelvin": {
+      "paths": [
+        {
+          "start": "R8-1",
+          "end": "U2-9",
+          "net": "SENSE_P",
+          "points": [
+            [
+              47.25,
+              54.0
+            ],
+            [
+              47.25,
+              51.5
+            ],
+            [
+              47.75,
+              51.0
+            ],
+            [
+              47.75,
+              46.5
+            ]
+          ],
+          "layer": 1,
+          "widths_mm": [
+            0.23
+          ],
+          "force_width_mm": 3.6,
+          "length_mm": 7.7071,
+          "outside_pad_gap_mm": 0.0,
+          "shared_area_mm2": 0.0,
+          "isolated": false
+        },
+        {
+          "start": "R8-2",
+          "end": "U2-8",
+          "net": "VBUS",
+          "points": [
+            [
+              52.75,
+              54.0
+            ],
+            [
+              52.75,
+              51.2
+            ],
+            [
+              50.5,
+              48.95
+            ],
+            [
+              49.0,
+              48.95
+            ],
+            [
+              48.25,
+              48.2
+            ],
+            [
+              48.25,
+              46.5
+            ]
+          ],
+          "layer": 1,
+          "widths_mm": [
+            0.23
+          ],
+          "force_width_mm": 3.4,
+          "length_mm": 10.2426,
+          "outside_pad_gap_mm": 0.04314,
+          "shared_area_mm2": 0.0,
+          "isolated": false
+        }
+      ],
+      "area_mm2": 25.6,
+      "parallel_mm": 1.7,
+      "centre_distance_mm": 0.5,
+      "min_gap_target_mm": 0.2,
+      "independent": false,
+      "hardware_verified": false,
+      "four_terminal_component": false
+    },
+    "errors": [
+      "取样线在分流焊盘外与主铜或同网支路相距不足",
+      "取样回路未达到 D3K 的面积或并行长度目标",
+      "轴向入盘线过宽 [['F0-1', 'RAW', 5.5, 5.0], ['Q1-2', 'FUSED', 2.3, 2.12], ['Q1-3', 'COMMON_S', 2.25, 2.12]]",
+      "丝印字号低于 D3K 目标"
+    ],
+    "passed": false,
+    "hardware_verified": false
+  },
+  "D3K2": {
+    "via_in_pad": [],
+    "wide_entries": [],
+    "open_ends": [],
+    "passive_crossings": [],
+    "min_legend_mm": 1.15,
+    "can_layers": [
+      1
+    ],
+    "can_vias": 0,
+    "via_count": 19,
+    "ground_vias": 18,
+    "kelvin": {
+      "paths": [
+        {
+          "start": "R8-1",
+          "end": "U2-9",
+          "net": "SENSE_P",
+          "points": [
+            [
+              47.25,
+              54.0
+            ],
+            [
+              47.25,
+              51.85
+            ],
+            [
+              47.75,
+              51.35
+            ],
+            [
+              47.75,
+              47.5
+            ]
+          ],
+          "layer": 1,
+          "widths_mm": [
+            0.23
+          ],
+          "force_width_mm": 2.0,
+          "length_mm": 6.7071,
+          "outside_pad_gap_mm": 0.8,
+          "shared_area_mm2": 0.0,
+          "isolated": true
+        },
+        {
+          "start": "R8-2",
+          "end": "U2-8",
+          "net": "VBUS",
+          "points": [
+            [
+              52.75,
+              54.0
+            ],
+            [
+              52.75,
+              51.85
+            ],
+            [
+              52.2,
+              51.3
+            ],
+            [
+              48.95,
+              51.3
+            ],
+            [
+              48.25,
+              50.6
+            ],
+            [
+              48.25,
+              47.5
+            ]
+          ],
+          "layer": 1,
+          "widths_mm": [
+            0.23
+          ],
+          "force_width_mm": 3.0,
+          "length_mm": 10.2678,
+          "outside_pad_gap_mm": 0.30004,
+          "shared_area_mm2": 0.0,
+          "isolated": true
+        }
+      ],
+      "area_mm2": 16.69375,
+      "parallel_mm": 3.1,
+      "centre_distance_mm": 0.5,
+      "min_gap_target_mm": 0.2,
+      "independent": true,
+      "hardware_verified": false,
+      "four_terminal_component": false
+    },
+    "errors": [],
+    "passed": true,
+    "hardware_verified": false
+  }
+}
