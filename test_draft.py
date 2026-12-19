@@ -71,6 +71,22 @@ class DraftTest(unittest.TestCase):
         file.write_text("".join(rows),encoding="utf-8")
         self.assertTrue(any("异网间距" in msg for msg in audit(d)["errors"]))
 
+    def test_quad_candidates(self):
+        dual = draft_files(self.home / "two", self.spec)
+        quad = draft_files(self.home / "four", dict(self.spec, branches=4))
+        a = {r["ref"]: r for r in dual["rows"]}
+        b = {r["ref"]: r for r in quad["rows"]}
+        self.assertEqual(set(b)-set(a), {"D7", "D8", "F3", "F4", "J5", "J6"})
+        for ref, row in a.items():
+            for key in ("item", "package", "method", "supplier_part", "manufacturer_part"):
+                self.assertEqual(row[key], b[ref][key], (ref, key))
+            self.assertEqual(dual["pins"][ref], quad["pins"][ref])
+        for ref, old in (("J5", "J3"), ("J6", "J4"), ("D7", "D4"), ("D8", "D5")):
+            self.assertEqual(b[ref]["evidence_ref"], old)
+            self.assertEqual(b[ref]["supplier_part"], a[old]["supplier_part"])
+        self.assertFalse((self.home / "four" / "models.json").exists())
+        self.assertFalse(list((self.home / "four").rglob("*.epcb2")))
+
     def test_quad(self):
         d=self.home/"four"
         result=create_draft(d,dict(self.spec,branches=4))

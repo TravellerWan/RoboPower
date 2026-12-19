@@ -20,7 +20,8 @@ from pcb_geometry import audit, read_board
 from routing_rules import corner_audit
 from copper_d3 import install_copper, audit_copper
 from production import build_production_report, write_production_files
-from rev_d import FIXED, ROOT, generate, write_table
+from rev_d import FIXED, ROOT, generate, package_for, write_table
+from parts_d import review as review_part
 from robopower import load, save
 
 DEFAULT = FIXED / "rev_d.json"
@@ -121,6 +122,27 @@ def review_geometry(folder):
     return report
 
 
+def schematic_candidates(design, report):
+    """四路原理图没有板图模型。按独立设计值核实候选，再补入分单，不写入三维模型。"""
+    library = load(FIXED / "rev_d_models.json")
+    repeat = {"J5": "J3", "J6": "J4", "D7": "D4", "D8": "D5"}
+    for row in report["rows"]:
+        ref = row["ref"]
+        target = repeat.get(ref, ref)
+        if ref in design["compact_refs"] or row["method"] == "external_harness":
+            continue
+        model = library.get(target, {})
+        fp = package_for(ref, len(design["pins"][ref])).title
+        status, note = review_part(target, row["item"], fp, model)
+        if status not in {"candidate", "manual"}:
+            row["risks"].append("未采用候选，" + note)
+            continue
+        row.update(package=model["library_package"], supplier_part=model["Supplier Part"],
+                   manufacturer_part=model["Manufacturer Part"], evidence_ref=target)
+        row["risks"].append("原理图选料参考，未验证四路 PCB")
+    report["warnings"].append("四路只有原理图，候选按同功能器件核对，不作为已完成 PCB 的贴片单")
+
+
 def draft_files(folder: Path, spec: dict):
     if not isinstance(spec,dict):
         raise ValueError("请导入参数 JSON 对象")
@@ -153,6 +175,8 @@ def draft_files(folder: Path, spec: dict):
             for file,mode in (("board","assembly"),("top","top"),("bottom","bottom")):
                 (folder/(file+".svg")).write_text(svg(board,mode=mode),encoding="utf-8")
         report = build_production_report(folder)
+        if not dual:
+            schematic_candidates(design, report)
         for row in report["rows"]:
             if row["ref"] in compact:
                 row.update(package="XH 2.50 mm 待核",supplier_part="",manufacturer_part="")
