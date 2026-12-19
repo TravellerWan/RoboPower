@@ -194,7 +194,7 @@ def generate(spec, harness, dest, previous=None):
     write_table(dest/"bom.csv",["类型","数量","位号"],[[k,len(v)," ".join(v)] for k,v in items.items()])
     write_connector_files(dest,plan,
                           report.get("change", {}).get("connector_change"))
-    production = build_production_report(dest, spec.get("assembly_profile", "jlc_smt_mixed"))
+    production = build_production_report(dest)
     write_production_files(dest, production)
     save(dest/"production_review.json",production)
     return report

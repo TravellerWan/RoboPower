@@ -33,14 +33,16 @@ def _item_map(design):
 def classify(ref, profile="jlc_smt_mixed", manual_refs=(), smt_refs=()):
     if profile not in PROFILES:
         raise ValueError("未知生产工艺 " + str(profile))
+    if ref in EXTERNAL or ref in {"F3", "F4"}:
+        return "external_harness", "外接线束或保险位，单独列入装配清单"
     if ref in manual_refs:
         return "hand_override", "按配置改为手工装配，适用于简单、昂贵或需留在手边的器件"
     if ref in smt_refs:
         return "jlc_smt_override", "按配置强制进入嘉立创 SMT，需核对封装、贴装限制和回流工艺"
-    if ref in EXTERNAL:
-        return "external_harness", "外接线束/保险，不进入 SMT"
-    if ref in HAND_THT:
+    if ref in HAND_THT or ref in {"J5", "J6"}:
         return "hand_tht", "直插或功率件，人工插装与焊接，先检查孔径和机械应力"
+    if profile == "hand_assembly":
+        return "hand_override", "手焊方案，细间距与散热焊盘需核对焊接条件"
     if ref == "R8":
         return "jlc_smt_manual_review", "大功率采样电阻可贴装，但焊盘、回流曲线和铜箔散热需单独确认"
     if ref[:1] in SMT_PREFERRED:
@@ -64,6 +66,8 @@ def build_production_report(folder, profile=None):
     smt_refs = set(assembly.get("smt_refs", []))
     if not manual_refs.issubset(values) or not smt_refs.issubset(values):
         raise ValueError("assembly 覆盖清单含有未知位号")
+    if (manual_refs | smt_refs) & (EXTERNAL | {"F3", "F4"}):
+        raise ValueError("外接线束与保险位不能作为板上元件分单")
     if manual_refs & smt_refs:
         raise ValueError("同一位号不能同时进入手工和 SMT 覆盖清单")
     rows = []
@@ -75,13 +79,13 @@ def build_production_report(folder, profile=None):
         method, note = classify(ref, profile, manual_refs, smt_refs)
         model = models.get(ref, {})
         risk = []
-        if ref in POWER_REFS:
+        if ref in POWER_REFS or ref in {"J5","J6","F3","F4"}:
             risk.append("载流和温升须实测")
-        if ref in HAND_SOLDER_RISK:
+        if ref in HAND_SOLDER_RISK or ref in {"J5","J6"}:
             risk.append("人工焊接/应力释放")
         if ref.startswith("J") and ref not in EXTERNAL:
             risk.append("装配方向和插拔空间须核对")
-        if ref in EXTERNAL:
+        if method == "external_harness":
             risk.append("禁止杜邦线，使用锁扣线束")
         if method == "jlc_smt_manual_review":
             risk.append("贴片可行性需向 SMT 工艺确认")

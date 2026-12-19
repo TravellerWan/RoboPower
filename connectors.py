@@ -13,7 +13,7 @@ ROLE_PINS = {
     "can_in": ("CAN_H", "CAN_L", "GND"),
     "motor_io": ("EN_IN", "FAULT_N", "GND"),
     "control_5v": ("CTRL5", "GND"),
-    "adc": ("VSENSE", "GND"),
+    "adc": ("ADC_OUT", "GND"),
     "brake": ("VBUS", "GND"),
 }
 
@@ -96,7 +96,7 @@ CONNECTOR_FAMILIES = {
         kind="board_terminal",
         locking=True,
         pitch_mm=5.08,
-        pins=("VSENSE", "GND"),
+        pins=("ADC_OUT", "GND"),
         no_dupont=True,
         current_screen_a=0.1,
         notes="ADC 采样接口，必须与控制板输入保护和掉电状态一起核对",
@@ -136,7 +136,7 @@ CONNECTOR_FAMILIES = {
         kind="board_header",
         locking=True,
         pitch_mm=2.5,
-        pins=("VSENSE", "GND"),
+        pins=("ADC_OUT", "GND"),
         no_dupont=True,
         current_screen_a=0.1,
         notes="ADC 采样接口，外部控制板需确认输入保护和掉电反灌",
@@ -166,6 +166,8 @@ DEFAULT_CONNECTOR_PLAN = {
 
 
 def _family(name):
+    if not isinstance(name, str):
+        raise ValueError("连接器名称需要填写文字")
     if name == "TH_508_3P":
         return dict(title="通用 3P 5.08 mm 板端端子", kind="board_terminal", locking=True,
                     pitch_mm=5.08, pins=ROLE_PINS["motor_io"], no_dupont=True,
@@ -181,7 +183,7 @@ def validate_family(name, role, side):
     pins = tuple(family.get("pins", ()))
     if side not in ("board", "field"):
         raise ValueError("接口侧必须是 board 或 field")
-    if pins and set(pins) != set(wanted):
+    if pins and pins != wanted:
         raise ValueError(f"{role} 的 {name} 脚位与逻辑脚位不一致")
     if role in ("battery", "motor", "brake") and not family.get("no_dupont", False):
         raise ValueError(f"{role} 禁止杜邦线")
@@ -200,6 +202,8 @@ def connector_plan(spec):
             raise ValueError("未知接口角色 " + str(role))
         if not isinstance(item, dict):
             raise ValueError(role + " 接口配置必须是对象")
+        if set(item) - {"field_family", "board_family"}:
+            raise ValueError(role + " 包含未知接口配置")
         plan[role].update(item)
     rows = []
     warnings = []

@@ -28,10 +28,13 @@ def main():
         parser.error("输出目录必须不存在")
     spec = load(args.spec)
     before = connector_plan(spec)
-    edited = dict(spec, connector_plan={
-        args.role: {k: v for k, v in (("board_family", args.board_family),
-                                       ("field_family", args.field_family)) if v}
-    })
+    # 合并目标角色的一侧，不回退其他接口或同一接口的另一侧。
+    from copy import deepcopy
+    edited = deepcopy(spec)
+    selected = edited.setdefault("connector_plan", {}).setdefault(args.role, {})
+    for key, value in (("board_family", args.board_family), ("field_family", args.field_family)):
+        if value:
+            selected[key] = value
     after = connector_plan(edited)
     previous = connector_plan(load(args.previous)) if args.previous else before
     args.output.mkdir(parents=True)
