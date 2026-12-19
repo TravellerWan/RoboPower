@@ -1,0 +1,5 @@
+ref,device_pin,device_signal,board_pin
+J3,1,VCC,1
+J3,2,GND,2
+J3,3,CAN_L,4
+J3,4,CAN_H,3
