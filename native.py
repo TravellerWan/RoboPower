@@ -56,7 +56,7 @@ def symbol_data(name, labels, prefix, package=None, graphic=None):
     sym.emit("CANVAS", "CANVAS", originX=0, originY=0)
     small = len(labels) == 2 and prefix in ("R", "C", "D", "F")
     half = (len(labels) + 1) // 2
-    width, height = (19, 7) if small else (55, (half-1)*15+15)
+    width, height = (20, 7) if small else (55, (half-1)*15+15)
     part = sym.emit("PART", BBOX=[-width, -height, width, height], title="")
     def shape(pts):
         sym.emit("POLY", partId=part, groupId="", locked=False, zIndex=len(sym.lines),
@@ -114,6 +114,9 @@ class Project:
         if name not in self.library:
             self.library[name] = symbol_data(name,labels,ref[0],package)
         _, part, props, device, link, points, height = self.library[name]
+        # 确保所有网络端点落在十单位栅格上。
+        x += (-x-points[0][0]) % 10
+        y += (-y-points[0][1]) % 10
         page = self.page
         comp = page.emit("COMPONENT", key(self.title+ref), partId=part, x=x, y=y, rotation=0,
                          isMirror=False, attrs=dict(DeviceName=link, Devices="[]", Footprints="[]",
@@ -134,7 +137,13 @@ class Project:
         return comp, device, link, unique
 
     def write(self, folder, pcb=None):
-        lib = "".join(v[0] for v in self.library.values())
+        # 多个阻值共用同一封装，只写一次。
+        chunks = {}
+        for block,*_ in self.library.values():
+            for section in block.split('{"type":"DOCHEAD"}||')[1:]:
+                doc_key = json.loads(section.split("|",1)[0])["uuid"]
+                chunks[doc_key] = '{"type":"DOCHEAD"}||'+section
+        lib = "".join(chunks.values())
         dest = folder / "sch" / self.title
         dest.mkdir(parents=True, exist_ok=False)
         (dest / (self.title+".ecfg")).write_bytes(self.cfg.dump().encode())
@@ -152,3 +161,29 @@ class Project:
                      pcb_count=int(bool(pcb)), content="",thumb="",default_sheet="",branch_uuid="",
                      block_symbol_attrs_groups={})
         (folder/(self.title+".eprj3")).write_text(json.dumps(index,indent=2),encoding="utf8")
+
+
+def footprint(name, pads):
+    """焊盘按脚号从 1 开始，尺寸用毫米。长圆孔沿 Y 轴。"""
+    def mil(d):
+        return round(d/0.0254,5)
+    package = SheetFile("FOOTPRINT",name,description="",tags=[])
+    package.emit('CANVAS','CANVAS',**{'originX': 0, 'originY': 0, 'unit': 'mm', 'gridXSize': 5, 'gridYSize': 5, 'snapXSize': 5, 'snapYSize': 5, 'altSnapXSize': 1, 'altSnapYSize': 1, 'gridType': 'GRID', 'multiGridType': 'NONE', 'multiGridRatio': 5, 'highlightValue': 0.5, 'layerBrightness': 'NORMAL'})
+    for i,(x,y,w,h,drill) in enumerate(pads,1):
+        slot = isinstance(drill,tuple)
+        hole = None
+        shape = dict(padType="RECT", width=mil(w),height=mil(h),radius=0)
+        if slot:
+            hole = dict(holeType="SLOT",width=mil(drill[1]),height=mil(drill[0]))
+            shape = dict(padType="OVAL",width=mil(h),height=mil(w))
+        elif drill:
+            shape = dict(padType="ELLIPSE",width=mil(w),height=mil(h))
+            hole = dict(holeType="ROUND",width=mil(drill),height=mil(drill))
+        package.emit("PAD",f"e{i}",groupId=0,netName="",layerId=12 if drill else 1,
+                     num=str(i),centerX=mil(x),centerY=mil(y),padAngle=90 if slot else 0,
+                     hole=hole,defaultPad=shape,specialPad=[],padOffsetX=0,padOffsetY=0,
+                     relativeAngle=0,plated=True,padType="NORMAL",topSolderExpansion=2,
+                     bottomSolderExpansion=2,topPasteExpansion=None,bottomPasteExpansion=None,
+                     locked=False,zIndex=-1,connectMode=None,spokeSpace=None,spokeWidth=None,
+                     spokeAngle=None,padLen=0)
+    return package

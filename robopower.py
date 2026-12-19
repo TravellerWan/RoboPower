@@ -3,7 +3,8 @@ import csv
 import json
 import math
 from pathlib import Path
-from native import Project
+from power import add_power, requirements
+from native import Project, footprint
 
 
 def load(path):
@@ -17,8 +18,8 @@ def save(path, value):
 def validate(spec, harness):
     errors = []
     volt, count = spec.get("voltage"), spec.get("branches")
-    if type(volt) not in (int,float) or not 18 <= volt <= 30:
-        errors.append("输入电压超出模板 18–30 V 或缺失")
+    if type(volt) not in (int,float) or not 20 <= volt <= 29:
+        errors.append("输入电压超出模板 20–29 V 或缺失")
     if type(count) is not int or count not in (2,4):
         errors.append("支路数必须是 2 或 4")
     connector = spec.get("connector")
@@ -39,13 +40,14 @@ def validate(spec, harness):
     if not isinstance(cap,dict) or not all(cap.get(k) for k in ("value_nf","rated_v","package","evidence")):
         return "待核实，缺少容量、耐压、封装或证据"
     rating = cap["rated_v"]
-    if type(rating) not in (int,float) or not math.isfinite(rating) or rating < 1.5*volt or cap["value_nf"]!=100 or cap["package"]!="0805":
-        raise ValueError("候选冲突，要求 100 nF、0805、耐压至少为输入的 1.5 倍")
+    if type(rating) not in (int,float) or not math.isfinite(rating) or rating < max(63,1.5*volt) or cap["value_nf"]!=100 or cap["package"]!="0805":
+        raise ValueError("候选冲突，要求 100 nF、0805、耐压至少 63 V")
     return "样例参数匹配，采购前复核证据和降额"
 
 
 def generate(spec, harness, dest, previous=None):
     status = validate(spec,harness)
+    review = requirements(spec)
     n = spec["branches"]
     project = Project("RoboPower_"+str(n))
     note = project.page.annotate
@@ -55,11 +57,33 @@ def generate(spec, harness, dest, previous=None):
     note("03    MOTOR HARNESS",730,80,13)
     items = {}
     def add(ref,part,labels,nets,x,y):
-        project.add(ref,part,labels,nets,x,y)
+        if ref=="U1":
+            package=footprint("SIP3_254",[(i*2.54,0,1.8,1.8,1) for i in range(3)])
+        elif ref=="Q1":
+            package=footprint("TO220_GSD",[(i*2.54,0,2.1,2.1,1.3) for i in range(3)])
+        elif ref=="D3":
+            package=footprint("SOT23_ESD",[(-1.1,.95,1,.6,0),(-1.1,-.95,1,.6,0),(1.1,0,1,.6,0)])
+        elif ref=="D2":
+            package=footprint("SMCJ",[(i*3.8,0,2.5,3.3,0) for i in (-1,1)])
+        elif ref=="C2":
+            package=footprint("RADIAL_5",[(i*2.5,0,2,2,1) for i in (-1,1)])
+        elif ref in ("F0","F1","F2","F3","F4"):
+            package=footprint("DC_LINK_EXT",[(i*5,0,5,5,3) for i in (-1,1)])
+        elif ref in ("C3","C4","R1","D1"):
+            package=footprint("SMD_1206",[(i*1.5,0,1.4,1.8,0) for i in (-1,1)])
+        elif ref.startswith("J"):
+            package = footprint(f"TH_508_{len(nets)}P",
+                                [(5.08*i,0,2.8,2.8,1.4) for i in range(len(nets))])
+        elif ref.startswith("F"):
+            package = footprint("F_1206",[(i*1.5,0,1.4,1.8,0) for i in (-1,1)])
+        else:
+            package = footprint("C_0805",[(i,0,1.1,1.4,0) for i in (-1,1)])
+        project.add(ref,part,labels,nets,x,y,package)
         items.setdefault(part,[]).append(ref)
-    add("J1","DC_IN",["+","-"],["VBUS","GND"],185,165)
+    add("J1","DC_IN",["+","-"],["RAW","GND"],185,165)
     add("J2","CAN_IN",["H","L","REF"],["CAN_H","CAN_L","GND"],185,325)
     add("C1","100n_0805",["1","2"],["VBUS","GND"],185,440)
+    add_power(add,note)
     rows = []
     for i in range(1,n+1):
         ref, rail, y = f"J{i+2}", f"PWR_{i}", 175+160*(i-1)
@@ -67,8 +91,8 @@ def generate(spec, harness, dest, previous=None):
         add("F"+str(i),"FUSE_TBD",["IN","OUT"],["VBUS",rail],525,y)
         add(ref,spec["connector"],spec["pinout"],nets,880,y)
         rows.extend([[ref,k,role,net] for k,(role,net) in enumerate(zip(spec["pinout"],nets),1)])
-    note("TEST ONLY    /    Verify fuses, return path, CAN termination and harness before use.",30,175+n*160,12)
-    report = dict(config=spec,harness=harness,candidate=status,bom=items,pins=project.pins,wiring=rows)
+    note("TEST ONLY    /    Verify fuses, return path, CAN termination and harness before use.",30,1050,12)
+    report = dict(review=review,config=spec,harness=harness,candidate=status,bom=items,pins=project.pins,wiring=rows)
     if previous:
         old = load(previous/"design.json")
         report["change"] = dict(branches=n-old["config"]["branches"],
@@ -78,6 +102,7 @@ def generate(spec, harness, dest, previous=None):
     dest.mkdir(parents=True,exist_ok=False)
     project.write(dest/"project")
     save(dest/"design.json",report)
+    save(dest/"hardware_review.json",review)
     for name,header,content in [
         ("wiring",["位号","脚号","功能","网络"],rows),
         ("bom",["类型","数量","位号"],[[k,len(v)," ".join(v)] for k,v in items.items()])]:
