@@ -1,0 +1,9 @@
+{
+  "voltage": 29.4,
+  "battery": {"series": 7, "capacity_ah": 3, "budget_a": 10, "connector": "XT60-F"},
+  "branches": 2,
+  "connector": "MOTOR_4P",
+  "pinout": ["VCC", "GND", "CAN_L", "CAN_H"],
+  "capacitor": {"value_nf": 100, "rated_v": 100, "package": "0805", "evidence": "CL21B104KCFNNNE / C28233"},
+  "loads": {}
+}

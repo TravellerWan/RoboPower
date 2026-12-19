@@ -37,7 +37,7 @@ def add_mechanical(pcb):
                  pourType=dict(pourType="SOLID",fineness=mil(.25)),keepIsland=False)
 
 
-def make_board(folder, stack, models, rev_c=False):
+def make_board(folder, stack, models, rev_c=False, layout=None):
     project=folder/"project"
     path,=project.glob("*.eprj3")
     info=load(path)
@@ -73,6 +73,9 @@ def make_board(folder, stack, models, rev_c=False):
                 C1=(30,37),F7=(34,29),C3=(48,29),U1=(55,22),
                 C4=(68,22),F8=(75,22),J8=(76,9),R3=(91,29),
                 R4=(95,23),C5=(95,17),J7=(94,9))
+    if layout:
+        coords=layout.POSITIONS
+    angles=layout.ANGLES if layout else {"D3":180,"R1":180}
     if set(coords)!=set(pins):
         raise ValueError(set(coords)^set(pins))
     for index,(comp,orig) in enumerate(items.items(),1):
@@ -82,7 +85,7 @@ def make_board(folder, stack, models, rev_c=False):
         for i,n in enumerate(pins[ref],1):
             pcb.emit("PAD_NET",compact(["PAD_NET",comp,str(i),"e"+str(i)]),
                      partitionId="",padNet=n,padLen=None,propagationDelay=None,attrsMap={})
-        pcb.emit("COMPONENT",comp,**BASE,layerId=1,x=mil(x),y=mil(y),angle=180 if ref in ("D3","R1") else 0,
+        pcb.emit("COMPONENT",comp,**BASE,layerId=1,x=mil(x),y=mil(y),angle=angles.get(ref,0),
                  attrs={**orig,"Reuse Block":"","Group ID":"","Channel ID":f"$1I{index}","Name":data["Name"],
                         "Unique ID":data["Unique ID"]},pinSwap=False,
                  pinSwapInfo={comp+"e"+str(i+1):dict(pinClass="",differentialPairClass="")
@@ -102,6 +105,19 @@ def make_board(folder, stack, models, rev_c=False):
         pcb.emit("VIA",**BASE,netName=net,ruleName="",centerX=mil(x),centerY=mil(y),
                  viaType="NORMAL",holeDiameter=mil(.4),viaDiameter=mil(.85),
                  topSolderExpansion=None,bottomSolderExpansion=None,unusedInnerLayers=[],propagationDelay=0)
+    labels=layout.draw(route,via) if layout else previous_layout(route,via,rev_c)
+    for x,y,label,size in labels:
+        pcb.emit("STRING",**BASE,**FONT,x=mil(x),y=mil(y),text=label,fontSize=mil(size))
+    (project/"pcb").mkdir()
+    (project/"pcb"/"RoboPower_Dual.epcb2").write_bytes((lib+pcb.dump()).encode())
+    info["profile"]["pcbs"]=pcb.entry(title=pcb.title,board=board,parent_uuid="")
+    info["pcb_count"]=1
+    save(path,info)
+    save(folder/"positions.json",coords)
+    bindings(folder,models)
+
+
+def previous_layout(route,via,rev_c):
     # 主正极沿上层走，功率回流在底层。反接管引脚处必须实测压降和温升。
     route("RAW",4.4,(9,48),(9,59))
     route("FUSED",3.1,(19,59),(20,59),(24,63),(28,63))
@@ -190,12 +206,4 @@ def make_board(folder, stack, models, rev_c=False):
         labels.extend([(73,43,"PWR1   /   PWR2      8 A TOTAL BUDGET"),
                        (76,38,"7S ONLY     20 - 29.4 V      CTRL 5 V"),
                        (9,35.5,"+"),(19,35.5,"-"),(9,53,"+"),(19,53,"-")])
-    for x,y,label in labels:
-        pcb.emit("STRING",**BASE,**FONT,x=mil(x),y=mil(y),text=label,fontSize=mil(2 if y==18 else 1.05))
-    (project/"pcb").mkdir()
-    (project/"pcb"/"RoboPower_Dual.epcb2").write_bytes((lib+pcb.dump()).encode())
-    info["profile"]["pcbs"]=pcb.entry(title=pcb.title,board=board,parent_uuid="")
-    info["pcb_count"]=1
-    save(path,info)
-    save(folder/"positions.json",coords)
-    bindings(folder,models)
+    return [(x,y,label,2 if y==18 else 1.05) for x,y,label in labels]

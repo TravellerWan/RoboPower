@@ -16,7 +16,7 @@ from xml.etree import ElementTree
 from board_review import MOUNTS
 from copper import generate_c
 from material_review import audit_materials
-from dual_audit import CONTRACT
+from dual_audit import contract_for
 from eda_session import call, export_one, review_copy
 from review_3d import check_readback
 from robopower import load, save
@@ -45,7 +45,15 @@ def table(data):
     return list(csv.DictReader(io.StringIO(text,newline=""),delimiter=delimiter))
 
 
+def angles_for(revision):
+    if revision == "D":
+        from board_d import ANGLES
+        return ANGLES
+    return {"D3":180,"R1":180}
+
+
 def verify_tables(bom, placement, design, positions, models):
+    angles=angles_for(design.get("revision","C"))
     expected = {ref:part for part,refs in design["bom"].items() for ref in refs}
     actual = {}
     packages = {}
@@ -67,7 +75,7 @@ def verify_tables(bom, placement, design, positions, models):
         seen.add(ref)
         require(row["Footprint"]==packages[ref] and row["Device"]==expected[ref],f"{ref} 封装或器件名不一致")
         require(row["Layer"]=="T",f"{ref} 装配层不符")
-        require(float(row["Rotation"])==(180 if ref in ("R1","D3") else 0),f"{ref} 旋转角不符")
+        require(float(row["Rotation"])==angles.get(ref,0),f"{ref} 旋转角不符")
         mechanical = 2 if ref=="U1" else 0
         require(int(row["Pins"])==len(design["pins"][ref])+mechanical,f"{ref} 焊盘总数不符")
         for key, target in zip(("Ref X","Ref Y"),positions[ref]):
@@ -77,7 +85,7 @@ def verify_tables(bom, placement, design, positions, models):
     return {"bom_refs":len(actual),"placement_refs":len(seen),"mechanical_pads_on_U1":2}
 
 
-def verify_ipc(data):
+def verify_ipc(data, revision="C"):
     text=data.decode("utf-8-sig")
     require("IPC-D-356A" in text and text.strip().endswith("999"),"IPC 文件不完整")
     actual={}
@@ -88,7 +96,7 @@ def verify_ipc(data):
             pin=f"{ref}-{number}"
             require(pin not in actual,"IPC 重复脚 "+pin)
             actual[pin]=name
-    expected={pin:n for n,pins in CONTRACT.items() for pin in pins.split()}
+    expected={pin:n for n,pins in contract_for(revision).items() for pin in pins.split()}
     errors=[(k,expected.get(k),actual.get(k)) for k in sorted(expected.keys()|actual.keys())
             if expected.get(k)!=actual.get(k)]
     require(not errors,f"IPC 端子核对失败 {errors[:8]}")
@@ -192,25 +200,28 @@ def validate_exports(folder):
     with zipfile.ZipFile(data/OUTPUTS["probe"]) as z:
         probe=json.loads(z.read(next(n for n in z.namelist() if n.endswith(".json"))))
     points=load(folder/"positions.json")
+    revision=load(folder/"design.json").get("revision","C")
+    angles=angles_for(revision)
     require(probe["lengthUnit"]=="mil","飞针坐标单位有变")
     present=set()
     for rec in probe["components"]["rows"]:
         _,ref,side,x,y,angle=rec[:6]
         require(ref not in present and ref in points and side=="T","飞针位号重复或装配面不符")
         require(max(abs(a*.0254-b) for a,b in zip((x,y),points[ref]))<.01,"飞针位置冲突 "+ref)
-        require(float(angle)%360==(180 if ref in ("D3","R1") else 0),"飞针角度冲突 "+ref)
+        require(float(angle)%360==angles.get(ref,0),"飞针角度冲突 "+ref)
         present.add(ref)
     require(present==set(points),"飞针数据位号缺失")
     report=verify_gerber((data/OUTPUTS["gerber"]).read_bytes())
     report["probe_refs"]=len(present)
     report["mechanical"]=check_mount_clearance((data/OUTPUTS["assembly"]).read_bytes())
-    report.update(verify_ipc((data/OUTPUTS["ipc356"]).read_bytes()))
+    report.update(verify_ipc((data/OUTPUTS["ipc356"]).read_bytes(),revision))
     report.update(verify_tables((data/OUTPUTS["bom"]).read_bytes(),(data/OUTPUTS["placement"]).read_bytes(),
                                 load(folder/"design.json"),load(folder/"positions.json"),load(folder/"models.json")))
     return report
 
 
 def export_package(work):
+    revision=load(work/"design.json").get("revision","C")
     target=work/"project"
     fingerprint=hashes(target)
     out=work/"exports"
@@ -225,7 +236,7 @@ def export_package(work):
     require(fingerprint==hashes(target),"导出期间源文件发生变化")
     report=validate_exports(work)
     report["materials"]=audit_materials(work,table((out/OUTPUTS["bom"]).read_bytes()))
-    report.update(revision="C",release_for_production=False,version=version,
+    report.update(revision=revision,release_for_production=False,version=version,
                   timestamp=datetime.now().astimezone().isoformat(),project_sha256=fingerprint,
                   export_sha256=hashes(out))
     report["audit_sha256"]={name:hashlib.sha256((work/name).read_bytes()).hexdigest()
@@ -233,9 +244,12 @@ def export_package(work):
                                           "design.json","models.json","positions.json","copper.json",
                                           "hardware_review.json","sch_net.net","pcb_net.net","wiring.csv",
                                           "parts.csv","battery_lead.csv","bom.csv")}
+    if revision=="D":
+        for name in ("interfaces.csv","rs02_harness.csv"):
+            report["audit_sha256"][name]=hashlib.sha256((work/name).read_bytes()).hexdigest()
     save(work/"manifest.json",report)
     (work/"REVIEW_ONLY.md").write_text(
-        "# RoboPower Rev C · 仅限设计评审\n\n"
+        f"# RoboPower Rev {revision} · 仅限设计评审\n\n"
         "打开 project/RoboPower_2.eprj3，保持工程目录完整。"
         "exports 为原生导出，manifest.json 记录哈希和检查结果。\n\n"
         "先查看 material_review.csv 与 hardware_review.json。位号和网络核对通过不代表实物合格。"
@@ -244,14 +258,20 @@ def export_package(work):
     return report
 
 
-def build_release(destination):
+def build_release(destination, revision="C", spec=None):
     destination=destination.resolve()
     require(not destination.exists() and not destination.is_symlink(),"请使用不存在的新目录")
     cache=ROOT/".cache"
     cache.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=cache) as tmp:
         work=Path(tmp)/"dual_review"
-        generate_c(work)
+        if revision=="D":
+            from board_d import generate_d
+            generate_d(work, spec)
+        elif revision=="C" and spec is None:
+            generate_c(work)
+        else:
+            raise ValueError("仅 Rev D 支持配置文件")
         export_package(work)
         shutil.copytree(work,destination)
         require(hashes(work)==hashes(destination),"复制后文件哈希不一致")
@@ -262,6 +282,8 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder",type=Path)
     parser.add_argument("--offline-check",action="store_true")
+    parser.add_argument("--revision",choices=("C","D"),default="C")
+    parser.add_argument("--spec",type=Path)
     args=parser.parse_args()
     if args.offline_check:
         report=load(args.folder/"manifest.json")
@@ -276,7 +298,7 @@ def main():
         require(all(report.get(k)==v for k,v in json.loads(json.dumps(actual)).items()),"记录与文件复核结果不一致")
         print(actual)
     else:
-        print(build_release(args.folder))
+        print(build_release(args.folder,args.revision,load(args.spec) if args.spec else None))
 
 
 if __name__=="__main__":

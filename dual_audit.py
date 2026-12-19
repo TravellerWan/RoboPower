@@ -25,6 +25,44 @@ CONTRACT = {
 }
 
 
+# Rev D 依据保护器件管脚表和外部接口约定独立列出，不复用原理图创建代码。
+CONTRACT_D = {
+    "RAW": "J1-1 F0-1",
+    "FUSED": "F0-2 Q1-2 D1-1 C8-1 U2-1 R5-1 F7-1",
+    "COMMON_S": "Q1-3 Q2-3",
+    "GATE": "Q1-1 Q2-1 U2-10 R1-1",
+    "SLEW": "R1-2 C7-1",
+    "SENSE_P": "Q2-2 R8-1 U2-9",
+    "VBUS": "R8-2 U2-8 C1-1 C2-1 D2-1 J9-1 F1-1 F2-1 R3-1",
+    "UV": "R5-2 R6-1 U2-2",
+    "OV": "R6-2 R7-1 U2-3",
+    "FAULT_N": "U2-7 J10-2",
+    "ENABLE": "U2-6 R9-1 R10-2",
+    "EN_IN": "J10-1 R10-1",
+    "PWR_1": "F1-2 J3-1",
+    "PWR_2": "F2-2 J4-1",
+    "AUX_F": "F7-2 D6-2",
+    "AUX_IN": "D6-1 C3-1 C6-1 U1-1",
+    "BUCK5": "U1-3 C4-1 F8-1",
+    "CTRL5": "F8-2 J8-1",
+    "VSENSE": "R3-2 R4-1 C5-1 R11-1",
+    "ADC_OUT": "R11-2 J7-1",
+    "CAN_H": "J2-1 J3-4 J4-4 JP1-1 D3-2 D4-1 D5-1",
+    "CAN_L": "J2-2 J3-3 J4-3 R2-2 D3-1 D4-2 D5-2",
+    "TERM": "JP1-2 R2-1",
+    "GND": ("J1-2 J2-3 J3-2 J4-2 J7-2 J8-2 J9-2 J10-3 U1-2 U2-4 U2-5 R4-2 R7-2 R9-2 "
+            "C1-2 C2-2 C3-2 C4-2 C5-2 C6-2 C7-2 C8-2 D1-2 D2-2 D3-3 D4-3 D5-3"),
+}
+
+
+def contract_for(revision):
+    if revision in ("B","C"):
+        return CONTRACT
+    if revision == "D":
+        return CONTRACT_D
+    raise ValueError("不支持的接线版本 " + str(revision))
+
+
 def read_connections(text):
     """禁止重名网络、重复引脚和残缺的网络块。"""
     active = False
@@ -62,25 +100,26 @@ def read_connections(text):
     return pins
 
 
-def compare(text):
+def compare(text, revision="C"):
     actual = read_connections(text)
-    expected = {pin: net for net, group in CONTRACT.items() for pin in group.split()}
+    expected = {pin: net for net, group in contract_for(revision).items() for pin in group.split()}
     return [f"{pin} 预期 {expected.get(pin, '无此脚')}，实际 {actual.get(pin, '未连接')}"
             for pin in sorted(actual.keys() | expected.keys()) if actual.get(pin) != expected.get(pin)]
 
 
-def audit_pair(sch, pcb):
-    result = {"scope":"RoboPower dual Rev B/C", "physical_harness_checked":False,
+def audit_pair(sch, pcb, revision="C"):
+    contract = contract_for(revision)
+    result = {"scope":"RoboPower dual Rev "+("D" if revision=="D" else "B/C"), "physical_harness_checked":False,
               "hardware_released":False, "files":{}}
     for name, content in (("sch_net", sch), ("pcb_net", pcb)):
         try:
-            errors = compare(content)
+            errors = compare(content,revision)
         except ValueError as exc:
             errors = [str(exc)]
         result["files"][name] = {"errors":errors}
     result["passed"] = all(not item["errors"] for item in result["files"].values())
-    result["net_count"] = len(CONTRACT)
-    result["pin_count"] = sum(len(v.split()) for v in CONTRACT.values())
+    result["net_count"] = len(contract)
+    result["pin_count"] = sum(len(v.split()) for v in contract.values())
     return result
 
 
@@ -89,7 +128,9 @@ def main():
     parser.add_argument("folder", type=Path)
     args = parser.parse_args()
     raw = [(args.folder / (key+".net")).read_bytes() for key in ("sch_net","pcb_net")]
-    report = audit_pair(*(data.decode("utf-8-sig") for data in raw))
+    design = args.folder/"design.json"
+    revision = json.loads(design.read_text(encoding="utf-8-sig")).get("revision","C") if design.exists() else "C"
+    report = audit_pair(*(data.decode("utf-8-sig") for data in raw),revision=revision)
     for item, data in zip(report["files"].values(), raw):
         item["sha256"] = hashlib.sha256(data).hexdigest()
     print(json.dumps(report,ensure_ascii=False,indent=2))

@@ -66,12 +66,15 @@ def review_part(ref, name, package, model):
 
 def audit_materials(folder,bom):
     models=load(folder/"models.json")
+    check=review_part
+    if load(folder/"design.json").get("revision")=="D":
+        from parts_d import review as check
     rows=[]
     for item in bom:
         for ref in item["Designator"].split(","):
             ref=ref.strip()
             model=models.get(ref,{})
-            status,reason=review_part(ref,item["Comment"],item["Footprint"],model)
+            status,reason=check(ref,item["Comment"],item["Footprint"],model)
             rows.append({"ref":ref,"item":item["Comment"],"footprint":item["Footprint"],
                          "status":status,"note":reason,
                          "lcsc":model.get("Supplier Part","") if model.get("supplier_match",True) else ""})

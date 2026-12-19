@@ -19,7 +19,8 @@ def validate_board(folder):
 
 def check_readback(folder, data, pins, links, audit, version):
     data["version"] = version
-    audit_result = audit_pair(data["sch_net"],data["pcb_net"])
+    revision = load(folder/"design.json").get("revision","C")
+    audit_result = audit_pair(data["sch_net"],data["pcb_net"],revision)
     data["independent_wiring"] = audit_result
     for kind in ("sch_net","pcb_net"):
         net = data.pop(kind)

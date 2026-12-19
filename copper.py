@@ -56,6 +56,10 @@ def generate_c(folder):
     source = ROOT/"examples"
     generate(load(source/"dual.json"),load(source/"harness.json"),folder)
     make_board(folder,load(source/"board_stack.json"),load(source/"dual_models.json"),rev_c=True)
+    pour_board(folder, "C")
+
+
+def pour_board(folder, revision):
     target = folder/"project"
     pcb, = target.rglob("*.epcb2")
     original = pcb.read_text(encoding="utf8")
@@ -87,5 +91,5 @@ def generate_c(folder):
         if pcb.read_text(encoding="utf8")!=original:
             raise ValueError("板图在验证过程中发生变化")
         test.replace(pcb)
-    save(folder/"copper.json",dict(revision="C",version=version,result=result))
+    save(folder/"copper.json",dict(revision=revision,version=version,result=result))
     print("已写入上下层 GND 覆铜，等待重开验证",flush=True)

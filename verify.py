@@ -67,14 +67,17 @@ def verify(folder):
                     raise ValueError(result["problems"][:3])
                 files[src.name] = result["summary"]
         sid = call("open","--path",index,"--headless")["sessionId"]
+        owned = False
         try:
             time.sleep(3)
             session = next(s for s in call("session","list") if s["sessionId"]==sid)
             if Path(session["path"])!=index or not session["headless"] or session["origin"]!="cli":
                 raise RuntimeError("后台工程路径不符")
+            owned = True
             result = call("invoke","--session",sid,"--code-file",ROOT/"readback.js","--timeout",70000)
         finally:
-            call("session","close","--session",sid)
+            if owned:
+                call("session","close","--session",sid)
     (folder/"native.csv").write_bytes(extract(result["bom"],".csv"))
     (folder/"schematic.png").write_bytes(extract(result["png"],".png"))
     (folder/"native.net").write_text(result["net"],encoding="utf8")
