@@ -163,7 +163,7 @@ class Project:
         (folder/(self.title+".eprj3")).write_text(json.dumps(index,indent=2),encoding="utf8")
 
 
-def footprint(name, pads):
+def footprint(name, pads, signal_count=None):
     """焊盘按脚号从 1 开始，尺寸用毫米。长圆孔沿 Y 轴。"""
     def mil(d):
         return round(d/0.0254,5)
@@ -180,7 +180,7 @@ def footprint(name, pads):
             shape = dict(padType="ELLIPSE",width=mil(w),height=mil(h))
             hole = dict(holeType="ROUND",width=mil(drill),height=mil(drill))
         package.emit("PAD",f"e{i}",groupId=0,netName="",layerId=12 if drill else 1,
-                     num=str(i),centerX=mil(x),centerY=mil(y),padAngle=90 if slot else 0,
+                     num=str(i) if signal_count is None or i<=signal_count else "",centerX=mil(x),centerY=mil(y),padAngle=90 if slot else 0,
                      hole=hole,defaultPad=shape,specialPad=[],padOffsetX=0,padOffsetY=0,
                      relativeAngle=0,plated=True,padType="NORMAL",topSolderExpansion=2,
                      bottomSolderExpansion=2,topPasteExpansion=None,bottomPasteExpansion=None,

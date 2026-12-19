@@ -1,0 +1,35 @@
+{
+  "dual": {
+    "voltage": 24,
+    "pins": 62,
+    "nets": 14,
+    "bom": true,
+    "wiring": 8,
+    "drc": [],
+    "matches": true,
+    "version": "4.1.128.eafc08c8",
+    "warnings": 0
+  },
+  "quad": {
+    "voltage": 24,
+    "pins": 74,
+    "nets": 16,
+    "bom": true,
+    "wiring": 16,
+    "drc": [],
+    "matches": true,
+    "version": "4.1.128.eafc08c8",
+    "warnings": 0
+  },
+  "full_7s": {
+    "voltage": 29.4,
+    "pins": 62,
+    "nets": 14,
+    "bom": true,
+    "wiring": 8,
+    "drc": [],
+    "matches": true,
+    "version": "4.1.128.eafc08c8",
+    "warnings": 0
+  }
+}

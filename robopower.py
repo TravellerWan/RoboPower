@@ -18,8 +18,8 @@ def save(path, value):
 def validate(spec, harness):
     errors = []
     volt, count = spec.get("voltage"), spec.get("branches")
-    if type(volt) not in (int,float) or not 20 <= volt <= 29:
-        errors.append("输入电压超出模板 20–29 V 或缺失")
+    if type(volt) not in (int,float) or not 20 <= volt <= 29.4:
+        errors.append("输入电压超出模板 20–29.4 V 或缺失")
     if type(count) is not int or count not in (2,4):
         errors.append("支路数必须是 2 或 4")
     connector = spec.get("connector")
@@ -58,9 +58,12 @@ def generate(spec, harness, dest, previous=None):
     items = {}
     def add(ref,part,labels,nets,x,y):
         if ref=="U1":
-            package=footprint("SIP3_254",[(i*2.54,0,1.8,1.8,1) for i in range(3)])
+            # 参考直插版底视图，外壳固定脚为无网络长圆槽。
+            pads=[(i*2.54,0,1.8,1.8,1) for i in range(3)]
+            pads.extend((dx,-1.1,1.7,3.1,(1,2.4)) for dx in (-3.21,8.29))
+            package=footprint("SIP3_254",pads,signal_count=3)
         elif ref=="Q1":
-            package=footprint("TO220_GSD",[(i*2.54,0,2.1,2.1,1.3) for i in range(3)])
+            package=footprint("TO220_GDS",[(i*2.54,0,2.1,2.1,1.3) for i in range(3)])
         elif ref=="D3":
             package=footprint("SOT23_ESD",[(-1.1,.95,1,.6,0),(-1.1,-.95,1,.6,0),(1.1,0,1,.6,0)])
         elif ref=="D2":
@@ -71,6 +74,8 @@ def generate(spec, harness, dest, previous=None):
             package=footprint("DC_LINK_EXT",[(i*5,0,5,5,3) for i in (-1,1)])
         elif ref in ("C3","C4","R1","D1"):
             package=footprint("SMD_1206",[(i*1.5,0,1.4,1.8,0) for i in (-1,1)])
+        elif ref in ("J1","J9"):
+            package=footprint("DC_WIRE_10",[(i*5,0,6,6,3) for i in (-1,1)])
         elif ref.startswith("J"):
             package = footprint(f"TH_508_{len(nets)}P",
                                 [(5.08*i,0,2.8,2.8,1.4) for i in range(len(nets))])
@@ -103,6 +108,8 @@ def generate(spec, harness, dest, previous=None):
     project.write(dest/"project")
     save(dest/"design.json",report)
     save(dest/"hardware_review.json",review)
+    if previous:
+        save(dest/"change.json", report["change"])
     for name,header,content in [
         ("wiring",["位号","脚号","功能","网络"],rows),
         ("bom",["类型","数量","位号"],[[k,len(v)," ".join(v)] for k,v in items.items()])]:

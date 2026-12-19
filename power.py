@@ -8,28 +8,32 @@ def add_power(add, note):
     def branch(ref, part, pins, nets, col, row):
         add(ref,part,pins.split(),nets.split(),1240+360*col,175+row*125)
     branch("F0","MAIN_DC_TBD","IN OUT","RAW FUSED",0,0)
-    branch("Q1","PMOS_80V_TBD","G S D","GATE VBUS FUSED",0,1)
+    branch("Q1","PMOS_80V_TBD","G D S","GATE FUSED VBUS",0,1)
     branch("R1","47k_1206","1 2","GATE GND",0,2)
     branch("D1","ZENER_12V","K A","VBUS GATE",0,3)
     branch("D2","TVS_33V_BI","1 2","VBUS GND",0,4)
     branch("J9","BRAKE_PORT","BUS RET","VBUS GND",0,5)
     branch("C2","BULK_63V_TBD","+ -","VBUS GND",0,6)
-    branch("F7","AUX_DC_TBD","IN OUT","VBUS AUX_IN",1,0)
+    branch("F7","T1.25A_DC_CAND","IN OUT","VBUS AUX_IN",1,0)
     branch("C3","4u7_100V","1 2","AUX_IN GND",1,1)
     branch("U1","TSR_1-4850WI","VIN GND VOUT","AUX_IN GND BUCK5",1,2)
     branch("C4","10u_16V","1 2","BUCK5 GND",1,3)
     branch("F8","PTC_5V_TBD","IN OUT","BUCK5 CTRL5",1,4)
     branch("J8","CTRL_OUT","5V RET","CTRL5 GND",1,5)
-    branch("D3","CAN_ESD_BI","H GND L","CAN_H GND CAN_L",2,0)
+    branch("D3","CAN_ESD_BI","H L GND","CAN_H CAN_L GND",2,0)
     branch("JP1","END_ONLY","1 2","CAN_H TERM",2,1)
     branch("R2","120R_1pct","1 2","TERM CAN_L",2,2)
+    branch("R3","180k_1pct","1 2","VBUS VSENSE",2,3)
+    branch("R4","10k_1pct","1 2","VSENSE GND",2,4)
+    branch("C5","10n_16V","1 2","VSENSE GND",2,5)
+    branch("J7","ADC_3V3","ADC REF","VSENSE GND",2,6)
     for row,line in enumerate(["CAN  1 Mbps     /     JP1 OPEN by default",
                                "Two 120 ohm ends only. Short drops.",
                                "J9 needs an external brake clamp.",
                                "No hot plug. Precharge upstream.",
                                "Current and fault ratings pending.",
                                "RS02 operation below 24 V unverified."],3):
-        note(line,1810,125+row*65+160,11)
+        note(line,30,575+(row-3)*45,11)
 
 
 def requirements(data):
@@ -55,5 +59,9 @@ def requirements(data):
                    "总支路保险分断与选择性、线规、连接器、双向载流和温升未核实",
                    "核对 TVS 箝位曲线、脉冲能量与制动泄放路径",
                    "CAN 线序、两端终端、共模、误码和示波器波形未测"])
-    return dict(released=False, motor_dc_sum_a=amps*data["branches"] if amps else None,
+    return dict(released=False, pack_series=7, assumed_max_cell_v=4.2,
+                input_v=data["voltage"], adc_nominal_v=round(data["voltage"]/19,4),
+                motor_voltage_in_range=data["voltage"]>=24,
+                startup_policy="欠压、通信丢失或故障后禁止自动使能，须确认母线稳定、机械支撑与人工复位",
+                 motor_dc_sum_a=amps*data["branches"] if amps else None,
                 motor_peak_sum_a=peak*data["branches"] if peak else None, open_items=issues)
