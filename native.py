@@ -1,0 +1,154 @@
+from pathlib import Path
+import json
+import time
+import uuid
+
+
+def compact(value):
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+
+def key(name):
+    return uuid.uuid5(uuid.NAMESPACE_URL, "robopower/v1/" + name).hex[:16]
+
+
+class SheetFile:
+    """按专业版目录工程规范依次输出独立文档。"""
+    def __init__(self, kind, title, **kwargs):
+        self.id = key(kind + title)
+        self.title = title
+        self.stamp = int(time.time() * 1000)
+        self.lines = []
+        self.emit("DOCHEAD", docType=kind, uuid=self.id, client=key("client"),
+                  version=str(self.stamp), updateTime=self.stamp, editVersion="2.3.0", user={})
+        self.emit("META", "META", title=title, source="", **kwargs)
+
+    def emit(self, kind, tag=None, **body):
+        index = len(self.lines)
+        header = {"type": kind}
+        if index:
+            tag = tag or key(self.id + str(index))
+            header.update(id=tag, ticket=index)
+        self.lines.append(compact(header) + "||" + compact(body) + "|\n")
+        return tag
+
+    def dump(self):
+        return "".join(self.lines)
+
+    def entry(self, **kwargs):
+        return {self.id: dict(uuid=self.id, source="", version=str(self.stamp),
+                              updateTime=self.stamp, **kwargs)}
+
+    def annotate(self, content, x=None, y=None, size=10, parent=None, field=None, **extra):
+        values = dict(value=content, x=x, y=y, rotation=0, fontFamily=None, fontSize=size,
+                      fontWeight=False, italic=False, underline=False, strikeout=False,
+                      fillColor=None, zIndex=len(self.lines), **extra)
+        if field:
+            self.emit("ATTR", parentId=parent, key=field, keyVisible=False, valueVisible=x is not None,
+                      color=None, align="CENTER_MIDDLE", locked=False, **values)
+        else:
+            self.emit("TEXT", color="#15566B", align="LEFT_MIDDLE", **values)
+
+
+def symbol_data(name, labels, prefix, package=None, graphic=None):
+    # 引脚按数据手册的编号排列，左侧向下，右侧向上。
+    sym = SheetFile("SYMBOL", name, description="", tags=[], docType=2)
+    sym.emit("CANVAS", "CANVAS", originX=0, originY=0)
+    small = len(labels) == 2 and prefix in ("R", "C", "D", "F")
+    half = (len(labels) + 1) // 2
+    width, height = (19, 7) if small else (55, (half-1)*15+15)
+    part = sym.emit("PART", BBOX=[-width, -height, width, height], title="")
+    def shape(pts):
+        sym.emit("POLY", partId=part, groupId="", locked=False, zIndex=len(sym.lines),
+                 points=[dict(x=x, y=y) for x,y in pts], closed=False, strokeColor=None,
+                 strokeStyle="SOLID", fillColor=None, strokeWidth=1, fillStyle="NONE",
+                 startShape=None, endShape=None)
+    if small and prefix == "C":
+        for side in [-1,1]:
+            shape([(side*19,0),(side*4,0)])
+            shape([(side*4,-10),(side*4,10)])
+    elif small and prefix == "D":
+        shape([(-19,0),(-9,0),(-9,10),(-9,-10),(-9,0),(9,10),(9,-10),(-9,0)])
+        shape([(9,0),(19,0)])
+    else:
+        shape([(-width,-height),(width,-height),(width,height),(-width,height),(-width,-height)])
+        if prefix == "F":
+            shape([(-width,0),(width,0)])
+    points = []
+    for n,label in enumerate(labels):
+        side = -1 if n < half else 1
+        row = n if side < 0 else len(labels)-1-n
+        x, y = side*(width+20), row*30-(half-1)*15
+        pin = sym.emit("PIN", partId=part, groupId="", locked=False, zIndex=len(sym.lines),
+                       x=x, y=y, length=20, rotation=0 if side<0 else 180, color=None,
+                       pinShape="NONE", display=True)
+        sym.annotate(label, None if small else side*29, None if small else y, 9, pin, "Pin Name", partId=part)
+        sym.annotate(str(n+1), side*(width+10), y-7, 8, pin, "Pin Number", partId=part)
+        sym.annotate("Passive", parent=pin, field="Pin Type", partId=part)
+        points.append((x,y,side))
+    sym.annotate(name, parent="", field="Name", partId=part)
+    sym.annotate(prefix+"?", parent="", field="Designator", partId=part)
+    def link(doc):
+        return compact(dict(uuid=doc.id, name=doc.title, source=""))
+    props = {"Symbol":sym.id,"SymbolName":link(sym),"Name":name,"Designator":prefix+"?",
+             "Add into BOM":"yes","Convert to PCB":"yes" if package else "no"}
+    if package:
+        props.update(Footprint=package.id, FootprintName=link(package))
+    dev = SheetFile("DEVICE", name, attributes=props, tags=[], images=[])
+    return sym.dump() + (package.dump() if package else "") + dev.dump(), part, props, dev.id, link(dev), points, height
+
+
+class Project:
+    def __init__(self, title):
+        self.title = title
+        self.board = key(title+"-board")
+        self.cfg = SheetFile("SCH", title, board=self.board, zIndex=None)
+        self.page = SheetFile("SCH_PAGE", title+"_01", schematic=self.cfg.id, zIndex=1)
+        self.page.emit("CANVAS","CANVAS",originX=0,originY=0)
+        self.library = {}
+        self.pins = {}
+
+    def add(self, ref, name, labels, nets, x, y, package=None):
+        if ref in self.pins or len(labels) != len(nets):
+            raise ValueError(ref)
+        if name not in self.library:
+            self.library[name] = symbol_data(name,labels,ref[0],package)
+        _, part, props, device, link, points, height = self.library[name]
+        page = self.page
+        comp = page.emit("COMPONENT", key(self.title+ref), partId=part, x=x, y=y, rotation=0,
+                         isMirror=False, attrs=dict(DeviceName=link, Devices="[]", Footprints="[]",
+                         Symbols="[]"), zIndex=len(page.lines))
+        unique = "rp"+ref
+        for attr,value in dict(props, Device=device, **{"Unique ID":unique}).items():
+            if attr not in ("Name","Designator","SymbolName","FootprintName"):
+                page.annotate(value, parent=comp, field=attr)
+        page.annotate(ref, x, y-height-31, 12, comp,"Designator")
+        page.annotate(name, x, y-height-16, 10, comp,"Name")
+        for net,(dx,dy,sign) in zip(nets,points):
+            line = page.emit("WIRE", zIndex=len(page.lines))
+            page.emit("LINE", lineGroup=line, startX=x+dx, startY=y+dy, endX=x+dx+sign*80,
+                      endY=y+dy, strokeWidth=1, strokeStyle="SOLID", strokeColor=None,
+                      fillColor=None, fillStyle=None)
+            page.annotate(net,x+dx+sign*43,y+dy-8,10,line,"NET")
+        self.pins[ref] = nets
+        return comp, device, link, unique
+
+    def write(self, folder, pcb=None):
+        lib = "".join(v[0] for v in self.library.values())
+        dest = folder / "sch" / self.title
+        dest.mkdir(parents=True, exist_ok=False)
+        (dest / (self.title+".ecfg")).write_bytes(self.cfg.dump().encode())
+        (dest / (self.page.title+".esch2")).write_bytes((lib+self.page.dump()).encode())
+        if pcb:
+            (folder/"pcb").mkdir()
+            (folder/"pcb"/(pcb.title+".epcb2")).write_bytes((lib+pcb.dump()).encode())
+        profile = dict(boards={self.board:dict(uuid=self.board,title=self.title,zIndex=1)},
+                       schematics=self.cfg.entry(name=self.title, board=self.board),
+                       sheets=self.page.entry(title=self.page.title, schematic_uuid=self.cfg.id,zIndex=1),
+                       pcbs=pcb.entry(title=pcb.title,board=self.board,parent_uuid="") if pcb else {},
+                       panels={},simulations={},simSchematics={})
+        index = dict(name=self.title, format="folder", profile=profile, archive=False, cbb_project=0,
+                     config=dict(defaultSheet="",settings={}), boards=[], ticket=1, g_ticket=1,
+                     pcb_count=int(bool(pcb)), content="",thumb="",default_sheet="",branch_uuid="",
+                     block_symbol_attrs_groups={})
+        (folder/(self.title+".eprj3")).write_text(json.dumps(index,indent=2),encoding="utf8")

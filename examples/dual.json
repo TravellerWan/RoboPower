@@ -1,0 +1,7 @@
+{
+  "voltage": 24,
+  "branches": 2,
+  "connector": "MOTOR_4P",
+  "pinout": ["VCC", "GND", "CAN_H", "CAN_L"],
+  "capacitor": {"value_nf": 100, "rated_v": 50, "package": "0805", "evidence": "example fixture C100-50"}
+}
