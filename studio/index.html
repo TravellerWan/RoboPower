@@ -14,6 +14,7 @@
   <nav aria-label="工作区">
     <button data-page="design" class="active"><i data-icon="board"></i>设计台</button>
     <button data-page="wiring"><i data-icon="cable"></i>接线与装配</button>
+    <button data-page="review"><i data-icon="mask"></i>改板复核</button>
     <button data-page="checks"><i data-icon="report"></i>设计检查</button>
   </nav>
   <div class="headtools"><span id="edition"></span><button id="how" class="link"><i data-icon="route"></i>看流程</button><button id="help" class="square" aria-label="使用说明" title="使用说明"><i data-icon="help"></i></button></div>
@@ -92,6 +93,24 @@
       <div class="between"><h1>接线与装配</h1><button id="csv" class="outline"><i data-icon="out"></i>导出 CSV</button></div>
       <div id="wireTabs" class="chips"><button data-filter="wires" class="active">接口接线</button><button data-filter="all">全部物料</button><button data-filter="smt">嘉立创 SMT</button><button data-filter="hand">手焊</button><button data-filter="external">外接</button></div>
       <div id="wireNote"></div><div id="tables"></div>
+    </section>
+    <section id="review" class="pane" hidden>
+      <div class="rvBar">
+        <div class="rvTitle"><div id="rvBadge"></div><div><h1 id="rvName">改板复核</h1><small id="rvCount"></small></div></div>
+        <div id="rvNav" class="segmented" aria-label="复核工具">
+          <button data-review="cable"><i data-icon="cable"></i>逐针核线</button>
+          <button data-review="parts"><i data-icon="chip"></i>查料定位</button>
+          <button data-review="diff"><i data-icon="mask"></i>改版对照</button>
+        </div>
+        <div class="rvButtons">
+          <button class="outline" id="rvLoad"><i data-icon="in"></i>打开 PCB</button>
+          <button class="outline solid" id="rvSave"><i data-icon="out"></i>导出复核包</button>
+        </div>
+      </div>
+      <div id="rvImport" hidden></div>
+      <div id="rvBody"></div>
+      <div id="rvFoot"></div>
+      <input type="file" id="rvFile" hidden>
     </section>
     <section id="checks" class="pane doc" hidden><div class="between"><h1>设计检查</h1><button id="back" class="outline">返回板图</button></div><div id="checkBody"></div></section>
     <footer><div id="state"><i data-icon="info"></i><span></span></div><button id="checkLink" class="link">查看检查项<i data-icon="chevron"></i></button></footer>

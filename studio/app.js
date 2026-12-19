@@ -261,6 +261,7 @@ async function refresh() {
     $("diagram").replaceChildren(); hide("partBox",true); hide("lens",true);
     $("stats").replaceChildren(); $("tables").replaceChildren(); $("checkBody").replaceChildren();
     $("generate").disabled=true;
+    if(state.page==="review") renderReview();
     try {
       const sample=await api("template",{mode:state.mode,bits:bits()});
       if(token!==state.token) return;
@@ -269,6 +270,7 @@ async function refresh() {
       if(token!==state.token) return;
       hide("loading",true);
       state.error="加载板座失败，请重试或重启工作台。";
+      if(state.page==="review") renderReview();
       meter();
       return;
     }
@@ -327,6 +329,7 @@ function meter() {
 }
 function display() {
   meter();
+  if(state.page==="review") renderReview();
   if(!fresh()||state.error) return;
   if(state.mode!=="2") flow();
   stats();

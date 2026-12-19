@@ -225,6 +225,8 @@ function partDetails(ref) {
     <p>${clean(r.item)}</p><small>${clean(connected||r.package||"封装待核实")}</small>${rows}
     <div class="between" style="margin-top:10px"><small>装配工艺</small>${methodControl(r)}</div>${edge}
     <small class="notes">${clean(info.map(t=>t.replace(/。$/,"")).join(" · "))}</small>`;
+  $("partBox").insertAdjacentHTML("beforeend",`<button id="rvFromPart" class="link">${icon("route")}${ref.startsWith("J")?"逐针核对线束":"查同料与规格"}</button>`);
+  $("rvFromPart").onclick=()=>openReview(ref.startsWith("J")?"cable":"parts",ref);
   hide("partBox",false);
   $("closePart").onclick=closePart;
   all("#partBox .pinRow").forEach(p=>p.onclick=()=>{
@@ -368,7 +370,8 @@ function activatePage(name,refreshNow=true) {
   state.page=name;
   active("[data-page]","page",name);
   $("checkLink").innerHTML=(name==="checks"?"返回设计":"查看检查项")+icon("chevron");
-  for (const id of ["design","wiring","checks"]) hide(id,id!==name);
+  document.body.classList.toggle("reviewMode",name==="review");
+  for (const id of ["design","wiring","checks","review"]) hide(id,id!==name);
   if(name!=="design") {document.body.classList.remove("big");closePart();}
   if(refreshNow) display();
   moveCamera();

@@ -153,7 +153,17 @@ const Review = (() => {
       config.push({name:"矩形板框 [X, Y, 宽, 高] mm",from:(before.layout.outline||[]).join(", "),to:(after.layout.outline||[]).join(", ")});
     }
     const geometry=physical?Object.fromEntries(["tracks","holes","vias"].map(key=>[key,changes(before.layout[key],after.layout[key])])):null;
-    return {added,removed,changed,config,commonPins,rewired,addedPins,removedPins,geometry};
+    const groups=new Map();
+    for(const [side,board] of [["before",before],["after",after]]) {
+      for(const p of board.parts) {
+        const key=JSON.stringify([p.item,p.pkg,p.code,p.mpn,p.method]);
+        if(!groups.has(key)) groups.set(key,{item:p.item,pkg:p.pkg,code:p.code,mpn:p.mpn,method:p.method,before:[],after:[]});
+        groups.get(key)[side].push(p.ref);
+      }
+    }
+    const quantities=[...groups.values()].filter(x=>x.before.length!==x.after.length)
+      .map(x=>({...x,delta:x.after.length-x.before.length}));
+    return {added,removed,changed,config,commonPins,rewired,addedPins,removedPins,geometry,quantities};
   }
   function material(part,proposal,catalog) {
     const code=proposal?.code??part.code, mpn=proposal?.mpn??part.mpn;
@@ -164,6 +174,10 @@ const Review = (() => {
     if(!actual) pending.push(code?"本地没有此料号的规格":"缺少可查的候选料号或型号");
     if(actual&&mpn&&actual.mpn!==mpn) conflicts.push("料号与型号不对应");
     if(!part.spec||!expected) pending.push("缺少独立设计要求，不能确认适用性");
+    if(proposal&&!part.spec) {
+      if(code&&part.code&&code!==part.code) conflicts.push("料号 "+part.code+" → "+code);
+      if(mpn&&part.mpn&&mpn!==part.mpn) conflicts.push("型号 "+part.mpn+" → "+mpn);
+    }
     if(part.spec&&actual) {
       for(const [name,target] of Object.entries(part.spec)) {
         if(!target) continue;
@@ -174,7 +188,7 @@ const Review = (() => {
           conflicts.push(name+" "+target+" → "+v);
         }
       }
-      if(actual.code!==expected?.code) pending.push("替代料须核对数据手册和焊盘");
+      if(actual.code!==expected?.code&&!conflicts.length) pending.push("替代料须核对数据手册和焊盘");
     }
     return {code:code||"",mpn:mpn||actual?.mpn||"",conflicts,pending,hardware_verified:false};
   }
