@@ -3,7 +3,7 @@ import sys
 from board_review import make_board
 from copper import pour_board
 from rev_d import generate, FIXED
-from robopower import load
+from robopower import load, save
 
 
 POSITIONS = {
@@ -21,37 +21,54 @@ POSITIONS = {
 }
 ANGLES = {"Q2":180, "R1":180, "C7":180, "F7":180, "C9":180, "R12":180, "R13":180, "R11":270}
 
+LAYOUT_PROFILE = {
+    "variant": "D2",
+    "copper_weight_oz": 2,
+    "motor_route_target_a": 6.0,
+    "motor_branch_target_a": 3.0,
+    "main_power_trace_mm": 5.5,
+    "branch_power_trace_mm": 4.4,
+    "ground_return_trace_mm": 5.5,
+    "can_trace_mm": .32,
+    "can_signal_vias": 0,
+    "note": "宽铜、双面地回流和电源端子附近并联地过孔用于提高设计裕量，不能代替温升测试",
+}
+
 
 def motor_power(route, via):
     # 主开关与采样电阻。两只 TO-220 的漏极及散热片并非同一网络。
-    route("RAW",4.6,(7,42),(7,57))
-    route("FUSED",3.9,(17,57),(17,59),(21,63),(26,63),(28,61),(28,59))
+    route("RAW",5.5,(7,42),(7,57))
+    route("FUSED",5.0,(17,57),(17,59),(21,63),(26,63),(28,61),(28,59))
     route("FUSED",2.2,(28,59),(28,56))
     route("COMMON_S",2.16,(30.54,56),(38.46,56))
     route("SENSE_P",2.2,(41,56),(41,59))
     route("SENSE_P",3.6,(41,59),(41,59.25),(42.5,60.75),(45.5,60.75),(47.25,59),(47.25,55))
-    route("VBUS",4.4,(52.75,55),(54.5,53.25),(55,53.25),(68.5,53.25),(81,53.25),(83.25,51),(104,51))
+    route("VBUS",5.5,(52.75,55),(54.5,53.25),(55,53.25),(68.5,53.25),(81,53.25),(83.25,51),(104,51))
     for x in (55,81):
-        route("VBUS",3.8,(x,53.25),(x,59))
-        route("PWR_"+str(1 if x==55 else 2),3.6,(x+10,59),(x+10,73))
+        route("VBUS",4.4,(x,53.25),(x,59))
+        route("PWR_"+str(1 if x==55 else 2),4.4,(x+10,59),(x+10,73))
     # 主回流单独画线，避免只有热焊盘辐条承载电机电流。
-    route("GND",4,(17,42),(17,49.5),(19,51.5),(24.5,51.5),(28,48),(70.08,48),(96.08,48),(99,45.08),(109.5,45.08),(114,49.58),(114,51),layer=2)
+    route("GND",5.5,(17,42),(17,49.5),(19,51.5),(24.5,51.5),(28,48),(62.0,48),layer=2)
+    # C2 左侧焊盘靠近底层回流，局部收窄后再恢复主回流宽度，避免制造间距冲突。
+    route("GND",3.5,(62.0,48),(70.08,48),(73.5,48),layer=2)
+    route("GND",5.5,(73.5,48),(96.08,48),(99,45.08),(109.5,45.08),(114,49.58),(114,51),layer=2)
     for x in (70.08,96.08):
-        route("GND",3,(x,48),(x,73),layer=2)
-    route("FUSED",2.2,(17,57),(14.7,57),(11.4,53.7),(11.4,49.5))
-    route("GND",2.2,(19,49.5),(19,47))
+        route("GND",4,(x,48),(x,73),layer=2)
+    route("FUSED",3.0,(17,57),(14.7,57),(14.7,53.7),(14.7,49.5))
+    route("FUSED",1.4,(14.7,49.5),(11.4,49.5))
+    route("GND",3.0,(19,49.5),(19,47))
     for x in (18.35,19.65):
         via("GND",x,47)
-        route("GND",1,(19,47),(x,47))
-        route("GND",1,(x,47),(17,47),layer=2)
-    route("VBUS",3.2,(55,53.25),(55,43.2),(55.2,43))
-    route("GND",2.3,(62.8,43),(62.8,46))
+        route("GND",1.2,(19,47),(x,47))
+        route("GND",1.2,(x,47),(17,47),layer=2)
+    route("VBUS",4.0,(55,53.25),(55,43.2),(55.2,43))
+    route("GND",3.0,(62.8,43),(62.8,46))
     for x in (62.15,63.45):
         via("GND",x,46)
-        route("GND",1,(62.8,46),(x,46))
-        route("GND",1,(x,46),(x,48),layer=2)
-    route("VBUS",3.2,(68.5,53.25),(68.5,44))
-    route("GND",2.5,(73.5,44),(73.5,48),layer=2)
+        route("GND",1.2,(62.8,46),(x,46))
+        route("GND",1.2,(x,46),(x,48),layer=2)
+    route("VBUS",4.0,(68.5,53.25),(68.5,44))
+    route("GND",3.0,(73.5,44),(73.5,48),layer=2)
     route("VBUS",.8,(55.2,43),(55.2,37.8),(56,37))
     route("GND",.65,(58,37),(59.5,37))
     via("GND",59.5,37)
@@ -191,4 +208,5 @@ def generate_d(folder, spec=None):
     generate(spec,load(FIXED/"harness.json"),folder)
     make_board(folder,load(FIXED/"board_stack.json"),load(FIXED/"rev_d_models.json"),
                rev_c=True,layout=sys.modules[__name__])
+    save(folder/"layout_review.json",LAYOUT_PROFILE)
     pour_board(folder,"D")

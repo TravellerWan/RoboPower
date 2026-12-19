@@ -1,6 +1,8 @@
 """线束、终端与外接保险筛查。物理端点按实际线束描述，绝不从板上位号推断。"""
 import math
 
+from connectors import connector_plan
+
 F407="f407ve_v55"
 MOTOR_PINS=("VCC","GND","CAN_L","CAN_H")
 # 数据来自对应手册。这里的数据不是压接实物测量结果。
@@ -80,6 +82,7 @@ def installation(spec,limits):
     if not isinstance(data,dict) or set(data)-allowed:
         raise ValueError("安装参数无效，请核对控制器、CAN 及保险字段")
     controller=data.get("controller","unknown")
+    connectors = connector_plan(spec)
     if controller not in (F407,"unknown"):
         raise ValueError("控制板未建模，可使用 unknown 保留人工检查")
     usb=optional_bool(data,"usb_vbus")
@@ -135,11 +138,12 @@ def installation(spec,limits):
     else:
         notes.append("控制板型号未确认。J2 须接收发器总线侧，J10 引脚逻辑和上电时序另核对")
     harness=[]
+    motor_field = connectors["roles"]["motor"]["field_family"]
     for ref in motors:
         for i,net in enumerate(MOTOR_PINS,1):
-            harness.append([ref,i,net,"XT30(2+2)-F.G.B",i,("VBAT+","GND","CAN_L","CAN_H")[i-1],
+            harness.append([ref,i,net,motor_field,i,("VBAT+","GND","CAN_L","CAN_H")[i-1],
                             "按 RS02 手册，须断电逐针核实"])
     return dict(controller=controller,usb_vbus=usb,can_ends=ends,terminations=terms,stubs_m=stubs,
                 bus_off_ohm=measured,termination_count_known=count,termination_count_unknown=unknown,
                 motor_harness=harness,physical_harness_checked=False,controller_verified=False,
-                fuses=fuses(spec,data,limits),warnings=notes)
+                fuses=fuses(spec,data,limits),connector_plan=connectors,warnings=notes)

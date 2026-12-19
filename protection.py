@@ -12,8 +12,11 @@ AUX_VF_SCREEN = .79
 MAX_CELL = 4.2
 MAX_INPUT = 29.4
 MOTOR_MIN = 24.0
-# 4.5 A 是此次验证的筛查线，低于 40 mV / 8.08 mΩ。仍须实测峰值和温漂。
+# 4.5 A 是保护器件和当前验证的保守筛查线。板内铜箔另设更高的布线试算工况，
+# 两者不能混为可穿戴设备的额定电流。
 MOTOR_SCREEN_A = 4.5
+MOTOR_ROUTE_TARGET_A = 6.0
+AUX_ROUTE_TARGET_A = .8
 
 
 def span(items, nominal):
@@ -155,6 +158,11 @@ def screen(data):
     motor_peak = None if peak is None else peak*n
     return dict(revision="D", released=False, current_budget=budget, input_v=vin, pack_series=7,
                 assumed_max_cell_v=MAX_CELL, motor_screen_a=MOTOR_SCREEN_A, branch_screen_a=MOTOR_SCREEN_A/n,
+                routing_target=dict(motor_total_a=MOTOR_ROUTE_TARGET_A,
+                                    motor_branch_a=MOTOR_ROUTE_TARGET_A/n,
+                                    auxiliary_input_a=AUX_ROUTE_TARGET_A,
+                                    copper_weight_oz=2,
+                                    status="布线与连接器试算目标，保护阈值和实物温升仍未放行"),
                 motor_dc_sum_a=motor_dc, motor_peak_sum_a=motor_peak, motor_state=state,
                 motor_enable_default=False, motor_operation_verified=False, voltage_thresholds=voltage,
                 current_thresholds=current, uv_drop_headroom_v=round(headroom,6),
@@ -164,4 +172,7 @@ def screen(data):
                                typical_24v_full_load_input_a=round(5/(24*.87),4),
                                load_screen_a=.6, switch_limit_a=auxiliary_limits(), switch_fault_verified=False,
                                motor_switch_independent=True),
-                open_items=reasons)
+        open_items=reasons + [
+            f"板内铜箔与连接器按 {MOTOR_ROUTE_TARGET_A:g} A 总电机路径做加强试算，不能替代保护器件和实物温升验证",
+            "2 oz 叠层规则已作为设计目标，制造下单前仍需确认工厂叠层、铜厚公差、过孔和端子降额",
+        ])

@@ -1,8 +1,17 @@
-# RoboPower · 机器人供电系统智能设计助手
+# RoboPower · 机器人供电系统参数化设计工具
 
 #嘉立创EDA AI生态热身赛
 
-首个场景是 24 V 电机支路和共享 CAN。按输入配置生成可编辑原理图、线束接线表和材料清单，回读嘉立创专业版网表核对改版结果。此仓库从立项审核通过后开始。所有演示参数仅用于软件测试。
+首个场景是 24 V 电机支路和共享 CAN。按输入配置生成可编辑原理图、线束接线表、材料清单和生产工艺清单，回读嘉立创专业版网表核对改版结果。这里的 RoboPower 是本地参数化设计工具/插件，不是自主运行的 Agent。此仓库从立项审核通过后开始。所有演示参数仅用于软件测试。
+
+## 生产工艺与接口策略
+
+- 默认工艺是嘉立创 SMT 加手焊和外接线束混装。电阻、电容、小型二极管、MSOP 和 SOT 器件进入 `smt_bom.csv`。TO-220、直插降压模块、端子、插座和大体积电容进入 `hand_assembly.csv`。XT60、Amass XT30(2+2)、外接保险和制动端口进入 `external_harness.csv`。
+- 电池接口按 XT60。电机设备侧按 Amass XT30(2+2) 的 2 个电源触点和 2 个信号触点建模。板端保留可替换的锁扣端子，工具会输出固定脚序的转接线束提示。实际电机插头仍须断电逐针核对。
+- CAN、使能、5 V 和采样信号优先使用带锁扣的 JST-XH 2.5 mm 或板端 KF128 端子。电池、电机、CAN 主干和制动泄放禁止使用杜邦线。杜邦线只能作为低速调试台的临时连接。
+- `connector_plan.csv` 记录板端和设备端接口族。换座子时，工具检查脚数、逻辑脚序、安装形式、锁扣、额定值和应力释放，并在改版工程中生成 `connector_change.json`。
+- `production_review.csv`、`smt_bom.csv`、`hand_assembly.csv` 和 `external_harness.csv` 是装配评审资料。它们不代表嘉立创已经确认贴装可行，也不代表器件和线束已经通过实物验证。
+- 配置文件可用 `assembly.manual_refs` 和 `assembly.smt_refs` 覆盖单个位号的工艺归类，工具会拒绝未知位号或同一位号同时出现在两组里。
 
 ![双路分电板 Rev C 装配评审](docs/validation/rev_c.png)
 
@@ -14,11 +23,11 @@
 
 [导出与复验说明](docs/rev_c.md) · [原生检查摘要](docs/validation/rev_c.json) · [装配俯视图](docs/validation/rev_c_top.png)
 
-## Rev D · 双路保护与线束评审包
+## Rev D2 · 双路保护、生产与线束评审包
 
 [Rev D 说明](docs/rev_d.md) · [嘉立创工程](out/dual_rev_d_review/project/RoboPower_2.eprj3) · [Gerber 连通性复核](out/dual_rev_d_review/gerber_audit.json) · [CAN 路径复核](out/dual_rev_d_review/can_review.json) · [铜层压降试算](out/dual_rev_d_review/dc_review.json)
 
-Rev D 将电机默认关闭、正反向过流检测、5 V 辅助支路锁断、RS02 逐针线束表和 F407 终端检查纳入同一评审流程。仍是软件与装配评审资料，不能替代故障电流、温升、回馈吸收、波形和实物安全测试。
+Rev D2 将电机默认关闭、正反向过流检测、5 V 辅助支路锁断、RS02 逐针线束表、F407 终端检查、宽铜回流试算、接口替换和混装工艺清单纳入同一评审流程。板内 6 A 总电机路径只是提高后的铜层试算工况，保护器件仍按 4.5 A 保守筛查线记录。它不能替代故障电流、温升、回馈吸收、波形和实物安全测试。
 
 ~~~powershell
 python build_review.py out/dual_rev_c_fit

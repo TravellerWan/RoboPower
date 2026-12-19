@@ -3,8 +3,10 @@ import argparse
 import csv
 from pathlib import Path
 from native import Project, footprint
+from connectors import connector_change_report, connector_plan, write_connector_files
 from protection import screen
 from installation import installation
+from production import build_production_report, write_production_files
 from robopower import load, save, validate
 
 ROOT = Path(__file__).resolve().parent
@@ -74,13 +76,16 @@ def generate(spec, harness, dest, previous=None):
         raise ValueError("Rev D 仅适用于已定义的 +、地、L、H 顺序")
     if "匹配" in status and spec["capacitor"]["rated_v"] != 100:
         raise ValueError("Rev D 的 C1、C8 指定 100 V / 0805")
+    plan = connector_plan(spec)
     review = screen(spec)
     review["installation"]=installation(spec,review)
+    review["connectors"] = plan
     review["open_items"].extend(review["installation"]["warnings"])
+    review["open_items"].extend(plan["warnings"])
     n = spec["branches"]
     project = Project("RoboPower_"+str(n))
     note = project.page.annotate
-    note(f"ROBOPOWER    /    REV D    /    {n} MOTOR OUTPUTS    +    CAN",35,34,21)
+    note(f"ROBOPOWER    /    REV D2    /    {n} MOTOR OUTPUTS    +    CAN",35,34,21)
     note(f"7S   3 Ah   10 A PACK     /     {spec['voltage']:g} V   CASE     /     DESIGN REVIEW ONLY",1350,34,16)
     items, rows, interfaces = {}, [], []
     for col, title in enumerate(("INPUT  /  SWITCH", "WINDOW  /  ENABLE", "MOTOR BUS", "HARNESSES",
@@ -161,8 +166,9 @@ def generate(spec, harness, dest, previous=None):
     note("REVIEW ONLY    /    PACK-SIDE FUSE, PRECHARGE, FAULT LATCH AND ENERGY ABSORPTION MUST BE VERIFIED BEFORE USE",
          35,1310,12)
 
-    report = dict(revision="D",review=review,config=spec,harness=harness,candidate=status,
-                  bom=items,pins=project.pins,wiring=rows,interfaces=interfaces)
+    report = dict(revision="D",design_variant="D2",review=review,config=spec,harness=harness,
+                  candidate=status,bom=items,pins=project.pins,wiring=rows,interfaces=interfaces,
+                  connector_plan=plan)
     if previous:
         old = load(previous/"design.json")
         report["change"] = dict(from_revision=old.get("revision","legacy"),
@@ -171,7 +177,8 @@ def generate(spec, harness, dest, previous=None):
             added=[r for r in rows if r not in old["wiring"]],removed=[r for r in old["wiring"] if r not in rows],
             pin_changes={k:{"before":old["pins"].get(k),"after":project.pins.get(k)}
                          for k in sorted(project.pins.keys() | old["pins"].keys())
-                         if project.pins.get(k)!=old["pins"].get(k)})
+                         if project.pins.get(k)!=old["pins"].get(k)},
+            connector_change=connector_change_report(old.get("connector_plan"),plan))
     dest.mkdir(parents=True,exist_ok=False)
     project.write(dest/"project")
     save(dest/"design.json",report)
@@ -185,6 +192,11 @@ def generate(spec, harness, dest, previous=None):
     for key,content in (("wiring",rows),("interfaces",interfaces)):
         write_table(dest/(key+".csv"),["位号","脚号","功能","网络"],content)
     write_table(dest/"bom.csv",["类型","数量","位号"],[[k,len(v)," ".join(v)] for k,v in items.items()])
+    write_connector_files(dest,plan,
+                          report.get("change", {}).get("connector_change"))
+    production = build_production_report(dest, spec.get("assembly_profile", "jlc_smt_mixed"))
+    write_production_files(dest, production)
+    save(dest/"production_review.json",production)
     return report
 
 

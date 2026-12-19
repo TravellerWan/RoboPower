@@ -16,6 +16,7 @@ from xml.etree import ElementTree
 from board_review import MOUNTS
 from copper import generate_c
 from material_review import audit_materials
+from production import build_production_report, write_production_files
 from dual_audit import contract_for
 from eda_session import call, export_one, review_copy
 from review_3d import check_readback
@@ -236,23 +237,30 @@ def export_package(work):
     require(fingerprint==hashes(target),"导出期间源文件发生变化")
     report=validate_exports(work)
     report["materials"]=audit_materials(work,table((out/OUTPUTS["bom"]).read_bytes()))
+    production = build_production_report(work)
+    write_production_files(work,production)
+    report["production"] = {k: production[k] for k in ("profile", "profile_title", "counts",
+                                                        "smt_refs", "hand_refs", "external_refs")}
     report.update(revision=revision,release_for_production=False,version=version,
                   timestamp=datetime.now().astimezone().isoformat(),project_sha256=fingerprint,
                   export_sha256=hashes(out))
-    report["audit_sha256"]={name:hashlib.sha256((work/name).read_bytes()).hexdigest()
-                             for name in ("checks.json","material_review.csv","material_review.json",
-                                          "design.json","models.json","positions.json","copper.json",
-                                          "hardware_review.json","sch_net.net","pcb_net.net","wiring.csv",
-                                          "parts.csv","battery_lead.csv","bom.csv")}
+    audit_names = ["checks.json","material_review.csv","material_review.json",
+                   "design.json","models.json","positions.json","copper.json",
+                   "hardware_review.json","sch_net.net","pcb_net.net","wiring.csv",
+                   "parts.csv","battery_lead.csv","bom.csv","production_review.json",
+                   "smt_bom.csv","hand_assembly.csv","external_harness.csv"]
     if revision=="D":
-        for name in ("interfaces.csv","rs02_harness.csv"):
-            report["audit_sha256"][name]=hashlib.sha256((work/name).read_bytes()).hexdigest()
+        audit_names.extend(("interfaces.csv","rs02_harness.csv","connector_plan.json",
+                            "connector_plan.csv","layout_review.json"))
+    report["audit_sha256"]={name:hashlib.sha256((work/name).read_bytes()).hexdigest()
+                             for name in audit_names}
     save(work/"manifest.json",report)
     (work/"REVIEW_ONLY.md").write_text(
         f"# RoboPower Rev {revision} · 仅限设计评审\n\n"
         "打开 project/RoboPower_2.eprj3，保持工程目录完整。"
         "exports 为原生导出，manifest.json 记录哈希和检查结果。\n\n"
-        "先查看 material_review.csv 与 hardware_review.json。位号和网络核对通过不代表实物合格。"
+        "先查看 material_review.csv、production_review.csv、connector_plan.csv 与 hardware_review.json。"
+        "位号和网络核对通过不代表实物合格。"
         "安装孔位置、接口和保护仍待实测，外接保险、独立断能、预充和制动吸收未形成完整系统。"
         "禁止直接下单、连接电池带载或穿戴。\n",encoding="utf8")
     return report

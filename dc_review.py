@@ -16,7 +16,7 @@ COPPER_RHO_20 = 1.7241e-8
 ALPHA = .00393
 
 
-def currents(motors=4.5,aux=.5,control=.6):
+def currents(motors=6.0,aux=.5,control=.6):
     require(0 < motors <= 8 and 0 < aux <= .5 and 0 < control <= .6, "超出电源模型边界")
     full=motors+aux
     branch=motors/2
@@ -169,8 +169,11 @@ def main():
     board=CopperMap(args.folder,40)
     connected=board.connected()
     result=dict(hardware_released=False,connected=connected,load_case_a=currents(),cases=[],
+                design_target=dict(motor_total_a=6.0,motor_branch_a=3.0,
+                                   copper_weight_oz=2,
+                                   note="提高后的板内铜层试算工况，未形成实物额定值"),
                 limitations=["仅铜层、孔壁和理想接触模型，未计入电池、线束、保险、接插件、焊点、MOS、采样电阻、U3 和模块压降",
-                             "电机各 2.25 A、辅助输入 0.5 A 和输出 0.6 A 是保守布线测试载荷，未对降压损耗建模",
+                             "电机各 3 A、辅助输入 0.5 A 和输出 0.6 A 是提高后的板内布线试算载荷，未对降压损耗建模",
                              "网格化几何近似，未包含铜厚公差、电热耦合、瞬态、工艺与实物温升。不能据此确认载流额定值"])
     for foil in args.foil:
         for ppm in args.mesh:
