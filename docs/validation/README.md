@@ -14,9 +14,10 @@
 
 ## 在仓库根目录复现
 
-需要 Python 3.10+。下列测试与生成只依赖标准库。输出目录必须是新目录。
+需要 Python 3.10+。核心参数化配置生成使用标准库。完整测试和 Gerber/铜层审查需要仓库根目录 `requirements.txt` 中的依赖。输出目录必须是新目录。
 
 ~~~powershell
+python -m pip install -r requirements.txt
 python -m unittest -v
 python robopower.py examples/dual.json out/demo/dual
 python robopower.py examples/dual.json out/demo/quad --previous out/demo/dual --branches 4

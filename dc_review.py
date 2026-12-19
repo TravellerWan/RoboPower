@@ -162,7 +162,8 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder",type=Path)
     parser.add_argument("output",type=Path)
-    parser.add_argument("--mesh",nargs="+",type=int,default=[4,6])
+    # 高分辨率网格会显著增加稀疏网络构造期间的临时内存占用，默认只跑已验证档。
+    parser.add_argument("--mesh",nargs="+",type=int,default=[4])
     parser.add_argument("--foil",nargs="+",type=int,default=[35,70])
     args=parser.parse_args()
     require(not args.output.exists(),"请为直流报告选新文件")

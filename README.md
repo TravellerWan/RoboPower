@@ -25,7 +25,9 @@
 
 ## Rev D2 · 双路保护、生产与线束评审包
 
-[Rev D 说明](docs/rev_d.md) · [嘉立创工程](out/dual_rev_d_review/project/RoboPower_2.eprj3) · [Gerber 连通性复核](out/dual_rev_d_review/gerber_audit.json) · [CAN 路径复核](out/dual_rev_d_review/can_review.json) · [铜层压降试算](out/dual_rev_d_review/dc_review.json)
+[Rev D 说明与铜层试算限制](docs/rev_d.md) · [目标验收表与复现用例](docs/validation/README.md)
+
+生成的嘉立创工程和审查报告保存在本机 `out/` 目录，不纳入 Git。按下方命令可重新生成评审文件。
 
 Rev D2 将电机默认关闭、正反向过流检测、5 V 辅助支路锁断、RS02 逐针线束表、F407 终端检查、宽铜回流试算、接口替换和混装工艺清单纳入同一评审流程。板内 6 A 总电机路径只是提高后的铜层试算工况，保护器件仍按 4.5 A 保守筛查线记录。它不能替代故障电流、温升、回馈吸收、波形和实物安全测试。
 
@@ -61,9 +63,10 @@ python review_3d.py out/my_dual --check-only
 
 ## 使用方法
 
-需要 Python 3.10+。在当前目录运行，生成阶段仅使用标准库。用一个新的目录名复跑，已有目录会被拒绝。回读阶段需要已启动的嘉立创 EDA 专业版，实测版本 4.1.128。未加入 PATH 时，请将环境变量 LCEDA_EXE 设为本机程序路径。
+需要 Python 3.10+。核心参数化配置生成使用标准库。完整测试、Gerber/铜层审查依赖 `requirements.txt` 中的 Python 包。用一个新的目录名复跑，已有目录会被拒绝。回读阶段需要已启动的嘉立创 EDA 专业版，实测版本 4.1.128。未加入 PATH 时，请将环境变量 LCEDA_EXE 设为本机程序路径。
 
 ~~~powershell
+python -m pip install -r requirements.txt
 python -m unittest -v
 python robopower.py examples/dual.json out/run/dual
 python robopower.py examples/dual.json out/run/quad --previous out/run/dual --branches 4
@@ -71,7 +74,7 @@ python robopower.py examples/full_7s.json out/run/full_7s
 python verify.py out/run/dual out/run/quad out/run/full_7s
 ~~~
 
-在每个输出目录的 project 内打开 .eprj3，保留 sch 子目录。wiring.csv 是电机端子表，bom.csv 为设计预期，native.csv 和 native.net 为专业版原始导出，readback.json 记录逐脚及物料比对。change.json 给出支路、用量和端子变化。hardware_review.json 单独列出未通过的实物审查项。验收 C 在单元测试中覆盖越界、线序冲突和缺规格。examples/harness.json 是手写测试基线。未使用真实线束和采购数据。
+上述命令覆盖双路、从双路改为四路、7S 满充三个可运行场景。预期网络数、端子数、异常处理和板级检查结果见[目标验收表](docs/validation/README.md)。在每个输出目录的 project 内打开 .eprj3，保留 sch 子目录。wiring.csv 是电机端子表，bom.csv 为设计预期，native.csv 和 native.net 为专业版原始导出，readback.json 记录逐脚及物料比对。change.json 给出支路、用量和端子变化。hardware_review.json 单独列出未通过的实物审查项。验收 C 覆盖越界、线序冲突和缺规格。examples/harness.json 是手写测试基线。未使用真实线束和采购数据。
 
 ## 7S 电池和支路预算
 

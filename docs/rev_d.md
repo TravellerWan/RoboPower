@@ -7,15 +7,22 @@
 在仓库根目录运行
 
 ```powershell
+python -m pip install -r requirements.txt
 python -m unittest -q
 python build_review.py out/dual_rev_d_review --revision D --spec examples/rev_d.json
 python build_review.py out/dual_rev_d_review --offline-check
 python fabrication_audit.py out/dual_rev_d_review --ppm 40 --output out/dual_rev_d_review/gerber_audit.json
 python can_review.py out/dual_rev_d_review
-python dc_review.py out/dual_rev_d_review out/dual_rev_d_review/dc_review.json --mesh 4 6 --foil 35 70
+python dc_review.py out/dual_rev_d_review out/dual_rev_d_review/dc_review.json --mesh 4 --foil 35 70
 ```
 
 `project/RoboPower_2.eprj3` 是可编辑工程。`exports` 是嘉立创专业版原生导出文件。
+
+## 铜层试算与计算资源
+
+Rev D2 已保存的铜层试算结果使用 4 px/mm 网格，分别计算 35 µm 和 70 µm 铜厚。一次 6 px/mm 高分辨率试算发生内存分配失败，因此该档没有可用结果。失败时的异常堆栈和峰值内存没有记录，不能据此判断精确的内存需求。
+
+电源网络实际使用 `2 × --mesh` 分辨率。将 `--mesh` 从 4 提高到 6 时，网格像素数约增至 2.25 倍，网络构造还会产生稀疏矩阵和求解器临时数据。脚本默认仅运行 4 px/mm。只有在确认机器有足够空闲内存且没有其他高负载任务时，才显式传入 `--mesh 6`。更高分辨率结果须单独保存并验证，不能替代温升或实物载流测试。
 
 ## Rev D 设计界限
 
