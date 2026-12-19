@@ -1,0 +1,18 @@
+{
+  "scope": "RoboPower dual Rev B",
+  "physical_harness_checked": false,
+  "hardware_released": false,
+  "files": {
+    "sch_net": {
+      "errors": [],
+      "sha256": "d5a9b7477d340945f2a5fa7e77710151f3b197aafded4a492677f49e21d72696"
+    },
+    "pcb_net": {
+      "errors": [],
+      "sha256": "0aa04bc985ce598121778ff6ab121c122a4a67e186865d08a9f7f5ede887b2ae"
+    }
+  },
+  "passed": true,
+  "net_count": 14,
+  "pin_count": 62
+}

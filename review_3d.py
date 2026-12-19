@@ -4,6 +4,7 @@ import shutil
 import tempfile
 import time
 from pathlib import Path
+from dual_audit import audit_pair
 from board_review import make_board
 from robopower import load, save, generate
 from verify import ROOT, call, expected, parse_net
@@ -34,6 +35,8 @@ def validate_board(folder):
             data = call("invoke", "--session", sid, "--code-file", ROOT/"check_board.js", "--timeout", 70000)
         finally:
             call("session","close","--session",sid)
+    audit_result = audit_pair(data["sch_net"],data["pcb_net"])
+    data["independent_wiring"] = audit_result
     for kind in ("sch_net","pcb_net"):
         net = data.pop(kind)
         (folder/(kind+".net")).write_text(net,encoding="utf8")
@@ -43,11 +46,11 @@ def validate_board(folder):
                        if (data["models"].get(ref) or {}).get("uuid") != m["3D Model"].split("|")[0]]
     save(folder/"checks.json",data)
     checks = data["pcb_drc"]
-    if (data["missing"] or data["sch_drc"]!=[] or checks["state"]!="passed" or
+    if (not audit_result["passed"] or data["missing"] or data["sch_drc"]!=[] or checks["state"]!="passed" or
             checks["totalCount"] or checks["failedItems"] or not data["sch_net_match"] or
             not data["pcb_net_match"] or len(data["models"])!=len(pins)):
         raise ValueError("模型、网表或 DRC 未通过，见 checks.json")
-    print("模型关联、双网表、原理图和 PCB 检查通过",len(links),"个模型")
+    print("独立接线约束、模型关联、双网表、原理图和 PCB 检查通过",len(links),"个模型")
 
 
 def main():
