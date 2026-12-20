@@ -21,7 +21,7 @@
 
 解压整个体验包后，双击 `RoboPower_D3K2.html`，推荐使用 Edge 或 Chrome。无需安装 Python，也不用登录模型服务。体验包附有 CAN 反接、物料冲突和换座对照样例。
 
-![RoboPower 双路分电板工作台](docs/validation/d3k2_studio.png)
+![新版工作台在左侧展示需求到导出的主线，并预览双路分电板](docs/validation/robopower_mainline.png)
 
 ## 当前能做什么
 
