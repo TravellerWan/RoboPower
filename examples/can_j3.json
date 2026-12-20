@@ -1,0 +1,9 @@
+{
+  "source": "双路样例 J3 软件核线基线，未与设备端实物核对",
+  "rows": [
+    {"ref": "J3", "device_pin": "1", "device_signal": "VCC", "board_pin": "1"},
+    {"ref": "J3", "device_pin": "2", "device_signal": "GND", "board_pin": "2"},
+    {"ref": "J3", "device_pin": "3", "device_signal": "CAN_L", "board_pin": "3"},
+    {"ref": "J3", "device_pin": "4", "device_signal": "CAN_H", "board_pin": "4"}
+  ]
+}

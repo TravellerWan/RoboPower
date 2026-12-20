@@ -5,6 +5,7 @@ const {chromium}=require("playwright-core");
 const {pathToFileURL}=require("node:url");
 const {execFileSync}=require("node:child_process");
 const out=path.resolve(".cache","qa","plugin");
+const outputs=new Set();
 const pkg=path.resolve(process.argv[2]||"docs/validation/robopower.eext");
 fs.mkdirSync(out,{recursive:true});
 function file(name) {
@@ -53,7 +54,9 @@ for(const area of Object.values(manifest.headerMenus)) {
     });
     await page.exposeFunction("storeOutput",(name,b64)=>{
       assert.match(name,/^RoboPower_\w+\.(csv|zip)$/);
+      assert(!outputs.has(name),"同一操作重复保存 "+name);
       fs.writeFileSync(path.join(out,name),Buffer.from(b64,"base64"));
+      outputs.add(name);
     });
     await page.addInitScript(({parts,csv})=>{
       const doc={uuid:"demo",tabId:"board",documentType:3,parentProjectUuid:"example"};
@@ -69,7 +72,7 @@ for(const area of Object.values(manifest.headerMenus)) {
           doSelectPrimitives:async ids=>{fixture.selected=ids;return true;}},
         dmt_EditorControl:{zoomToSelectedPrimitives:async tab=>{fixture.zoom=tab;return true;}},
         sys_FileSystem:{
-          openReadFileDialog:async()=>new File([fixture.csv],"harness.csv"),
+          openReadFileDialog:async()=>new File([fixture.csv],fixture.csv.trim().startsWith("{")?"can_j3.json":"can_flipped.csv"),
           getExtensionFile:async name=>new File([Uint8Array.from(atob(await readResource(name)),c=>c.charCodeAt(0))],"source.gz"),
           saveFile:async(blob,name)=>{
             const a=new FileReader();
@@ -98,22 +101,23 @@ for(const area of Object.values(manifest.headerMenus)) {
     assert.match(await q("#changes").innerText(),/撤下 C474952/);
     await snap("swap");
     await act("#generate");
-    assert(fs.existsSync(path.join(out,"RoboPower_2100.zip")));
+    assert(outputs.has("RoboPower_2100.zip"));
     assert.match(await q("#info").innerText(),/解压/);
     await act("#undoSockets");assert(!(await q("#changes").isVisible()));
     await q("#connector").selectOption("J3");
     await act("#cable");assert.equal(await q(".conflict").count(),2);
     assert.match(await q("#issues").innerText(),/CAN H\/L/);
     await snap("can");
-    await page.evaluate(()=>{fixture.csv=fixture.csv.replace("CAN_L,4","CAN_L,3").replace("CAN_H,3","CAN_H,4");});
+    await page.evaluate(data=>{fixture.csv=data;},fs.readFileSync("examples/can_j3.json","utf8"));
     await act("#cable");assert.match(await q("#issues").innerText(),/定义一致/);
+    assert.equal(await q(".conflict").count(),0);
     await act("#settings summary");await q("#dc").fill("2.7");assert(await q("#generate").isDisabled());
     await q("#dc").fill("1");await q("#vin").fill("24");await q("#hand").fill("F0");assert(await q("#generate").isDisabled());
     await q("#hand").fill("C1");assert.match(await q("#groupCount").textContent(),/29.*12.*6/);
     await act("#allXh");await act("#generate");
     await q("#mode").selectOption("4");await act("#allXh");await act("#generate");
     await q("#mode").selectOption("plan");await act("#generate");
-    for(const name of ["2111","4111","plan"]) assert(fs.existsSync(path.join(out,"RoboPower_"+name+".zip")),name);
+    for(const name of ["2111","4111","plan"]) assert(outputs.has("RoboPower_"+name+".zip"),name);
     await q("#mode").selectOption("2");
     await page.evaluate(()=>fixture.doc.tabId="other");
     await act("#locate");assert.match(await q("#info").innerText(),/已变化/);
@@ -130,6 +134,8 @@ for(const area of Object.values(manifest.headerMenus)) {
     await act("#refresh");assert.match(await q("#info").innerText(),/位号/);
     assert(!(await q("#live").isVisible()));
     assert.deepEqual(errors,[]);
+    assert.equal(outputs.size,5);
+    execFileSync(process.env.PYTHON||"python",["tests/check_extension_output.py",pkg,out],{stdio:"inherit"});
     console.log("EXTENSION UI PASS",parts.length,"位号，读板、定位、换座、核线、生成、切换工程与重复位号");
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

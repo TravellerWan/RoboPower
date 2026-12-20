@@ -2,11 +2,13 @@
 
 #嘉立创EDA AI生态热身赛
 
-2026-12-19 UTC。[免安装体验包](RoboPower_D3K2_try.zip) · [操作演示](d3k2_demo.mp4) · [视频字幕](d3k2_zh.srt) · [过程与局限](../d3k2_log.md) · [回到首页](../../README.md)
+2026-12-20 UTC。[嘉立创扩展](robopower.eext) · [扩展实测](../extension.md) · [免安装体验包](RoboPower_D3K2_try.zip) · [操作演示](d3k2_demo.mp4) · [视频字幕](d3k2_zh.srt) · [过程与局限](../d3k2_log.md) · [回到首页](../../README.md)
 
 ## 三分钟核对
 
-解压体验包后双击 `RoboPower_D3K2.html`。先看[中文上手说明](../trial_start.txt)或[J8 换座复盘](../retrospective.md)。在“配置与板图”导出工程，在“已有板复核”导出检查记录。旧视频中的“设计台”和“改板复核”分别对应这两个入口。
+优先在嘉立创“高级 → 扩展管理器”导入 `robopower.eext`。打开 PCB，从 RoboPower 进入“分电板助手”。[菜单位置](extension_menu.png) · [当前板截图](extension_native.png)
+
+也可解压体验包，双击 `RoboPower_D3K2.html`。在“分电板设计”中换座后直接下载工程，在“已有板复核”导出检查记录。[上手说明](../trial_start.txt) · [换座复盘](../retrospective.md)。视频记录早期界面。
 
 |用例|输入与预期|本次实际结果|
 |---|---|---|
@@ -35,7 +37,7 @@ $env:PYTHONPATH = "$PWD\.cache\deps"
 python replay.py
 ~~~
 
-2026-12-20 更新上手说明后的体验包共 8,216,347 字节，SHA-256 为 `d6f8af3418162aa3f97740fc97d1b702730a7db04cb4a3641ac780fc24dbeae3`。重新构建会写入新的时间字段，整包摘要会不同。`replay.py` 比对默认双路、J8 换座、四路的原生文件，另测电流越界、恢复、欠压、混合支路及原始文件未改动。临时工程位于仓库 .cache 子目录，完成后自行清理。
+2026-12-20 精简后的体验包共 8,226,055 字节，SHA-256 为 `e565184c94b07ebf9b6c278399bcdfef8926dc63a6866c6f262c9e6c577887c9`。重新构建会写入新的时间字段，整包摘要会不同。`replay.py` 比对默认双路、J8 换座、四路的原生文件，另测电流越界、恢复、欠压、混合支路及原始文件未改动。临时工程位于仓库 .cache 子目录，完成后自行清理。
 
 ## 保留输出并复跑测试
 
@@ -55,18 +57,22 @@ python studio.py --offline out/portable.html
 python trial_package.py out/try.zip
 ~~~
 
-D3K2 共通过 107 项 Python 测试，含段内交叉、过孔落点和钝角分支的回归检查。单独运行下列 Node.js 测试时需要先生成 case_a，设置 ROBO_TEST_PCB 后包括真实板图交叉核对，共 16 项通过。使用安装了 Node.js 和 Edge 的 Windows 环境，Playwright Core 只用于浏览器测试。
+D3K2 共通过 109 项 Python 测试，含扩展包、段内交叉、过孔落点和钝角分支的回归检查。单独运行下列 Node.js 测试时需要先生成 case_a，设置 ROBO_TEST_PCB 后包括真实板图交叉核对与插座切换，共 22 项通过。使用安装了 Node.js 和 Edge 的 Windows 环境，Playwright Core 只用于浏览器测试。
 
 ~~~powershell
+python extension_build.py --check docs/validation/robopower.eext
 $env:ROBO_TEST_PCB = "$PWD\out\case_a\project\pcb\RoboPower_Dual.epcb2"
-node --test --test-concurrency=1 tests/board_reader.cjs tests/review_core.cjs tests/trace_review.cjs
+node --test --test-concurrency=1 tests/sockets.cjs tests/board_reader.cjs tests/review_core.cjs tests/trace_review.cjs
 npm install --prefix .cache/browser --cache .cache/npm --no-audit --no-fund playwright-core@1.55.0
 $env:NODE_PATH = "$PWD\.cache\browser\node_modules"
+node tests/extension_walk.cjs docs/validation/robopower.eext
 node tests/studio_walk.cjs out/portable.html
 node tests/review_walk.cjs out/portable.html
 ~~~
 
-两份浏览器脚本也可将最后的文件名换成本机工作台的 http 回环地址。独立测试浏览器会在 .cache/qa 中写入截图和下载样本。已测本地服务版和单文件版，包括错线、错料、外部板只读、换座分单、四路、通用规划和下载恢复。覆盖宽度 1440、1366、1100、920、768、390、360 像素，其中 768 用于改板复核页面。实操演示中下载的 J8 换座工程与同参数的本机生成结果，在去除文档头和索引的生成时间字段后相同。
+扩展面板回归从 `robopower.eext` 加载菜单、面板和模板，用模拟文件接口导出并解压核对接线表、三套工程与一份接线规划。[客户端实测范围](../extension.md) 单独记录。
+
+最后两份浏览器脚本也可将文件名换成本机工作台的 http 回环地址。独立测试浏览器会在 .cache/qa 中写入截图和下载样本。已测本地服务版和单文件版，包括错线、错料、外部板只读、换座分单、四路、通用规划和下载恢复。覆盖宽度 1440、1366、1100、920、768、390、360 像素，其中 768 用于改板复核页面。实操演示中下载的 J8 换座工程与同参数的本机生成结果，在去除文档头和索引的生成时间字段后相同。
 
 ## 可选的专业版复核
 
