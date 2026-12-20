@@ -6,7 +6,7 @@
 
 ## 三分钟核对
 
-优先在嘉立创“高级 → 扩展管理器”导入 `robopower.eext`。打开 PCB，从 RoboPower 进入“分电板助手”。[菜单位置](extension_menu.png) · [当前板截图](extension_native.png)
+优先在嘉立创“高级 → 扩展管理器”导入 `robopower.eext`。打开 PCB，从 RoboPower 进入“分电板助手”。[菜单位置](extension_menu.png) · [v0.2 操作演示](v02_tour.gif) · [v0.1 客户端截图](extension_native.png)
 
 也可解压体验包，双击 `RoboPower_D3K2.html`。在“分电板设计”中换座后直接下载工程，在“已有板复核”导出检查记录。[上手说明](../trial_start.txt) · [换座复盘](../retrospective.md)。视频记录早期界面。
 
@@ -57,12 +57,12 @@ python studio.py --offline out/portable.html
 python trial_package.py out/try.zip
 ~~~
 
-D3K2 共通过 109 项 Python 测试，含扩展包、段内交叉、过孔落点和钝角分支的回归检查。单独运行下列 Node.js 测试时需要先生成 case_a，设置 ROBO_TEST_PCB 后包括真实板图交叉核对与插座切换，共 22 项通过。使用安装了 Node.js 和 Edge 的 Windows 环境，Playwright Core 只用于浏览器测试。
+D3K2 共通过 109 项 Python 测试，含扩展包、段内交叉、过孔落点和钝角分支的回归检查。单独运行下列 Node.js 测试时需要先生成 case_a，设置 ROBO_TEST_PCB 后包括真实板图交叉核对与插座切换，共 30 项通过。使用安装了 Node.js 和 Edge 的 Windows 环境，Playwright Core 只用于浏览器测试。
 
 ~~~powershell
 python extension_build.py --check docs/validation/robopower.eext
 $env:ROBO_TEST_PCB = "$PWD\out\case_a\project\pcb\RoboPower_Dual.epcb2"
-node --test --test-concurrency=1 tests/sockets.cjs tests/board_reader.cjs tests/review_core.cjs tests/trace_review.cjs
+node --test --test-concurrency=1 tests/assist.cjs tests/sockets.cjs tests/board_reader.cjs tests/review_core.cjs tests/trace_review.cjs
 npm install --prefix .cache/browser --cache .cache/npm --no-audit --no-fund playwright-core@1.55.0
 $env:NODE_PATH = "$PWD\.cache\browser\node_modules"
 node tests/extension_walk.cjs docs/validation/robopower.eext
@@ -70,7 +70,7 @@ node tests/studio_walk.cjs out/portable.html
 node tests/review_walk.cjs out/portable.html
 ~~~
 
-扩展面板回归从 `robopower.eext` 加载菜单、面板和模板，用模拟文件接口导出并解压核对接线表、三套工程与一份接线规划。[客户端实测范围](../extension.md) 单独记录。
+v0.2 扩展面板回归覆盖跟随选中、搜索、手填与粘贴、错位号确认、拖入文件、深浅色、换座撤销、装配分组和切换文档。测试从 `robopower.eext` 加载菜单、面板和模板，用模拟文件接口导出并回读设备端空表、当前板接线表、三套工程与一份接线规划。面板宽度覆盖 320、360、390、460 和 768 像素。[客户端实测范围](../extension.md) 单独记录。
 
 最后两份浏览器脚本也可将文件名换成本机工作台的 http 回环地址。独立测试浏览器会在 .cache/qa 中写入截图和下载样本。已测本地服务版和单文件版，包括错线、错料、外部板只读、换座分单、四路、通用规划和下载恢复。覆盖宽度 1440、1366、1100、920、768、390、360 像素，其中 768 用于改板复核页面。实操演示中下载的 J8 换座工程与同参数的本机生成结果，在去除文档头和索引的生成时间字段后相同。
 

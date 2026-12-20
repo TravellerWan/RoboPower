@@ -2,23 +2,28 @@
 
 #嘉立创EDA AI生态热身赛 · 工具生态赛道
 
-**直接在嘉立创里查插座、核线和换座。** 打开 PCB，选中接口，进入 **RoboPower → 分电板助手**。上半区显示当前板的脚号、网络和已读到的型号。要核一条线束，选对应位号并点“核对线束表”。不用另开工作台或导出板图。
+**在嘉立创里选一个插座，直接看接线、核对设备端信号，或试换另一种座子。** 运行时只用扩展内的本地规则与模板，无需另开工作台、登录模型或先导出 PCB。
 
-[下载嘉立创扩展 · robopower.eext](docs/validation/robopower.eext)　·　[嘉立创实际窗口](docs/validation/extension_native.png)　·　[实测与复现](docs/extension.md)　·　[开发记录](docs/retrospective.md)
+[下载 v0.2.0 扩展](docs/validation/robopower.eext)　·　[24 秒操作演示](docs/validation/v02_tour.gif)　·　[安装与实测范围](docs/extension.md)　·　[开发记录](docs/retrospective.md)
 
-**首次使用**　在嘉立创EDA专业版的“高级 → 扩展管理器 → 导入”选择 `robopower.eext`。已安装列表中可以勾选“显示在顶部菜单”。窄窗口下展开顶部小箭头，未置顶时从“高级”里找。无需启动 Python 或模型服务。
+在嘉立创 EDA 专业版的“高级 → 扩展管理器 → 导入”选择 `robopower.eext`。勾选“显示在顶部菜单”。打开 PCB，点 **RoboPower → 分电板助手**。窗口较窄时，点“高级”右边的 [小箭头](docs/validation/extension_menu.png)。
 
-## 换一个插座
+## 先试一次 CAN 核线
 
-![在专业版找到分电板助手、试换 J8 并另存工程](docs/validation/extension_start.png)
+在双路示例板点 **电机 1 → 试查 CAN 反接**。看第 3、4 脚的红色提示，再点 **演示正确接法**。演示数据有单独标记，真实接线须另核设备端定义。
 
-在双路模板的 **J8** 旁点 **XH 2.50**。脚序仍是 1 脚 `CTRL5`、2 脚 `GND`，J8 撤下候选编号 `C474952`，J7 原有编号保留。新插座、配对件和方向待核。点 **另存双路工程与清单**，解压 ZIP，保留整个目录，用专业版打开 `project` 下的 `.eprj3`。
+| 当前板 · 电机 1（深色） | 粘贴设备信号后发现反接 |
+|---|---|
+| ![查看 J3 的四个脚](docs/validation/v02_dark.png) | ![第 3 和 4 脚的设备信号与板端冲突](docs/validation/v02_manual.png) |
 
-**当前板和新工程分开处理。** 扩展读取当前板，可在原生画布选中和缩放到器件。新工程来自内置模板，当前板自定义的走线、元件或参数不会自动复制。陌生板默认只读，选“按模板新建分电板”才进入独立模板。模板识别只比较编号脚、网络和三个插座封装，未核对其余几何。
+- **核自己的线**　点“核对线束”，按板端脚号填入设备信号，也可以把 Excel 的信号列粘进第一格。已有 CSV 或 JSON 可直接拖入。示例文件有 [错针表](examples/can_flipped.csv) 和 [逐脚表](examples/can_j3.json)。
+- **找接口**　在当前 PCB 页按 `/` 或点“全部”，输入位号、网名、型号或功能。选中接口后点“定位”回到嘉立创画布。支持选中事件的客户端可切换“跟随选中”。
+- **试换 J8**　点 **5 V → XH 2.50**，看 [换座预览](docs/validation/v02_socket.png)。1 脚仍为 CTRL5，2 脚仍为 GND。J8 撤下候选 C474952，J7 保留原料号。可撤销，也可按模板另存。
+- **调整装配**　在 [模板设计](docs/validation/v02_template.png) 点装配行，搜 C1 或 C28233，把 C1 右侧的 SMT 点成手焊。[同料的 C8、C9 保持贴片](docs/validation/v02_parts.png)。输入过大时 [电流栏会说明限制](docs/validation/v02_limit.png)。
 
-接线看 `wiring.csv`，工艺分到 `smt_bom.csv`、`hand_assembly.csv` 和 `external_harness.csv`。扩展换座时另附 `socket_changes.csv`。基础功能按本地规则运行。板图编辑、2D、3D 和完整 DRC 使用嘉立创原生能力。
+上述演示与面板截图采用双路样例的读板数据回放。**另存使用内置模板，不覆盖当前 PCB。** 当前板自定义的走线、额外器件与参数不会自动带入。模板识别只比较编号脚、网络和三个插座封装。新插座、配对件和方向仍需核实。
 
-**想试核线**　在同一块板选 J3，点“核对线束表”，选 [CAN 错针样例](examples/can_flipped.csv)。[第 3、4 脚会标出 CAN H/L 反接](docs/validation/extension_can.png)。这是人为设置的错误。换成 [J3 逐脚样例](examples/can_j3.json) 后，两处冲突都会消失。实际接线须另核设备端定义。
+保存后解压 ZIP，用专业版打开 `project` 下的 `.eprj3`。接线看 `wiring.csv`，装配看 `smt_bom.csv`、`hand_assembly.csv` 和 `external_harness.csv`。扩展换座时另附 `socket_changes.csv`。板图编辑、2D、3D 和完整 DRC 交给嘉立创。
 
 ## 当前能做什么
 
