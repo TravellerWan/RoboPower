@@ -1,6 +1,6 @@
 # RoboPower · 机器人分电板设计工具
 
-嘉立创 EDA AI 生态热身赛 · 工具生态赛道
+#嘉立创EDA AI生态热身赛 · 工具生态赛道
 
 **一句话说明** 先把机器人供电、负载、接口和生产方式配清楚，再生成可编辑的分电板工程及配套线束、物料清单。换了接口或改了板，可以继续核对板端脚序、线束和物料是否对得上。
 
@@ -48,6 +48,7 @@
 
 ## 工程记录和复现
 
+- [热身赛复盘 · 换一个插座，哪几份资料要跟着改](docs/retrospective.md)
 - [D3K2 布线修改与检查记录](docs/d3k2_log.md)
 - [试用包验收用例和复跑方式](docs/validation/README.md)
 - [公开参考资料及其用途](docs/studio_research.md)
@@ -55,10 +56,14 @@
 
 项目需求来自机器人供电和改板场景。热身赛立项审核通过后，在独立仓库开发。Codex 参与了代码实现与测试。工作台运行时使用本地模板和规则，没有外部模型服务。提交过程和技术依据保存在 Git 历史及开发记录中。
 
-在仓库根目录使用 Python 3.10+ 复现体验包检查和测试：
+在仓库根目录使用 Python 3.10+ 检查体验包。首条命令只用标准库。首次运行完整测试时，先把依赖装入项目缓存。
 
 ~~~powershell
 python trial_package.py --check docs/validation/RoboPower_D3K2_try.zip
+python -m pip install --cache-dir .cache/pip --target .cache/check_deps -r requirements.txt
+$env:PYTHONPATH = "$PWD\.cache\check_deps"
+$env:OPENBLAS_NUM_THREADS = "1"
+$env:OMP_NUM_THREADS = "1"
 python -m unittest -q
 ~~~
 
