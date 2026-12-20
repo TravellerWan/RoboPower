@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoboPower · 分电板助手</title>
+  <style>/* STYLE */</style>
+</head>
+<body>
+  <main>
+    <div id="boardBar" class="between">
+      <strong id="boardName">正在读取当前 PCB…</strong>
+      <button id="refresh" class="link" title="重新读取当前选中的器件与电路板">读取当前板</button>
+    </div>
+    <section id="live" hidden>
+      <div class="between">
+        <select id="connector" aria-label="当前板插座"></select>
+        <button id="locate" class="outline">在 PCB 定位</button>
+      </div>
+      <div id="padList"></div>
+      <p id="actual"></p>
+      <div class="between wires">
+        <button id="cable" class="link">核对线束表</button>
+        <button id="exportWire" class="link">导出当前板接线表</button>
+      </div>
+      <div id="issues" aria-live="polite" hidden></div>
+    </section>
+    <div id="liveNote" role="status" hidden></div>
+    <button id="newDesign" class="outline" hidden>按模板新建分电板</button>
+    <section id="builder" hidden>
+      <div class="between">
+        <h2>新建分电板</h2>
+        <select id="mode" aria-label="选择模板">
+          <option value="2">双路 · 原理图 + PCB</option>
+          <option value="4">四路 · 仅原理图</option>
+          <option value="plan">通用 · 只做接线规划</option>
+        </select>
+      </div>
+      <div id="fixed">
+        <section id="sockets">
+          <div class="between"><h2>控制板插座 <small>间距 mm</small></h2><button class="link" id="allXh">全部换 XH</button></div>
+          <div id="socketFields"></div>
+        </section>
+        <div id="changes" aria-live="polite" hidden></div>
+        <details id="settings">
+          <summary id="settingsTitle">7S · 29.4 V · 电流及装配</summary>
+          <div class="inputs">
+            <label>输入电压 V<input id="vin" type="number" step="any" value="29.4" min="20" max="29.4"></label>
+            <label>单路电流 A<input id="dc" type="number" step="any" placeholder="可留空"></label>
+            <label>5 V 负载 A<input id="aux" type="number" step="any" placeholder="可留空"></label>
+          </div>
+          <label class="between">电机线束<select id="motor"></select></label>
+          <label class="between">CAN 线束<select id="canEnd"></select></label>
+          <label class="between">装配<select id="profile"><option value="jlc_smt_mixed">嘉立创 SMT + 手焊</option><option value="hand_assembly">手焊为主</option><option value="smt_only">SMT 优先</option></select></label>
+          <label class="between">单独手焊<input id="hand" placeholder="位号，例如 C1 R8"></label>
+          <small>7S · 3 Ah · 10 A 整包 · XT60 电池母头。电机合计按 4.5 A、5 V 输出按 0.60 A 筛查。</small>
+        </details>
+      </div>
+      <div id="planning" hidden>
+        <div class="inputs">
+          <label>输入电压 V<input id="voltage" type="number" step="any"></label>
+          <label>电源电流 A<input id="supply_a" type="number" step="any"></label>
+          <label>预留电流 A<input id="reserve_a" type="number" step="any"></label>
+          <label>支路数<input id="branches" type="number" min="1" max="8"></label>
+          <label>每路电流 A<input id="branch_dc_a" type="number" step="any"></label>
+        </div>
+        <p id="planInfo"></p>
+      </div>
+      <p id="reviewNote"></p>
+    </section>
+  </main>
+  <footer>
+    <p id="info" role="status" hidden></p>
+    <div id="output" hidden>
+      <div id="groupCount"></div>
+      <button id="generate" disabled>另存工程与清单</button>
+      <small id="delivery">新工程来自模板，当前 PCB 保持原样</small>
+    </div>
+  </footer>
+  <script id="payload" type="application/json">/* DATA */</script>
+  <script>/* SCRIPT */</script>
+</body></html>

@@ -1,0 +1,37 @@
+{
+  "name": "robopower",
+  "uuid": "9853ccf4b2544c6095b9c1294c78d0cc",
+  "displayName": "RoboPower 机器人分电板",
+  "description": "读取当前 PCB 的插座、脚序与型号，核对线束，按分电板模板另存嘉立创工程与混装清单。",
+  "version": "0.1.0",
+  "publisher": "TravellerWan",
+  "engines": { "eda": "^4.1.128" },
+  "license": "UNLICENSED",
+  "repository": { "type": "github", "url": "https://github.com/TravellerWan/RoboPower" },
+  "categories": ["PCB", "Project"],
+  "keywords": ["机器人", "分电板", "CAN", "线束"],
+  "images": { "logo": "./images/logo.png" },
+  "homepage": "https://github.com/TravellerWan/RoboPower",
+  "bugs": "https://github.com/TravellerWan/RoboPower/issues",
+  "activationEvents": {},
+  "entry": "./dist/index",
+  "dependentExtensions": {},
+  "headerMenus": {
+    "pcb": [{
+      "id": "robopower-pcb", "title": "RoboPower",
+      "menuItems": [{"id": "robopower-open", "title": "分电板助手", "registerFn": "openAssistant"}]
+    }],
+    "sch": [{
+      "id": "robopower-sch", "title": "RoboPower",
+      "menuItems": [{"id": "robopower-sch-new", "title": "新建分电板", "registerFn": "openAssistant"}]
+    }],
+    "home": [{
+      "id": "robopower-home", "title": "RoboPower",
+      "menuItems": [{"id": "robopower-home-new", "title": "新建分电板", "registerFn": "openAssistant"}]
+    }],
+    "blank": [{
+      "id": "robopower-blank", "title": "RoboPower",
+      "menuItems": [{"id": "robopower-blank-new", "title": "新建分电板", "registerFn": "openAssistant"}]
+    }]
+  }
+}
