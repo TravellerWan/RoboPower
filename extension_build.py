@@ -59,8 +59,9 @@ def payload(page):
 def make_files(page):
     small, files = payload(page)
     html = (EXT / "index.html").read_text(encoding="utf-8")
-    style = [WEB / "sockets.css", EXT / "panel.css"]
-    scripts = [WEB / "design.js", WEB / "sockets.js", WEB / "review_core.js", EXT / "board.js", EXT / "panel.js"]
+    style = [EXT / "panel.css"]
+    scripts = [WEB / "design.js", WEB / "sockets.js", WEB / "review_core.js",
+               EXT / "board.js", EXT / "assist.js", EXT / "icons.js", EXT / "panel.js", EXT / "wire.js", EXT / "events.js"]
     value = json.dumps(small, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     html = html.replace("/* STYLE */", "\n".join(f.read_text(encoding="utf-8") for f in style))
     html = html.replace("/* SCRIPT */", "\n".join(f.read_text(encoding="utf-8") for f in scripts))

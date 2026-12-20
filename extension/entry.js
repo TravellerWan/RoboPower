@@ -5,7 +5,7 @@ var edaEsbuildExportName = (() => {
     try {
       const id="robopower";
       if(await eda.sys_IFrame.showIFrame(id)) return true;
-      const shown=await eda.sys_IFrame.openIFrame("/iframe/index.html",452,604,id,{
+      const shown=await eda.sys_IFrame.openIFrame("/iframe/index.html",460,608,id,{
         title:"RoboPower · 分电板助手",minimizeButton:true,maximizeButton:true,grayscaleMask:false
       });
       if(shown) return true;

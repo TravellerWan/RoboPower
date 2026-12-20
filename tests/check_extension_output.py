@@ -116,6 +116,10 @@ def verify_case(archive, template, key, case, groups, voltage):
 
 
 def verify_all(package, folder):
+    with (folder / "RoboPower_J3_blank.csv").open(encoding="utf-8-sig", newline="") as src:
+        expected = [["ref", "device_pin", "device_signal", "board_pin"]]
+        expected += [["J3", "", "", str(i)] for i in range(1, 5)]
+        assert list(csv.reader(src)) == expected
     with ZipFile(package) as source:
         marker = b'<script id="payload" type="application/json">'
         cases = json.loads(source.read("iframe/index.html").split(marker, 1)[1].split(b"</script>", 1)[0])["cases"]

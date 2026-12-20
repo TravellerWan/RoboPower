@@ -7,76 +7,144 @@
   <style>/* STYLE */</style>
 </head>
 <body>
-  <main>
-    <div id="boardBar" class="between">
-      <strong id="boardName">正在读取当前 PCB…</strong>
-      <button id="refresh" class="link" title="重新读取当前选中的器件与电路板">读取当前板</button>
+  <header id="head">
+    <button id="back" class="link" data-icon="back" hidden>返回</button>
+    <nav aria-label="工作区">
+      <button id="boardTab" data-icon="board" aria-pressed="true">当前 PCB</button>
+      <button id="buildTab" data-icon="layers" aria-pressed="false">模板设计<span id="count" hidden></span></button>
+    </nav>
+    <div class="row">
+      <button id="theme" class="icon" title="切换明暗外观" aria-label="切换明暗外观" data-icon="moon"></button>
+      <button id="refresh" class="icon" title="重读当前板和选中器件" aria-label="重读当前板和选中器件" data-icon="refresh"></button>
     </div>
-    <section id="live" hidden>
-      <div class="between">
-        <select id="connector" aria-label="当前板插座"></select>
-        <button id="locate" class="outline">在 PCB 定位</button>
-      </div>
-      <div id="padList"></div>
-      <p id="actual"></p>
-      <div class="between wires">
-        <button id="cable" class="link">核对线束表</button>
-        <button id="exportWire" class="link">导出当前板接线表</button>
-      </div>
-      <div id="issues" aria-live="polite" hidden></div>
-    </section>
-    <div id="liveNote" role="status" hidden></div>
-    <button id="newDesign" class="outline" hidden>按模板新建分电板</button>
-    <section id="builder" hidden>
-      <div class="between">
-        <h2>新建分电板</h2>
-        <select id="mode" aria-label="选择模板">
-          <option value="2">双路 · 原理图 + PCB</option>
-          <option value="4">四路 · 仅原理图</option>
-          <option value="plan">通用 · 只做接线规划</option>
-        </select>
-      </div>
-      <div id="fixed">
-        <section id="sockets">
-          <div class="between"><h2>控制板插座 <small>间距 mm</small></h2><button class="link" id="allXh">全部换 XH</button></div>
-          <div id="socketFields"></div>
-        </section>
-        <div id="changes" aria-live="polite" hidden></div>
-        <details id="settings">
-          <summary id="settingsTitle">7S · 29.4 V · 电流及装配</summary>
-          <div class="inputs">
-            <label>输入电压 V<input id="vin" type="number" step="any" value="29.4" min="20" max="29.4"></label>
-            <label>单路电流 A<input id="dc" type="number" step="any" placeholder="可留空"></label>
-            <label>5 V 负载 A<input id="aux" type="number" step="any" placeholder="可留空"></label>
+  </header>
+  <div id="statusLine">
+    <span id="boardName" role="status">正在读取 PCB…</span>
+    <button id="follow" class="toggle" hidden aria-pressed="false">跟随选中<span></span></button>
+  </div>
+  <main>
+    <section id="boardPage" hidden>
+      <div id="live" hidden>
+        <div class="between selector">
+          <button id="connector" aria-haspopup="dialog" aria-label="查找接口"></button>
+          <button id="locate" data-icon="locate" class="outline">定位</button>
+        </div>
+        <div id="quick" aria-label="常用接口" class="strip"></div>
+        <div class="sheet" id="pinSheet">
+          <div class="caption"><span>脚号</span><span>板端网络</span><span id="functionLabel">功能</span></div>
+          <div id="padList"></div>
+          <div id="actual"></div>
+        </div>
+        <section id="swap" class="sheet" hidden>
+          <div class="between">
+            <strong id="swapLabel"></strong>
+            <div class="socketChoice" id="quickSwap" role="group" aria-label="模板副本插座间距">
+              <button data-swap="0">端子 5.08</button><button data-swap="1">XH 2.50</button>
+            </div>
           </div>
+          <p id="swapHelp"></p>
+        </section>
+        <div id="swapResult" hidden></div>
+        <div id="motorDemo" hidden>
+          <button id="tryCan" class="callout" data-icon="cable">试查 CAN 反接<span>演示</span></button>
+        </div>
+      </div>
+      <div id="empty" class="empty" hidden>
+        <div class="illustration" data-icon="board"></div>
+        <h2 id="emptyTitle">还没打开 PCB</h2>
+        <p id="emptyHelp"></p>
+        <button id="readAgain" class="outline" data-icon="refresh">重新读取</button>
+        <button id="newDesign" class="primary" data-icon="layers">按模板新建分电板</button>
+      </div>
+    </section>
+    <section id="wirePage" hidden>
+      <div class="between titleRow">
+        <h2 id="wireTitle"></h2>
+        <button id="clearWire" class="link" data-icon="undo">清空</button>
+      </div>
+      <div id="demoBanner" hidden>演示数据 · 未读取实物线束</div>
+      <p id="wireHelp">按板端脚号填设备信号，整列可粘贴。文件可直接拖入。</p>
+      <div id="issues" hidden role="status"></div>
+      <div id="wireGrid" class="sheet"></div>
+      <div id="wireTools" class="between">
+        <button class="link" data-icon="file" id="sample">下载空表</button>
+        <button class="link" id="demoSwitch" hidden></button>
+      </div>
+    </section>
+    <section id="builder" hidden>
+      <div id="modes" class="segments" role="group" aria-label="选择输出类型">
+        <button data-mode="2">双路 PCB</button><button data-mode="4">四路原理图</button><button data-mode="plan">接线规划</button>
+      </div>
+      <input id="mode" type="hidden" value="2">
+      <div id="fixed">
+        <section class="sheet block" id="sockets">
+          <div class="between"><strong>控制板插座 <small>mm</small></strong><button class="link" id="allXh">全部换 XH</button></div>
+          <div id="socketFields"></div>
+          <div id="changes" aria-live="polite" hidden></div>
+        </section>
+        <section class="sheet block" id="power">
+          <div class="between"><strong>供电预算</strong><small>7S · 3 Ah · 10 A 整包</small></div>
+          <div class="inputs">
+            <label>输入电压<span><input id="vin" type="number" step="any" value="29.4" min="20" max="29.4" required>V</span></label>
+            <label>单路电机<span><input id="dc" type="number" step="any" placeholder="待填" min="0">A</span></label>
+            <label>5 V 负载<span><input id="aux" type="number" step="any" placeholder="待填" min="0">A</span></label>
+          </div>
+          <div id="meters"></div>
+        </section>
+        <details class="sheet block" id="settings">
+          <summary>线束与插头<span id="harnessSummary"></span></summary>
           <label class="between">电机线束<select id="motor"></select></label>
           <label class="between">CAN 线束<select id="canEnd"></select></label>
-          <label class="between">装配<select id="profile"><option value="jlc_smt_mixed">嘉立创 SMT + 手焊</option><option value="hand_assembly">手焊为主</option><option value="smt_only">SMT 优先</option></select></label>
-          <label class="between">单独手焊<input id="hand" placeholder="位号，例如 C1 R8"></label>
-          <small>7S · 3 Ah · 10 A 整包 · XT60 电池母头。电机合计按 4.5 A、5 V 输出按 0.60 A 筛查。</small>
+          <p>电池端 XT60 母头。电机与 CAN 板端为 5.08 mm 端子，选择的是外接线束。</p>
         </details>
+        <button class="sheet block between" id="groupCount" aria-label="查看或调整装配分组"></button>
       </div>
-      <div id="planning" hidden>
+      <div id="planning" class="sheet block" hidden>
+        <h2>分配支路电流</h2>
         <div class="inputs">
-          <label>输入电压 V<input id="voltage" type="number" step="any"></label>
-          <label>电源电流 A<input id="supply_a" type="number" step="any"></label>
-          <label>预留电流 A<input id="reserve_a" type="number" step="any"></label>
-          <label>支路数<input id="branches" type="number" min="1" max="8"></label>
-          <label>每路电流 A<input id="branch_dc_a" type="number" step="any"></label>
+          <label>输入电压<span><input id="voltage" type="number" step="any" min="1" max="100" required>V</span></label>
+          <label>电源电流<span><input id="supply_a" type="number" step="any" min=".1" max="200" required>A</span></label>
+          <label>预留电流<span><input id="reserve_a" type="number" step="any" min="0" required>A</span></label>
+          <label>支路数<span><input id="branches" type="number" min="1" max="8" required>路</span></label>
+          <label>每路电流<span><input id="branch_dc_a" type="number" step="any" min="0" max="200" required>A</span></label>
         </div>
-        <p id="planInfo"></p>
+        <div id="planInfo"></div>
+        <p>各路按相同电流、CAN 信号规划。超额会在表中标出。</p>
       </div>
-      <p id="reviewNote"></p>
+    </section>
+    <section id="assembly" hidden>
+      <div class="between titleRow"><h2>装配分组</h2><button class="link" id="resetHand">恢复默认</button></div>
+      <label class="between">生产方式<select id="profile"><option value="jlc_smt_mixed">嘉立创 SMT + 手焊</option><option value="hand_assembly">手焊为主</option><option value="smt_only">SMT 优先</option></select></label>
+      <div class="searchBox" data-icon="search"><input id="partSearch" type="search" aria-label="查找物料" placeholder="查位号、料号或封装，例如 C1"></div>
+      <div id="filters" class="strip" aria-label="筛选装配分组"></div>
+      <div class="sheet" id="partList"></div>
+      <p id="partHint">点右侧分组切换贴片和手焊。直插件和外接件保持原分组。</p>
     </section>
   </main>
   <footer>
-    <p id="info" role="status" hidden></p>
-    <div id="output" hidden>
-      <div id="groupCount"></div>
-      <button id="generate" disabled>另存工程与清单</button>
-      <small id="delivery">新工程来自模板，当前 PCB 保持原样</small>
+    <p id="reviewNote" hidden></p>
+    <div id="info" role="alert" hidden></div>
+    <div id="remap" hidden><button id="acceptMap" class="link"></button><button id="skipMap" class="icon" data-icon="close" aria-label="取消切换"></button></div>
+    <div class="actions" id="boardActions" hidden>
+      <button id="exportWire" class="outline" data-icon="export">导出接线表</button>
+      <button id="cable" class="primary" data-icon="cable">核对线束</button>
     </div>
+    <div class="actions" id="wireActions" hidden>
+      <button id="loadCable" class="outline" data-icon="upload">导入线束表</button>
+      <button id="compare" class="primary" data-icon="check">开始核对</button>
+    </div>
+    <div class="actions" id="output" hidden>
+      <button id="undo" class="outline" data-icon="undo" hidden>撤销</button>
+      <button id="generate" class="primary" data-icon="export" disabled></button>
+    </div>
+    <button id="finish" class="primary" hidden></button>
+    <small id="delivery"></small>
   </footer>
+  <dialog id="finder" aria-label="查找接口">
+    <div class="searchBox" data-icon="search"><input id="search" type="search" placeholder="位号、网络、功能或型号" aria-label="搜索接口" autocomplete="off"><button id="closeFinder" class="icon" data-icon="close" aria-label="关闭搜索"></button></div>
+    <div id="results"></div>
+  </dialog>
+  <div id="drop" hidden>松开鼠标，核对这份线束表</div>
   <script id="payload" type="application/json">/* DATA */</script>
   <script>/* SCRIPT */</script>
 </body></html>

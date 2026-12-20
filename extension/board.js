@@ -52,10 +52,13 @@ const RoboBoard=(()=>{
     if(!sameDoc(doc,await current())) throw Error("已切换文档，请重新读取当前板");
     return {...snapshot(list,selection||[],review),doc};
   }
+  function sameBoard(a,b) {
+    return !!sameDoc(a?.doc,b?.doc)&&a.complete===b.complete&&a.parts.length===b.parts.length&&
+      a.parts.every(p=>JSON.stringify(p)===JSON.stringify(b.byRef.get(p.ref)));
+  }
   async function requireCurrent(api,board,pcbType,review) {
     const live=await read(api,pcbType,review);
-    if(!sameDoc(board?.doc,live?.doc)||live.parts.length!==board.parts.length||
-      live.parts.some(p=>JSON.stringify(p)!==JSON.stringify(board.byRef.get(p.ref)))) {
+    if(!sameBoard(live,board)) {
       throw Error("当前板或引脚已变化，请先点“读取当前板”");
     }
     return live;
@@ -74,9 +77,9 @@ const RoboBoard=(()=>{
   function forCable(part,matched) {
     // 仅在本工具模板匹配时，把内部网名解释为手工线束表里的角色。
     if(!matched) return part;
-    return {...part,pins:part.pins.map(p=>({...p,role:/^J[34]$/.test(part.ref)&&/^PWR_[12]$/.test(p.net)?"VCC":
+    return {...part,motor:/^J[34]$/.test(part.ref),pins:part.pins.map(p=>({...p,role:/^J[34]$/.test(part.ref)&&/^PWR_[12]$/.test(p.net)?"VCC":
       p.net==="CTRL5"?"5V":p.net==="RAW"?"VBAT+":p.net}))};
   }
-  return {read,identify,requireCurrent,locate,wiring,forCable,snapshot};
+  return {read,identify,requireCurrent,locate,wiring,forCable,snapshot,sameDoc,sameBoard};
 })();
 if(typeof module!=="undefined"&&module.exports) module.exports=RoboBoard;

@@ -60,19 +60,25 @@ for(const area of Object.values(manifest.headerMenus)) {
     });
     await page.addInitScript(({parts,csv})=>{
       const doc={uuid:"demo",tabId:"board",documentType:3,parentProjectUuid:"example"};
-      window.fixture={parts,doc,selected:[],csv};
+      const callbacks={};
+      window.fixture={parts,doc,selected:[],csv,callbacks};
+      const events=name=>({
+        isEventListenerAlreadyExist:id=>!!callbacks[id],removeEventListener:id=>delete callbacks[id],
+        [name]:(id,type,callback)=>{callbacks[id]=callback;}
+      });
       const primitive=part=>({
         getState_Designator:()=>part.ref,getState_PrimitiveId:()=>part.id,getState_Pads:()=>part.pads,
         getState_ManufacturerId:()=>part.mpn,getState_SupplierId:()=>part.code,getState_Footprint:()=>({uuid:part.footprint})
       });
       window.eda={
+        pcb_Event:events("addMouseEventListener"),dmt_Event:events("addEditorTabEventListener"),
         dmt_SelectControl:{getCurrentDocumentInfo:async()=>({...doc})},
         pcb_PrimitiveComponent:{getAll:async()=>fixture.parts.map(primitive)},
         pcb_SelectControl:{getAllSelectedPrimitives_PrimitiveId:async()=>fixture.selected,
           doSelectPrimitives:async ids=>{fixture.selected=ids;return true;}},
         dmt_EditorControl:{zoomToSelectedPrimitives:async tab=>{fixture.zoom=tab;return true;}},
         sys_FileSystem:{
-          openReadFileDialog:async()=>new File([fixture.csv],fixture.csv.trim().startsWith("{")?"can_j3.json":"can_flipped.csv"),
+          openReadFileDialog:async()=>fixture.cancel?undefined:new File([fixture.csv],fixture.csv.trim().startsWith("{")?"can_j3.json":"can_flipped.csv"),
           getExtensionFile:async name=>new File([Uint8Array.from(atob(await readResource(name)),c=>c.charCodeAt(0))],"source.gz"),
           saveFile:async(blob,name)=>{
             const a=new FileReader();
@@ -90,52 +96,130 @@ for(const area of Object.values(manifest.headerMenus)) {
     };
     await page.goto(pathToFileURL(html).href);
     await q("#live").waitFor();
+    const here=async id=>assert(await q(id).isVisible(),id+" 应当可见");
+    const fit=async()=>{
+      const sizes=await page.evaluate(()=>{
+        const m=document.querySelector("main");
+        return [m.scrollWidth-m.clientWidth,m.scrollHeight-m.clientHeight];
+      });
+      assert(sizes[0]<=1&&sizes[1]<=1,"默认窗口超出 "+sizes);
+    };
+    const search=async key=>{
+      await act("#connector");
+      await q("#search").fill(key);
+      await q("#search").press("Enter");
+    };
+    const paste=async text=>{
+      await q("[data-signal='0']").evaluate((input,text)=>{
+        const data=new DataTransfer();data.setData("text/plain",text);
+        input.dispatchEvent(new ClipboardEvent("paste",{clipboardData:data,cancelable:true,bubbles:true}));
+      },text);
+      await page.waitForFunction(()=>!document.querySelector("main").inert);
+    };
+    const drop=async text=>{
+      await page.evaluate(text=>{
+        const data=new DataTransfer();
+        data.items.add(new File([text],"wire.csv"));
+        document.dispatchEvent(new DragEvent("drop",{dataTransfer:data,bubbles:true,cancelable:true}));
+      },text);
+      await page.waitForFunction(()=>!document.querySelector("main").inert);
+    };
+    const boardSelect=async ref=>page.evaluate(ref=>{
+      fixture.selected=[fixture.parts.find(r=>r.ref===ref).id];
+      fixture.callbacks["robopower.select"]("selected",[]);
+    },ref);
     assert.match(await q("#boardName").innerText(),/47.*118/);
-    assert.equal(await q("#connector").inputValue(),"J8");
+    assert.match(await q("#connector").innerText(),/J8/);
     assert.match(await q("#padList").innerText(),/CTRL5/);
-    assert(await q("#builder").isVisible());
-    await snap("pcb");
+    assert.equal(await q("#builder").isVisible(),false);
+    await fit();await snap("pcb");
     await act("#locate");assert.equal(await page.evaluate(()=>fixture.zoom),"board");
-    await act("#exportWire");assert.match(fs.readFileSync(path.join(out,"RoboPower_current.csv"),"utf8"),/CTRL5/);
-    await act('[data-ref-port="J8"][data-choice="1"]');
-    assert.match(await q("#changes").innerText(),/撤下 C474952/);
+    await act("#exportWire");assert(outputs.has("RoboPower_current.csv"));
+    await act('[data-swap="1"]');
+    assert.match(await q("#swapResult").innerText(),/撤下 C474952/);
     await snap("swap");
     await act("#generate");
-    assert(outputs.has("RoboPower_2100.zip"));
-    assert.match(await q("#info").innerText(),/解压/);
-    await act("#undoSockets");assert(!(await q("#changes").isVisible()));
-    await q("#connector").selectOption("J3");
-    await act("#cable");assert.equal(await q(".conflict").count(),2);
+    assert(outputs.has("RoboPower_2100.zip"));assert.match(await q("#info").innerText(),/解压/);
+    await act("#undo");await here("#cable");assert(!(await q("#swapResult").isVisible()));
+    await boardSelect("J3");
+    await page.waitForFunction(()=>document.getElementById("connector").innerText.includes("J3"));
+    await fit();await snap("motor");
+    await act("#tryCan");await fit();await snap("demo");
+    assert.equal(await q(".conflict").count(),2);await act("#demoSwitch");
+    assert.match(await q("#issues").innerText(),/演示.*定义一致/);
+    await act("#clearWire");await here("[data-signal='0']");
+    await paste("VCC\nGND\nCAN_H\nCAN_L");
+    assert.equal(await q(".conflict").count(),2);await snap("manual");
+    await q("[data-signal='2']").fill("CAN_L");
+    assert.equal(await q("#issues").isVisible(),false);
+    await q("[data-signal='3']").fill("CAN_H");
+    await q("[data-signal='3']").press("Enter");
+    await q("#issues.ok").waitFor();
+    await act("#back");await act("#cable");
+    assert.equal(await q("[data-signal='3']").inputValue(),"CAN_H");
+    await act("#sample");assert(outputs.has("RoboPower_J3_blank.csv"));
+    await act("#loadCable");assert.equal(await q(".conflict").count(),2);
     assert.match(await q("#issues").innerText(),/CAN H\/L/);
     await snap("can");
-    await page.evaluate(data=>{fixture.csv=data;},fs.readFileSync("examples/can_j3.json","utf8"));
-    await act("#cable");assert.match(await q("#issues").innerText(),/定义一致/);
+    await page.evaluate(()=>fixture.cancel=true);await act("#loadCable");
+    assert.equal(await q(".conflict").count(),2);
+    await page.evaluate(data=>{fixture.cancel=false;fixture.csv=data;},fs.readFileSync("examples/can_j3.json","utf8"));
+    await act("#loadCable");assert.match(await q("#issues").innerText(),/定义一致/);
     assert.equal(await q(".conflict").count(),0);
-    await act("#settings summary");await q("#dc").fill("2.7");assert(await q("#generate").isDisabled());
-    await q("#dc").fill("1");await q("#vin").fill("24");await q("#hand").fill("F0");assert(await q("#generate").isDisabled());
-    await q("#hand").fill("C1");assert.match(await q("#groupCount").textContent(),/29.*12.*6/);
+    await act("#back");await act('[data-jump="J8"]');
+    await drop(fs.readFileSync("examples/can_flipped.csv","utf8"));
+    await here("#acceptMap");assert.match(await q("#connector").innerText(),/J8/);
+    await act("#acceptMap");assert.equal(await q(".conflict").count(),2);
+    await drop(fs.readFileSync("examples/harness.json","utf8"));
+    assert.match(await q("#issues").innerText(),/定义一致/);
+    await act("#back");await search("5V");assert.match(await q("#connector").innerText(),/J8/);
+    await act("#follow");await boardSelect("J7");await page.waitForTimeout(220);
+    assert.match(await q("#connector").innerText(),/J8/);
+    await act("#follow");assert.match(await q("#connector").innerText(),/J7/);
+    await page.keyboard.press("/");await q("#search").fill("CAN");await snap("search");
+    await page.keyboard.press("Escape");await act("#theme");await act('[data-jump="J3"]');
+    await snap("dark");await act("#theme");
+    await act("#buildTab");await fit();await snap("template");
+    await q("#dc").fill("2.7");assert(await q("#generate").isDisabled());
+    await snap("limit");
+    await q("#dc").fill("1");await q("#vin").fill("20");
+    assert.match(await q("#reviewNote").innerText(),/低于 24/);
+    await q("#vin").fill("24");
+    await act("#groupCount");await snap("assembly");
+    assert(await q('[data-part="F0"]').isDisabled());
+    await q("#partSearch").fill("C28233");
+    await act('[data-part="C1"]');await snap("hand");
+    await act("#finish");assert.match(await q("#groupCount").textContent(),/29.*12.*6/);
+    await act('[data-ref-port="J8"][data-choice="1"]');
+    await act("#undoSockets");assert(!(await q("#changes").isVisible()));
     await act("#allXh");await act("#generate");
-    await q("#mode").selectOption("4");await act("#allXh");await act("#generate");
-    await q("#mode").selectOption("plan");await act("#generate");
+    await act('[data-mode="4"]');await act("#allXh");await act("#generate");
+    await act('[data-mode="plan"]');await act("#generate");
     for(const name of ["2111","4111","plan"]) assert(outputs.has("RoboPower_"+name+".zip"),name);
-    await q("#mode").selectOption("2");
+    await act('[data-mode="2"]');
+    assert.equal(await q('[data-ref-port="J8"][data-choice="1"]').getAttribute("aria-pressed"),"true");
     await page.evaluate(()=>fixture.doc.tabId="other");
-    await act("#locate");assert.match(await q("#info").innerText(),/已变化/);
     await act("#generate");assert.match(await q("#info").innerText(),/已变化/);
+    await act("#boardTab");assert(await q("#locate").isDisabled());
     await page.evaluate(()=>fixture.parts.find(p=>p.ref==="J8").pads[0].net="<b>VBUS</b>");
     await act("#refresh");assert(!(await q("#builder").isVisible()));
-    await q("#connector").selectOption("J8");
-    assert.match(await q("#padList").innerText(),/<b>VBUS<\/b>/);
-    await snap("external");
-    await page.evaluate(()=>fixture.doc.documentType=1);await act("#refresh");
-    assert(!(await q("#live").isVisible()));assert(await q("#builder").isVisible());
-    await page.setViewportSize({width:320,height:512});await act("#allXh");await snap("small");
+    await search("J8");assert.match(await q("#padList").innerText(),/<b>VBUS<\/b>/);
+    assert(!(await q("#swap").isVisible()));await snap("external");
+    await page.evaluate(()=>{fixture.doc.documentType=1;fixture.callbacks["robopower.tab"]("toggle");});
+    await q("#empty").waitFor();await act("#newDesign");await here("#builder");
+    for(const [width,height] of [[320,512],[360,480],[390,580],[460,608],[768,720]]) {
+      await page.setViewportSize({width,height});await snap("size-"+width);
+      const overflow=await page.evaluate(()=>document.querySelector("main").scrollWidth-document.querySelector("main").clientWidth);
+      assert(overflow<=1, "横向溢出 "+width);
+    }
     await page.evaluate(()=>{fixture.doc.documentType=3;fixture.parts.push(fixture.parts[0]);});
     await act("#refresh");assert.match(await q("#info").innerText(),/位号/);
     assert(!(await q("#live").isVisible()));
+    await page.evaluate(()=>window.dispatchEvent(new Event("pagehide")));
+    assert.equal(await page.evaluate(()=>Object.keys(fixture.callbacks).length),0);
     assert.deepEqual(errors,[]);
-    assert.equal(outputs.size,5);
+    assert.equal(outputs.size,6);
     execFileSync(process.env.PYTHON||"python",["tests/check_extension_output.py",pkg,out],{stdio:"inherit"});
-    console.log("EXTENSION UI PASS",parts.length,"位号，读板、定位、换座、核线、生成、切换工程与重复位号");
+    console.log("EXTENSION UI PASS",parts.length,"位号，跟随、搜索、核线、错接演示、换座、混装、导出、切板与窄屏");
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

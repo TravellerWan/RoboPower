@@ -207,6 +207,6 @@ const Review = (() => {
     check(items.length>0,"清单缺少位号");
     return unique(items,p=>p.ref,"候选位号");
   }
-  return {readHarness,readBOM,inspect,template,columns,material,delta,sorted,role,check,unique,textOf};
+  return {readCSV,readHarness,readBOM,inspect,template,columns,material,delta,sorted,role,check,unique,textOf};
 })();
 if(typeof module!=="undefined"&&module.exports) module.exports=Review;
