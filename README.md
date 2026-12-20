@@ -2,6 +2,8 @@
 
 #嘉立创EDA AI生态热身赛　·　工具生态赛道　·　D3K2
 
+**[下载原走线加泪滴版 D3KT](docs/validation/RoboPower_D3KT.zip)**　保留 D3K 的 266 段走线及原有 88 个泪滴，在 GND、VBUS、GATE、BUCK5 的直角分支内侧补 30 个原生泪滴，合计 118 个。保留 T 形中心线及原有取样、CAN，未改焊盘或过孔。解压后打开 project 内的 .eprj3。[重铺前后原生复核](docs/validation/d3kt_native.json) 均为 0 违规、0 飞线。编辑器原始保存件的显示偏好提示另列，交付原始生成件。两档导出铜图未见开短路，开尔文复查通过。未实测。可用 python branch_drops.py out/branch_copy 生成新副本。下方工作台保留 D3K2 斜分支方案。
+
 **改了插座，原来的线束还能用吗？** RoboPower 能把两个版本的孔位叠在一起，逐脚对照网络，标出 CAN 接反和物料冲突。也能从 7S 双路模板生成可编辑的嘉立创 EDA 专业版工程、接线表和三份装配清单。
 
 **[下载免安装体验包 · 8.2 MB](https://raw.githubusercontent.com/TravellerWan/RoboPower/main/docs/validation/RoboPower_D3K2_try.zip)**　·　[看 1 分 59 秒演示](docs/validation/d3k2_demo.mp4)　·　[分段说明](docs/video_description.txt)　·　[用例和验收结果](docs/validation/README.md)　·　[开发记录](docs/d3k2_log.md)

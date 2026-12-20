@@ -1,0 +1,136 @@
+{
+  "schematic_equal": true,
+  "pcb_equal": true,
+  "schematic_networks": 26,
+  "pcb_networks": 26,
+  "schematic_drc": [],
+  "pcb_drc": {
+    "state": "passed",
+    "totalCount": 0,
+    "failedItems": 0,
+    "violations": [],
+    "checkedAt": 1797732852465
+  },
+  "copper": {
+    "boundaries": 2,
+    "fills": 2,
+    "ratlines": 0,
+    "more": false
+  },
+  "model_links": 47,
+  "components": 47,
+  "teardrops_saved": 118,
+  "hardware_released": false,
+  "passed": true,
+  "source_sha256": "8a555aa0565cff2b125ec751b5e80559e9da83a7eac440797b62a9d0bced709b",
+  "saved_sha256": "2be8cc6da1784aa90d28f7c873f7ecb0c7bf54f18d7b3f01693ecb31cc418b49",
+  "version": "4.1.128.eafc08c8",
+  "mode": "HALF_OFFLINE",
+  "source_validation": {
+    "RoboPower_2.ecfg": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "RoboPower_2_01.esch2": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "RoboPower_Dual.epcb2": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    }
+  },
+  "raw_save_problems": [
+    {
+      "code": "SCHEMA_REQUIRED",
+      "type": "PRIMITIVE",
+      "field": "display"
+    },
+    {
+      "code": "SCHEMA_REQUIRED",
+      "type": "PRIMITIVE",
+      "field": "display"
+    },
+    {
+      "code": "SCHEMA_REQUIRED",
+      "type": "PRIMITIVE",
+      "field": "display"
+    }
+  ],
+  "verified_sha256": "c38176052dc93e60d03eb33421685b763e67c009bc663f5b176cf64304ca7521",
+  "verified_validation": {
+    "RoboPower_2.ecfg": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "RoboPower_2_01.esch2": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "RoboPower_Dual.epcb2": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    }
+  },
+  "before": {
+    "schematic_equal": true,
+    "pcb_equal": true,
+    "schematic_networks": 26,
+    "pcb_networks": 26,
+    "schematic_drc": [],
+    "pcb_drc": {
+      "state": "passed",
+      "totalCount": 0,
+      "failedItems": 0,
+      "violations": [],
+      "checkedAt": 1797732833561
+    },
+    "copper": {
+      "boundaries": 2,
+      "fills": 2,
+      "ratlines": 0,
+      "more": false
+    },
+    "model_links": 47,
+    "components": 47,
+    "teardrops_saved": 118,
+    "hardware_released": false,
+    "passed": true
+  },
+  "rebuilt": {
+    "count": 2,
+    "drc": {
+      "state": "passed",
+      "totalCount": 0,
+      "failedItems": 0,
+      "violations": [],
+      "checkedAt": 1797732842200
+    }
+  },
+  "original_teardrops": 118,
+  "headless": false
+}
