@@ -1,0 +1,34 @@
+#sockets{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:14px 0 6px;padding:13px 0 11px}
+#sockets h2{margin:0}
+#sockets h2 small{font-weight:400;padding-left:4px}
+#socketFields{display:grid;gap:7px;margin-top:10px}
+.socketRow,.socketChoice,.changeEnd,.pinCheck{display:flex;align-items:center}
+.socketRow,.changeEnd{justify-content:space-between;gap:4px}
+.socketRow>span{font-size:13px;white-space:nowrap;color:#354b56}
+.socketRow>span b{display:inline-block;font:600 12px var(--mono);width:25px;color:var(--green)}
+.socketChoice{padding:3px;background:#edf2f4;border-radius:8px;gap:2px}
+.socketChoice button{font-weight:500;font-size:12px;color:#516976;padding:5px 8px;border-radius:5px}
+.socketChoice button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px #29444f25;font-weight:650;color:#0b6655}
+.socketChoice [data-choice="1"][aria-pressed=true]{background:var(--green);color:white}
+.socketChoice [aria-pressed=false]:hover{color:var(--green);background:#dff4e9}
+#changes{font-size:13px;border-top:1px solid #d5e7df;background:#f4faf7;padding:8px 20px}
+.changeRow{display:grid;grid-template-columns:1fr 1.4fr 1.1fr;align-items:center;gap:5px 12px;padding:4px 0}
+.changeRow+.changeRow{border-top:1px solid #ddece5}
+.changeRow strong{color:#1a4039;white-space:nowrap}
+.changeEnd{font-size:12px;color:#6b5534;padding-top:4px}
+.changeEnd .link{font-size:12px}
+.pinCheck{gap:4px 9px;flex-wrap:wrap;font:12px var(--mono);color:#234846}
+.pinCheck em{font:500 12px "Microsoft YaHei UI",sans-serif;color:#006e52}
+.pinCheck b{color:#347166;background:#e0ede7;border-radius:3px;padding:1px 4px}
+.sourceNote,.pinCheck.caution em{font-size:12px;color:#954618;overflow-wrap:anywhere}
+@media(max-width:1150px){
+  .socketChoice button{padding:5px 6px}
+  .changeRow{grid-template-columns:1fr 1.6fr}
+  .sourceNote{grid-column:1/-1}
+}
+@media(max-width:690px){
+  #changes{padding:8px 12px}
+  .changeRow{display:flex;align-items:flex-start;flex-direction:column;gap:4px}
+  .socketChoice button{padding:5px 9px}
+}
+@media(max-width:360px){.socketChoice button{padding:5px}.socketRow>span{font-size:12px}}

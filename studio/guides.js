@@ -27,7 +27,7 @@ function paintGuide() {
     const ex=side==="left"?x-b.width*camera.scale/2-2:side==="right"?x+b.width*camera.scale/2+2:x;
     if(narrow&&side==="top") tx=ref==="J2"?w*.25:ref==="J3"?w*.56:w*.84;
     lines+=`<path d="M${tx} ${ty} L${ex} ${ey}" stroke="#419983" stroke-width="1.4" fill="none"/><circle cx="${ex}" cy="${ey}" r="3.3" fill="#b2fa8d" stroke="#176552"/>`;
-    labels+=`<button style="left:${tx}px;top:${ty}px" data-mark="${ref}"><b>${ref}</b>${title}${hint&&!compact?"<em>"+hint+"</em>":""}</button>`;
+    labels+=`<button class="${state.view?.compact.includes(ref)?"swapped":""}" style="left:${tx}px;top:${ty}px" data-mark="${ref}"><b>${ref}</b>${title}${hint&&!compact?"<em>"+hint+"</em>":""}</button>`;
   }
   guide.innerHTML='<svg aria-hidden="true">'+lines+'</svg>'+labels;
 }
@@ -72,7 +72,7 @@ function stepGuide(i) {
     "底层有地铜和单独的宽回流线。",
     "青色是 CAN。两个信号都走顶层。",
     "黄色是焊盘入口的泪滴，可逐个放大。",
-    "J8 可以换成 XH。下面的按钮会生成新工程。"
+    "在左侧点 XH 即可换 J8，再生成新工程。"
   ];
   if(i>=instructions.length) return endGuide();
   tour=Math.max(i,0);

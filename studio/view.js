@@ -110,7 +110,18 @@ function inspectDrop(step=0) {
   $("dropName").textContent=`${ix+1} / ${nodes.length} · ${node.dataset.pad} · ${node.dataset.net}`;
   hide("lens",false); moveCamera();
 }
+function toggleDetails(open,restore=true) {
+  state.details=!!open;
+  hide("viewTools",!open);hide("netBar",!open);
+  $("viewToggle").setAttribute("aria-expanded",String(!!open));
+  $("viewToggle").querySelector("span").textContent=open?"返回接口图":"布线细节";
+  if(!restore||state.mode!=="2") return;
+  stats();
+  if(open) setLayer("top");
+  else { resetView(); setLayer("ports"); }
+}
 function bindView() {
+  $("viewToggle").onclick=()=>toggleDetails(!state.details);
   all("#layers button").forEach(b=>b.onclick=()=>setLayer(b.dataset.layer));
   all("#nets button").forEach(b=>b.onclick=()=>setNet(b.dataset.net));
   $("planes").onchange=drawView;
@@ -118,14 +129,14 @@ function bindView() {
   $("fit").onclick=home;
   $("less").onclick=()=>zoomTo(1/1.38);
   $("more").onclick=()=>zoomTo(1.38);
-  $("full").onclick=()=>{document.body.classList.toggle("big");moveCamera();};
+  $("full").onclick=()=>{document.body.classList.toggle("big");placeChanges();moveCamera();};
   $("inspect").onclick=()=>inspectDrop();
   $("prev").onclick=()=>inspectDrop(-1);$("next").onclick=()=>inspectDrop(1);
   $("closeLens").onclick=home;
   const el=$("diagram");
   new ResizeObserver(moveCamera).observe(el);
   el.addEventListener("wheel",e=>{
-    if(state.mode!=="2"||e.ctrlKey||!camera||e.deltaY>0&&state.zoom===1) return;
+    if(!state.details||state.mode!=="2"||e.ctrlKey||!camera||e.deltaY>0&&state.zoom===1) return;
     e.preventDefault();
     if(state.layer==="ports") setLayer("assembly");
     zoomTo(e.deltaY<0?1.21:1/1.21,e.clientX,e.clientY);
@@ -162,17 +173,9 @@ function bindView() {
     if(! $("partBox").hidden) closePart();
     else if(state.index>=0||state.zoom>1) home();
     else if(document.body.classList.contains("big")) document.body.classList.remove("big");
-    else if(state.mode==="2") setNet("all");
+    else if(state.mode==="2"&&state.details) toggleDetails(false);
   });
 }
-function method(row) {
-  if(row.method==="external_harness") return "external";
-  if(state.manual.includes(row.ref)) return "hand";
-  if(state.smt.includes(row.ref)) return "smt";
-  if(data.tht.includes(row.ref)||$("profile").value==="hand_assembly") return "hand";
-  return row.method.startsWith("jlc_smt")?"smt":"hand";
-}
-const methodLabels={external:"外接",smt:"嘉立创 SMT",hand:"手焊"};
 function methodControl(r) {
   if (r.method==="external_harness"||data.tht.includes(r.ref)) return clean(methodLabels[method(r)]);
   return `<select data-assign="${r.ref}" aria-label="${r.ref} 的工艺"><option value="smt" ${method(r)==="smt"?"selected":""}>嘉立创 SMT</option><option value="hand" ${method(r)==="hand"?"selected":""}>手焊</option></select>`;
@@ -186,16 +189,6 @@ function applyMethod(e) {
   const row=state.view.rows.find(r=>r.ref===ref);
   if(row&&method(row)!==choice) (choice==="smt"?state.smt:state.manual).push(ref);
   display(); message(ref+" 已分到"+methodLabels[choice]);
-}
-function portTarget(ref,o) {
-  if(ref==="J1") return "板侧 XT60 公头引线 → 电池母头";
-  if(ref==="J2") return "5.08 mm 端子 → "+data.can[o.can];
-  if(/^J[3456]$/.test(ref)) return "5.08 mm 端子 → "+data.motors[o.motor];
-  if(data.roles.includes(ref)) return (o.compact.includes(ref)?"XH 2.50 mm":"5.08 mm 端子")+" → 控制板 XH 线束";
-  if(ref==="J9") return "接外部制动吸收器";
-  if(ref==="JP1") return "端点才接入 120 Ω，默认断开";
-  if(ref.startsWith("F")) return "外接直流保险，须验证分断能力";
-  return "";
 }
 function partDetails(ref) {
   if(!state.view||!Object.hasOwn(state.view.pins,ref)) return;
@@ -236,35 +229,42 @@ function partDetails(ref) {
   all("#partBox .pinRow").forEach(p=>p.onclick=()=>{
     const group=groupOf(p.dataset.focus);
     if(state.mode!=="2") {message("四路只显示端子脚序");return;}
+    toggleDetails(true,false); stats();
     state.net=group; state.layer=group==="ground"?"bottom":"top"; drawView();
   });
   if($("swapPart")) $("swapPart").onclick=()=>{
-    const sel=$("port"+ref);
-    sel.value=sel.value==="1"?"0":"1"; refresh();
+    swapSockets([ref],$("port"+ref).value==="1"?"0":"1");
   };
   drawView();
 }
+function placeChanges() {
+  const panel=$("changes");
+  if(matchMedia("(max-width: 900px)").matches&&!document.body.classList.contains("big")) {
+    if(panel.previousElementSibling!==$("sockets")) $("sockets").after(panel);
+  } else if(panel.nextElementSibling!==$("stats")) $("stats").before(panel);
+}
+matchMedia("(max-width: 900px)").addEventListener("change",placeChanges);
 function stats() {
+  placeChanges();
   const o=options();
-  let list;
-  if(o.mode==="2") {
-    const g=state.view.facts;
-    list=[["chip",g.components,"个","板上位号","wiring"],["turns",g.corners.violations,"处","全板走线直角或锐角","checks"],
-      ["drop",g.copper.teardrops,"处","焊盘与过孔泪滴","lens"],["mask",Object.keys(g.copper.layers).length,"层","GND 铺铜","bottom"]];
-  } else if(o.mode==="4") {
-    list=[["chip",state.view.rows.length,"个","原理图位号","wiring"],["ports",4,"路","电机接口","wiring"],
-      ["cable",16,"针","电机脚序","wiring"],["battery","1.125","A","每路等分上限","checks"]];
-  } else {
-    const ok=!validate(o), a=o.supply_a-o.reserve_a;
-    list=[["battery",ok?fmt(a):"—","A","可用电流","checks"],["ports",ok?o.branches:"—","路","计划支路","wiring"],
-      ["cable",ok?fmt(a/o.branches):"—","A","每路等分","wiring"],["report",ok?fmt(requiredSum(o)):"—","A","需求合计","checks"]];
+  const plan=o.mode==="plan";
+  const list=plan?[]:Sockets.diff(data.cases[o.mode+"000"],state.view,data.roles);
+  const previous=$("changes").textContent;
+  hide("changes",!list.length||state.details);
+  $("changes").innerHTML=Sockets.summary(list);
+  if(list.length&&previous!==$("changes").textContent&&state.page==="design"&&matchMedia("(max-width:900px)").matches) {
+    requestAnimationFrame(()=>{
+      if($("changes").hidden||state.page!=="design") return;
+      const overlap=$("changes").getBoundingClientRect().bottom-document.querySelector(".action").getBoundingClientRect().top;
+      if(overlap>0) window.scrollBy(0,overlap+10);
+    });
   }
-  $("stats").innerHTML=list.map(([ic,n,u,title,task])=>`<button data-task="${task}" class="metric">${icon(ic)}<span><b>${n}<small>${u}</small></b><small>${title}</small></span></button>`).join("");
-  all("#stats button").forEach(b=>b.onclick=()=>{
-    if(b.dataset.task==="lens") inspectDrop();
-    else if(b.dataset.task==="bottom") {home();$("planes").checked=true;setLayer("bottom");}
-    else activatePage(b.dataset.task);
-  });
+  if($("undoSockets")) $("undoSockets").onclick=()=>swapSockets(data.roles,"0");
+  const groups=plan?[]:["smt","hand","external"];
+  const count=groups.map(k=>`<button data-list="${k}">${methodLabels[k]} <b>${listRows(k).length}</b></button>`).join("");
+  $("stats").innerHTML=`<button data-list="wires" class="link">${icon("cable")}${plan?"接线规划":"接线表"}</button>${count}
+    ${plan?"":'<button data-list="all" class="link">全部物料'+icon("chevron")+'</button>'}`;
+  all("#stats button").forEach(b=>b.onclick=()=>{state.filter=b.dataset.list;activatePage("wiring");});
 }
 function flow() {
   const o=options(),plan=o.mode==="plan", err=validate(o);
@@ -282,29 +282,6 @@ function flow() {
 }
 function rowTable(headers,rows) {
   return `<table><thead><tr>${headers.map(t=>"<th>"+clean(t)+"</th>").join("")}</tr></thead><tbody>${rows.map(row=>"<tr>"+row.map(v=>"<td>"+v+"</td>").join("")+"</tr>").join("")}</tbody></table>`;
-}
-function portRefs() {
-  return Object.keys(state.view.pins).filter(ref=>ref.startsWith("J")||ref.startsWith("F")).sort((a,b)=>{
-    const kind=k=>k.startsWith("J")?0:1;
-    return kind(a)-kind(b)||a.localeCompare(b,"en",{numeric:true});
-  });
-}
-function planRows(o) {
-  const list=channelsOf(o);
-  return [["支路","输入 V","每路需求 A","等分预算 A","信号","合计需求 A","可用 A","超额 A","待核实"],...o.labels.map((ref,i)=>
-    [ref,o.voltage,list[i].current_a,fmt((o.supply_a-o.reserve_a)/o.branches,6),list[i].signal,fmt(requiredSum(o),6),
-      fmt(o.supply_a-o.reserve_a,6),fmt(Math.max(0,requiredSum(o)-o.supply_a+o.reserve_a),6),data.signal_hints[list[i].signal]])];
-}
-function wireRows(o) {
-  return [["板端","功能","脚号","网络","线束要求"],...portRefs().flatMap(ref=>
-    state.view.pins[ref].map((net,i)=>[ref,labelFor(ref),i+1,net,portTarget(ref,o)]))];
-}
-function listRows(filter) {
-  return state.view.rows.filter(r=>filter==="all"||method(r)===filter);
-}
-function bomRows(filter) {
-  return [["位号","设计标值","封装","装配分组","候选编号","候选型号","复查事项"],...listRows(filter).map(r=>
-    [r.ref,r.item,r.package,methodLabels[method(r)],r.supplier_part,r.manufacturer_part,r.risks.join("；")])];
 }
 function wiring() {
   const o=options(), filter=state.filter;
@@ -330,7 +307,7 @@ function wiring() {
       [button(r.ref),clean(r.item)+"<small>"+clean(r.package||"待核实")+"</small>",clean(r.supplier_part||"—"),methodControl(r),clean(r.risks.join(" · ")||"核对规格")])):"<p>这组没有元件。可在全部物料中调整分组。</p>";
   }
   all("#tables [data-jump]").forEach(el=>el.onclick=()=>{
-    activatePage("design");home();state.layer="assembly";state.net="all";partDetails(el.dataset.jump);
+    activatePage("design");home();state.layer=state.details?"assembly":"ports";state.net="all";partDetails(el.dataset.jump);
   });
 }
 function checks() {
@@ -377,8 +354,9 @@ function checks() {
 }
 function activatePage(name,refreshNow=true) {
   state.page=name;
-  active("[data-page]","page",name);
-  $("checkLink").innerHTML=(name==="checks"?"返回设计":"查看检查项")+icon("chevron");
+  active("[data-page]","page",name==="review"?"review":"design");
+  hide("checkLink",name==="checks");
+
   document.body.classList.toggle("reviewMode",name==="review");
   for (const id of ["design","wiring","checks","review"]) hide(id,id!==name);
   if(name!=="design") {document.body.classList.remove("big");closePart();}

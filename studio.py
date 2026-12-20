@@ -169,8 +169,8 @@ def bootstrap(offline=False):
 
 def render_page(offline=False, nonce=""):
     page=(WEB/"index.html").read_text(encoding="utf-8")
-    page=page.replace("/* STYLE */","\n".join((WEB/name).read_text(encoding="utf-8") for name in ("app.css","review.css","kelvin.css")))
-    js="\n".join((WEB/name).read_text(encoding="utf-8") for name in ("app.js","view.js","guides.js","review_core.js","board_reader.js","trace_review.js","review.js","review_views.js","review_export.js","kelvin.js","actions.js"))
+    page=page.replace("/* STYLE */","\n".join((WEB/name).read_text(encoding="utf-8") for name in ("app.css","sockets.css","review.css","kelvin.css")))
+    js="\n".join((WEB/name).read_text(encoding="utf-8") for name in ("design.js","sockets.js","app.js","view.js","guides.js","review_core.js","board_reader.js","trace_review.js","review.js","review_views.js","review_export.js","kelvin.js","actions.js"))
     page=page.replace("/* SCRIPT */",js)
     data=bootstrap(offline)
     data["nonce"]=nonce

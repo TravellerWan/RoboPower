@@ -42,7 +42,7 @@ const check=async()=>{
       assert(dims[0]<=dims[1]+1,JSON.stringify(dims));
     };
     await tab.goto(target);await tab.evaluate(()=>document.fonts.ready);
-    await click("#kelvin");
+    await click("#viewToggle");await click("#kelvin");
     await q("#kLab").waitFor();
     assert.match(await content("#kMetrics"),/16.69/);
     await click("[data-k-rev=D3]");assert.match(await content("#kMetrics"),/25.60/);
@@ -62,7 +62,7 @@ const check=async()=>{
     await click("[data-k-rev=D3K2]");assert.equal(await q("#kBypass").count(),0);
     await click("[data-cut='2']");assert.match(await content("#kStatus"),/U2\.8/);
     await click("#close");
-    await click("[data-mark=J3]");await click("#rvFromPart");
+    await click("#viewToggle");await click("[data-mark=J3]");await click("#rvFromPart");
     assert.match(await content(".rvResult"),/逐针定义一致/);
     await upload("#rvWireIn","examples/can_flipped.csv");
     assert.equal(await q(".rvIssue").count(),2);await snap("harness");
