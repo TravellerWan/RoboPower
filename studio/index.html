@@ -12,17 +12,23 @@
 <header>
   <div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect height="36" width="36" rx="10" fill="#0c7560"/><path d="M8 11h12l6 7-6 7H8l6-7z" fill="none" stroke="#bff27d" stroke-width="3" stroke-linejoin="round"/><circle cx="19" cy="18" r="2" fill="white"/></svg><strong>RoboPower</strong><span>机器人分电板</span></div>
   <nav aria-label="工作区">
-    <button data-page="design" class="active"><i data-icon="board"></i>设计台</button>
-    <button data-page="wiring"><i data-icon="cable"></i>接线与装配</button>
-    <button data-page="review"><i data-icon="mask"></i>改板复核</button>
+    <button data-page="design" class="active"><i data-icon="board"></i>配置与板图</button>
+    <button data-page="wiring"><i data-icon="cable"></i>线束与生产</button>
+    <button data-page="review"><i data-icon="mask"></i>已有板复核</button>
     <button data-page="checks"><i data-icon="report"></i>设计检查</button>
   </nav>
-  <div class="headtools"><span id="edition"></span><button id="how" class="link"><i data-icon="route"></i>看流程</button><button id="help" class="square" aria-label="使用说明" title="使用说明"><i data-icon="help"></i></button></div>
+  <div class="headtools"><span id="edition"></span><button id="how" class="link" title="查看板图示例或已有板复核说明"><i data-icon="route"></i>演示</button><button id="help" class="square" aria-label="主线与上手说明" title="主线与上手说明"><i data-icon="help"></i></button></div>
 </header>
 <main>
   <aside id="side">
     <div class="settings">
-      <div class="between"><h1>设计参数</h1><button id="reset" class="link" title="恢复当前模式默认值"><i data-icon="reset"></i>重置</button></div>
+      <section class="purpose" aria-label="RoboPower 工作主线">
+        <strong>把机器人需求变成可装配的分电板</strong>
+        <p>配置供电、负载和接口，再核对线束脚序与生产清单，最后导出可编辑的嘉立创工程。</p>
+        <div class="purposeFlow" aria-label="配置、核对、导出"><span>配置</span><b>→</b><span>核对</span><b>→</b><span>导出</span></div>
+        <small>接口换了，顺手检查线束脚序和物料是否仍匹配。</small>
+      </section>
+      <div class="between"><h1>1 · 配置机器人需求</h1><button id="reset" class="link" title="恢复当前模式默认值"><i data-icon="reset"></i>重置</button></div>
       <div id="mode" class="segmented" aria-label="方案类型"><button data-mode="2" class="active">双路 PCB</button><button data-mode="4">四路原理图</button><button data-mode="plan">通用规划</button></div>
       <div id="fixed">
         <h2>电源与负载</h2>
@@ -91,13 +97,13 @@
       <div class="metrics" id="stats"></div>
     </section>
     <section id="wiring" class="pane doc" hidden>
-      <div class="between"><h1>接线与装配</h1><button id="csv" class="outline"><i data-icon="out"></i>导出 CSV</button></div>
+      <div class="between"><h1>2 · 核对线束与生产清单</h1><button id="csv" class="outline"><i data-icon="out"></i>导出 CSV</button></div>
       <div id="wireTabs" class="chips"><button data-filter="wires" class="active">接口接线</button><button data-filter="all">全部物料</button><button data-filter="smt">嘉立创 SMT</button><button data-filter="hand">手焊</button><button data-filter="external">外接</button></div>
       <div id="wireNote"></div><div id="tables"></div>
     </section>
     <section id="review" class="pane" hidden>
       <div class="rvBar">
-        <div class="rvTitle"><div id="rvBadge"></div><div><h1 id="rvName">改板复核</h1><small id="rvCount"></small></div></div>
+        <div class="rvTitle"><div id="rvBadge"></div><div><h1 id="rvName">已有板复核</h1><small id="rvCount"></small></div></div>
         <div id="rvNav" class="segmented" aria-label="复核工具">
           <button data-review="cable"><i data-icon="cable"></i>逐针核线</button>
           <button data-review="parts"><i data-icon="chip"></i>查料定位</button>

@@ -70,7 +70,7 @@ function renderReview() {
   } catch(e) { $("rvBody").innerHTML=rvAny(e.message,"板图一致性检查未通过");return; }
   rv.board=board;
   if(!board) {
-    $("rvName").textContent="改板复核";$("rvCount").textContent="支持含内嵌封装的 .epcb2";
+    $("rvName").textContent="已有板复核";$("rvCount").textContent="支持含内嵌封装的 .epcb2";
     $("rvBody").innerHTML=rvAny(state.mode==="plan"?"通用规划只有电流和信号预算。可以打开自己的 .epcb2 或使用双路 PCB。":state.error||"正在读取板图…","选择一份设计");
     $("rvFoot").innerHTML=rvBtn("rvGo","返回设计台","link");rvOn("rvGo",()=>activatePage("design"));return;
   }
