@@ -95,6 +95,12 @@ def check_case(key, case):
             assembled.extend(row[0] for row in reader)
         if sorted(assembled) != sorted(refs):
             raise ValueError(key + " 三份装配清单未完整且唯一地覆盖位号")
+        wires = list(csv.DictReader(StringIO(z.read("wiring.csv").decode("utf-8-sig"))))
+        actual = sorted((r["位号"], r["脚号"], r["网络"]) for r in wires)
+        target = sorted((ref, str(n), net) for ref, nets in case["pins"].items()
+                        if ref.startswith(("J", "F")) for n, net in enumerate(nets, 1))
+        if actual != target:
+            raise ValueError(key + " 接线表需要完整覆盖所有接口的脚号和网络")
         if key in COMPARE:
             return z.read(next(n for n in files if n.endswith(".epcb2")))
 

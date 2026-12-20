@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 import board_d3
 from board_review import make_board
 from board_view import svg, TITLES
-from connectors import COMPACT_FAMILIES, SIGNAL_ROLES, connector_plan, DEFAULT_CONNECTOR_PLAN
+from connectors import COMPACT_FAMILIES, SIGNAL_ROLES, connector_plan, DEFAULT_CONNECTOR_PLAN, validate_family
 from mechanical import screens
 from layout_audit import review_layout
 from pcb_geometry import audit, read_board
@@ -147,6 +147,27 @@ def schematic_candidates(design, report):
     report["warnings"].append("四路只有原理图，候选按同功能器件核对，不作为已完成 PCB 的贴片单")
 
 
+def write_wiring(folder, design):
+    """D3 工程用一份接线表覆盖电机、控制口及外部保险，保留原来的电机网络和功能列。"""
+    roles = {"J1": "battery", "J2": "can_in", "J9": "brake",
+             **{ref: role for role, ref in SIGNAL_ROLES.items()},
+             **{f"J{i}": "motor" for i in range(3, 7)}}
+    motors = {row[0] for row in design["wiring"]}
+    all_pins = design["wiring"] + [row for row in design["interfaces"] if row[0] not in motors]
+    rows = []
+    for ref, number, label, net in all_pins:
+        if ref in roles:
+            pair = design["connector_plan"]["roles"][roles[ref]]
+            connection = " → ".join(validate_family(pair[side + "_family"], roles[ref], side)["title"]
+                                    for side in ("board", "field"))
+        elif ref == "JP1":
+            connection = "只在总线端点接入 120 Ω，默认断开"
+        else:
+            connection = "外接直流保险，须验证分断能力"
+        rows.append([ref, number, label, net, connection])
+    write_table(folder / "wiring.csv", ["位号", "脚号", "功能", "网络", "线束要求"], rows)
+
+
 def draft_files(folder: Path, spec: dict):
     if not isinstance(spec,dict):
         raise ValueError("请导入参数 JSON 对象")
@@ -164,6 +185,7 @@ def draft_files(folder: Path, spec: dict):
         if spec.get("mode") is not None:
             raise ValueError("未识别的方案类型")
         design = generate(spec,load(FIXED/"harness.json"),folder,variant="D3")
+        write_wiring(folder, design)
         compact = design["compact_refs"]
         dual = spec["branches"]==2
         kind = "pcb" if dual else "schematic"

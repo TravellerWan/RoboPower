@@ -82,6 +82,13 @@ class Parameters(unittest.TestCase):
             self.assertEqual(check_draft(d)["kind"],"pcb")
             self.assertEqual(result["assembly"],{"smt":29,"hand":12,"external":6})
             self.assertIn("C1",load(d/"production_review.json")["hand_refs"])
+            with (d/"wiring.csv").open(encoding="utf-8-sig", newline="") as stream:
+                wiring = list(csv.DictReader(stream))
+            j8 = [row for row in wiring if row["位号"] == "J8"]
+            self.assertEqual([row["网络"] for row in j8], ["CTRL5", "GND"])
+            self.assertIn("XH", j8[0]["线束要求"])
+            self.assertEqual([row["网络"] for row in wiring if row["位号"] == "J3"],
+                             ["PWR_1", "GND", "CAN_L", "CAN_H"])
             self.assertEqual(load(d/"hardware_review.json")["motor_state"],"below_uv")
             self.assertEqual(load(d/"geometry.json")["copper"]["layers"]["L2"]["can_uncovered_mm2"],0)
             self.assertFalse(load(d/"draft_manifest.json")["hardware_released"])
