@@ -180,6 +180,14 @@ for(const area of Object.values(manifest.headerMenus)) {
     await act("#follow");await boardSelect("J7");await page.waitForTimeout(220);
     assert.match(await q("#connector").innerText(),/J8/);
     await act("#follow");assert.match(await q("#connector").innerText(),/J7/);
+    // 命令行等程序化选择可能完全不触发鼠标事件，即使监听注册成功。
+    await page.evaluate(()=>fixture.selected=[fixture.parts.find(x=>x.ref==="J8").id]);
+    await page.waitForFunction(()=>document.getElementById("connector").innerText.includes("J8"),null,{timeout:3500});
+    await act('[data-jump="J4"]');
+    await page.waitForTimeout(1700);
+    assert.match(await q("#connector").innerText(),/J4/,"相同的旧选中集不能覆盖手动切换");
+    await boardSelect("J7");
+    await page.waitForFunction(()=>document.getElementById("connector").innerText.includes("J7"));
     await page.keyboard.press("/");await q("#search").fill("CAN");await snap("search");
     await page.keyboard.press("Escape");await act("#theme");await act('[data-jump="J3"]');
     await snap("dark");await act("#theme");

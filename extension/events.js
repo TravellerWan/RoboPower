@@ -6,15 +6,16 @@ function setTheme(dark) {
   $("theme").title=dark?"切换至浅色":"切换至深色";
   $("theme").setAttribute("aria-label",$("theme").title);
 }
-// 部分 4.1 客户端的内联窗口无法订阅选中事件。仅在当前板可见且允许跟随时
-// 低频读取选中集，检测到变化后才读取元件。输入线序、搜索或试换时保持原内容。
+// 程序化选中不一定触发鼠标事件。当前板可见时复查选中集，不反复读取全部元件。
+// 输入线序、搜索或试换时保持原内容。
 let watchTimer=0,watchRunning=false,quietChecks=0,watchErrors=0;
 const allowWatch=()=>!state.disposed&&!state.busy&&!state.stale&&state.page==="board"&&
-  state.follow&&!state.focusSwap&&!document.hidden&&!$("finder").open&&state.board&&!state.events?.selected;
+  state.follow&&!state.focusSwap&&!document.hidden&&!$("finder").open&&state.board;
 function updateSelectionWatch() {
   clearTimeout(watchTimer);
   if(!allowWatch()||watchRunning) return;
-  watchTimer=setTimeout(checkSelection,quietChecks<12?750:quietChecks<40?1500:3000);
+  const activeDelay=state.events?.selected?1250:750;
+  watchTimer=setTimeout(checkSelection,quietChecks<12?activeDelay:quietChecks<40?1800:3000);
 }
 async function checkSelection() {
   if(!allowWatch()||watchRunning) return;
@@ -32,8 +33,9 @@ async function checkSelection() {
     const id=Array.isArray(ids)&&ids.length===1?ids[0]:"";
     if(id===state.seenId) {quietChecks++;return;}
     quietChecks=0;
-    state.seenId=id;
-    if(id&&currentPart()?.id!==id&&board.parts.some(part=>part.id===id)) scheduleRead("select");
+    if(id&&currentPart()?.id!==id&&board.parts.some(part=>part.id===id)) {
+      scheduleRead("select");
+    } else state.seenId=id;
   } catch {
     if(allowWatch()&&state.board===board&&++watchErrors>=3) {
       state.follow=false;watchErrors=0;
@@ -41,9 +43,16 @@ async function checkSelection() {
     }
   } finally {watchRunning=false;updateSelectionWatch();}
 }
-document.addEventListener("visibilitychange",()=>{
+function resumeWatch() {
   quietChecks=0;updateSelectionWatch();
-});
+  if(allowWatch()&&!watchRunning) {
+    clearTimeout(watchTimer);
+    watchTimer=setTimeout(checkSelection,90);
+  }
+}
+document.addEventListener("visibilitychange",resumeWatch);
+window.addEventListener("focus",resumeWatch);
+document.documentElement.addEventListener("pointerenter",resumeWatch);
 $("finder").addEventListener("close",updateSelectionWatch);
 function scheduleRead(source) {
   if(state.disposed||(source==="select"&&(!state.follow||state.page!=="board"||state.focusSwap))) return;
@@ -53,7 +62,7 @@ function scheduleRead(source) {
   state.changeTimer=setTimeout(async()=>{
     if(state.disposed||state.busy) return;
     state.pending=false;
-    if(source==="select"&&(!state.follow||state.page!=="board"||state.focusSwap||$("finder").open)) return;
+    if(source==="select"&&(!state.follow||state.page!=="board"||state.focusSwap||$("finder").open||document.hidden)) return;
     if(source==="tab"&&(state.page!=="board"||state.focusSwap)) {
       // 用户正在填表时不抢走正在输入的内容，导出前还会再核实一次。
       try {

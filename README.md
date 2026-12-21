@@ -4,7 +4,7 @@
 
 **在嘉立创里选一个插座，直接看接线、核对设备端信号，或试换另一种座子。** 运行时只用扩展内的本地规则与模板，无需另开工作台、登录模型或先导出 PCB。
 
-[下载 v0.2.1 扩展](docs/validation/robopower.eext)　·　[24 秒操作演示](docs/validation/v02_tour.gif)　·　[安装与实测范围](docs/extension.md)　·　[开发记录](docs/retrospective.md)
+[下载 v0.2.2 扩展](docs/validation/robopower.eext)　·　[24 秒操作演示](docs/validation/v02_tour.gif)　·　[安装与实测范围](docs/extension.md)　·　[开发记录](docs/retrospective.md)
 
 在嘉立创 EDA 专业版的“高级 → 扩展管理器 → 导入”选择 `robopower.eext`。勾选“显示在顶部菜单”。打开 PCB，点 **RoboPower → 分电板助手**。窗口较窄时，点“高级”右边的 [小箭头](docs/validation/v021_native_menu.png)。
 
@@ -17,7 +17,7 @@
 | ![查看 J3 的四个脚](docs/validation/v021_native_motor.png) | ![第 3 和 4 脚的设备信号与板端冲突](docs/validation/v02_manual.png) |
 
 - **核自己的线**　点“核对线束”，按板端脚号填入设备信号，也可以把 Excel 的信号列粘进第一格。已有 CSV 或 JSON 可直接拖入。示例文件有 [错针表](examples/can_flipped.csv) 和 [逐脚表](examples/can_j3.json)。
-- **找接口**　在当前 PCB 页按 `/` 或点“全部”，输入位号、网名、型号或功能。选中接口后点“定位”回到嘉立创画布。支持选中事件的客户端可切换“跟随选中”。
+- **找接口**　在“当前 PCB”页按 `/` 或点“全部”，输入位号、网名、型号或功能。点“定位”让嘉立创选中它。想固定查看一个接口时，关闭“跟随选中”。画布和面板位号不一致时，点右上角刷新。
 - **试换 J8**　点 **5 V → XH 2.50**，看 [换座预览](docs/validation/v02_socket.png)。1 脚仍为 CTRL5，2 脚仍为 GND。J8 撤下候选 C474952，J7 保留原料号。可撤销，也可按模板另存。
 - **调整装配**　在 [模板设计](docs/validation/v02_template.png) 点装配行，搜 C1 或 C28233，把 C1 右侧的 SMT 点成手焊。[同料的 C8、C9 保持贴片](docs/validation/v02_parts.png)。输入过大时 [电流栏会说明限制](docs/validation/v02_limit.png)。
 

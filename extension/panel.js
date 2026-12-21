@@ -282,7 +282,10 @@ async function refreshBoard(source="manual") {
     throw e;
   }
   const same=RoboBoard.sameBoard(previous,board);
-  if(source==="select"&&(!board?.selected||(same&&state.ref===board.selected))) return;
+  if(source==="select"&&(!board?.selected||(same&&state.ref===board.selected))) {
+    if(same) state.seenId=board.byRef.get(board.selected)?.id||"";
+    return;
+  }
   if(source==="tab"&&same&&(!board.selected||state.ref===board.selected)) return;
   if($("finder").open) $("finder").close();
   state.stale=false;
