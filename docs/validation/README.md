@@ -6,7 +6,7 @@
 
 ## 三分钟核对
 
-优先在嘉立创“高级 → 扩展管理器”导入 `robopower.eext`。打开 PCB，从 RoboPower 进入“分电板助手”。[菜单位置](extension_menu.png) · [v0.2 操作演示](v02_tour.gif) · [v0.1 客户端截图](extension_native.png)
+在嘉立创“高级 → 扩展管理器”导入 `robopower.eext`。打开 PCB，从 RoboPower 进入“分电板助手”。[菜单位置](v021_native_menu.png) · [24 秒面板演示](v02_tour.gif) · [v0.2.2 安装和验收进度](../extension.md#验证记录)
 
 也可解压体验包，双击 `RoboPower_D3K2.html`。在“分电板设计”中换座后直接下载工程，在“已有板复核”导出检查记录。[上手说明](../trial_start.txt) · [换座复盘](../retrospective.md)。视频记录早期界面。
 

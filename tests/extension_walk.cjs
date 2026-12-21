@@ -40,6 +40,7 @@ for(const area of Object.values(manifest.headerMenus)) {
   await menu.edaEsbuildExportName.openAssistant();
   assert.equal(pending.length,1);
   assert.equal(pending[0][0],"/iframe/index.html");
+  assert(pending[0][4].title.endsWith(manifest.version),"浮窗标题应与实际安装版本相同");
   const browser=await chromium.launch({executablePath:process.env.EDGE_EXE||"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
     headless:true,args:["--no-first-run","--disable-extensions","--disable-default-apps","--disable-background-networking","--disable-gpu","--renderer-process-limit=1"]});
   const errors=[];
@@ -61,7 +62,8 @@ for(const area of Object.values(manifest.headerMenus)) {
     await page.addInitScript(({parts,csv})=>{
       const doc={uuid:"demo",tabId:"board",documentType:3,parentProjectUuid:"example"};
       const callbacks={};
-      window.fixture={parts,doc,selected:[],csv,callbacks};
+      const preselected=parts.find(p=>p.ref===sessionStorage.getItem("reopenWith"));
+      window.fixture={parts,doc,selected:preselected?[preselected.id]:[],csv,callbacks};
       const events=name=>({
         isEventListenerAlreadyExist:id=>!!callbacks[id],removeEventListener:id=>delete callbacks[id],
         [name]:(id,type,callback)=>{callbacks[id]=callback;}
@@ -259,6 +261,42 @@ for(const area of Object.values(manifest.headerMenus)) {
     await page.evaluate(()=>{fixture.parts.push(fixture.parts[0]);});
     await act("#refresh");assert.match(await q("#info").innerText(),/位号/);
     assert(await q("#locate").isDisabled());
+    await page.evaluate(()=>window.dispatchEvent(new Event("pagehide")));
+    assert.equal(await page.evaluate(()=>Object.keys(fixture.callbacks).length),0);
+    // 恢复已选定 J3 的副本。模拟窗口重新载入时，选中集比浮窗更早就绪。
+    await page.evaluate(()=>sessionStorage.setItem("reopenWith","J3"));
+    await page.setViewportSize({width:pending[0][1],height:pending[0][2]});
+    await page.reload();await q("#live").waitFor();
+    assert((await page.title()).endsWith(manifest.version));
+    assert.match(await q("#connector").innerText(),/J3/);
+    assert.equal(await page.evaluate(()=>Object.keys(fixture.callbacks).length),2);
+    await act("#cable");
+    await q('[data-signal="2"]').fill("CAN_L");
+    const locked=await probes();
+    await boardSelect("J4");
+    await page.evaluate(()=>window.dispatchEvent(new Event("focus")));
+    await page.waitForTimeout(1450);
+    assert.equal(await probes(),locked,"核线时，监听事件和回到窗口都不应触发自动读取");
+    assert.match(await q("#wireTitle").innerText(),/J3/);
+    assert.equal(await q('[data-signal="2"]').inputValue(),"CAN_L");
+    await act("#back");
+    await page.waitForFunction(()=>document.getElementById("connector").innerText.includes("J4"));
+    await act('[data-jump="J3"]');await act("#cable");
+    assert.equal(await q('[data-signal="2"]').inputValue(),"CAN_L","再次核对 J3 应保留原输入");
+    await act("#back");
+    await act("#follow");await watchId("J8");
+    await page.evaluate(()=>window.dispatchEvent(new Event("focus")));
+    await page.waitForTimeout(300);
+    assert.match(await q("#connector").innerText(),/J3/);
+    await act("#follow");assert.match(await q("#connector").innerText(),/J8/);
+    await act('[data-swap="1"]');
+    const preview=await probes();
+    await boardSelect("J7");await page.waitForTimeout(1450);
+    assert.equal(await probes(),preview,"换座预览时不得自动切走接口");
+    await here("#swapResult");
+    assert.match(await q("#connector").innerText(),/J8/);
+    await act("#undo");
+    await page.waitForFunction(()=>document.getElementById("connector").innerText.includes("J7"));
     await page.evaluate(()=>window.dispatchEvent(new Event("pagehide")));
     assert.equal(await page.evaluate(()=>Object.keys(fixture.callbacks).length),0);
     assert.deepEqual(errors,[]);
