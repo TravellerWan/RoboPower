@@ -3,7 +3,7 @@
   "uuid": "9853ccf4b2544c6095b9c1294c78d0cc",
   "displayName": "RoboPower 机器人分电板",
   "description": "读取当前 PCB 的插座、脚序与型号，核对线束，按分电板模板另存嘉立创工程与混装清单。",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "publisher": "TravellerWan",
   "engines": { "eda": "^4.1.128" },
   "license": "UNLICENSED",

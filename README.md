@@ -4,24 +4,24 @@
 
 **在嘉立创里选一个插座，直接看接线、核对设备端信号，或试换另一种座子。** 运行时只用扩展内的本地规则与模板，无需另开工作台、登录模型或先导出 PCB。
 
-[下载 v0.2.0 扩展](docs/validation/robopower.eext)　·　[24 秒操作演示](docs/validation/v02_tour.gif)　·　[安装与实测范围](docs/extension.md)　·　[开发记录](docs/retrospective.md)
+[下载 v0.2.1 扩展](docs/validation/robopower.eext)　·　[24 秒操作演示](docs/validation/v02_tour.gif)　·　[安装与实测范围](docs/extension.md)　·　[开发记录](docs/retrospective.md)
 
-在嘉立创 EDA 专业版的“高级 → 扩展管理器 → 导入”选择 `robopower.eext`。勾选“显示在顶部菜单”。打开 PCB，点 **RoboPower → 分电板助手**。窗口较窄时，点“高级”右边的 [小箭头](docs/validation/extension_menu.png)。
+在嘉立创 EDA 专业版的“高级 → 扩展管理器 → 导入”选择 `robopower.eext`。勾选“显示在顶部菜单”。打开 PCB，点 **RoboPower → 分电板助手**。窗口较窄时，点“高级”右边的 [小箭头](docs/validation/v021_native_menu.png)。
 
 ## 先试一次 CAN 核线
 
 在双路示例板点 **电机 1 → 试查 CAN 反接**。看第 3、4 脚的红色提示，再点 **演示正确接法**。演示数据有单独标记，真实接线须另核设备端定义。
 
-| 当前板 · 电机 1（深色） | 粘贴设备信号后发现反接 |
+| 专业版中的电机 1 | 面板测试中粘贴设备信号后发现反接 |
 |---|---|
-| ![查看 J3 的四个脚](docs/validation/v02_dark.png) | ![第 3 和 4 脚的设备信号与板端冲突](docs/validation/v02_manual.png) |
+| ![查看 J3 的四个脚](docs/validation/v021_native_motor.png) | ![第 3 和 4 脚的设备信号与板端冲突](docs/validation/v02_manual.png) |
 
 - **核自己的线**　点“核对线束”，按板端脚号填入设备信号，也可以把 Excel 的信号列粘进第一格。已有 CSV 或 JSON 可直接拖入。示例文件有 [错针表](examples/can_flipped.csv) 和 [逐脚表](examples/can_j3.json)。
 - **找接口**　在当前 PCB 页按 `/` 或点“全部”，输入位号、网名、型号或功能。选中接口后点“定位”回到嘉立创画布。支持选中事件的客户端可切换“跟随选中”。
 - **试换 J8**　点 **5 V → XH 2.50**，看 [换座预览](docs/validation/v02_socket.png)。1 脚仍为 CTRL5，2 脚仍为 GND。J8 撤下候选 C474952，J7 保留原料号。可撤销，也可按模板另存。
 - **调整装配**　在 [模板设计](docs/validation/v02_template.png) 点装配行，搜 C1 或 C28233，把 C1 右侧的 SMT 点成手焊。[同料的 C8、C9 保持贴片](docs/validation/v02_parts.png)。输入过大时 [电流栏会说明限制](docs/validation/v02_limit.png)。
 
-上述演示与面板截图采用双路样例的读板数据回放。**另存使用内置模板，不覆盖当前 PCB。** 当前板自定义的走线、额外器件与参数不会自动带入。模板识别只比较编号脚、网络和三个插座封装。新插座、配对件和方向仍需核实。
+**另存使用内置模板，不覆盖当前 PCB。** 当前板自定义的走线、额外器件与参数不会自动带入。模板识别只比较编号脚、网络和三个插座封装。新插座、配对件和方向仍需核实。专业版实测记录见 [J8 读板](docs/validation/v021_native_home.png) 和 [保存结果](docs/validation/v020_native_saved.png)。24 秒演示采用面板回放。
 
 保存后解压 ZIP，用专业版打开 `project` 下的 `.eprj3`。接线看 `wiring.csv`，装配看 `smt_bom.csv`、`hand_assembly.csv` 和 `external_harness.csv`。扩展换座时另附 `socket_changes.csv`。板图编辑、2D、3D 和完整 DRC 交给嘉立创。
 

@@ -59,7 +59,7 @@ const RoboBoard=(()=>{
   async function requireCurrent(api,board,pcbType,review) {
     const live=await read(api,pcbType,review);
     if(!sameBoard(live,board)) {
-      throw Error("当前板或引脚已变化，请先点“读取当前板”");
+      throw Error("当前板或引脚已变化，请点右上角刷新");
     }
     return live;
   }

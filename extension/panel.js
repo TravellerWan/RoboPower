@@ -190,7 +190,8 @@ function render() {
   const changed=amount()+amount("4");
   visible("count",changed>0);$("count").textContent=String(changed);
   const swapping=board&&active&&drawSwap(context);
-  visible("follow",board&&active&&state.events?.selected&&!swapping);
+  visible("follow",board&&active&&!state.stale&&!swapping);
+  $("follow").title=state.events?.selected?"随 PCB 的选择更新":"选中单个器件后同步，暂停时保留当前接口";
   visible("reviewNote",build&&!context.error);
   const generating=build||swapping;
   visible("boardActions",board&&active&&!swapping);
@@ -226,6 +227,7 @@ function render() {
   }
   for(const id of ["tryCan","loadCable","demoSwitch","sample"]) $(id).disabled=state.stale;
   for(const b of $("quickSwap").querySelectorAll("button")) b.disabled=state.stale;
+  updateSelectionWatch();
   return context;
 }
 function go(page,clear=true) {
@@ -285,6 +287,7 @@ async function refreshBoard(source="manual") {
   if($("finder").open) $("finder").close();
   state.stale=false;
   state.board=board;state.ref="";state.focusSwap=false;
+  state.seenId=board?.byRef.get(board.selected)?.id||"";
   if(!board) {
     state.base="";state.separate=true;
     noBoard(false);
@@ -296,7 +299,7 @@ async function refreshBoard(source="manual") {
   state.separate=!state.base;
   if(!same) clearDraft();
   if(board.ports.length) {
-    const first=board.selected||(RoboBoard.sameDoc(previous?.doc,board.doc)&&active)||"J8";
+    const first=board.selected||(RoboBoard.sameDoc(previous?.doc,board.doc)&&active)||(state.base?"J8":Assist.preferPorts(board.ports)[0]);
     showPart(board.ports.some(p=>p.ref===first)?first:board.ports[0].ref);
   } else {
     $("emptyTitle").textContent="还没找到接口";
@@ -319,6 +322,7 @@ function openFinder() {
   $("search").value="";
   drawResults();
   $("finder").showModal();$("search").focus();
+  updateSelectionWatch();
 }
 function drawAssembly() {
   const q=$("partSearch").value.trim().toUpperCase();
@@ -349,6 +353,7 @@ function changeMethod(ref) {
 async function task(run,quiet=false) {
   if(state.busy||state.disposed) return;
   state.busy=true;
+  updateSelectionWatch();
   for(const el of document.querySelectorAll("main,header,footer,#statusLine")) el.inert=true;
   document.body.setAttribute("aria-busy","true");
   if(!quiet) notice("");

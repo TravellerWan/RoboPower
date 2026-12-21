@@ -6,6 +6,45 @@ function setTheme(dark) {
   $("theme").title=dark?"切换至浅色":"切换至深色";
   $("theme").setAttribute("aria-label",$("theme").title);
 }
+// 部分 4.1 客户端的内联窗口无法订阅选中事件。仅在当前板可见且允许跟随时
+// 低频读取选中集，检测到变化后才读取元件。输入线序、搜索或试换时保持原内容。
+let watchTimer=0,watchRunning=false,quietChecks=0,watchErrors=0;
+const allowWatch=()=>!state.disposed&&!state.busy&&!state.stale&&state.page==="board"&&
+  state.follow&&!state.focusSwap&&!document.hidden&&!$("finder").open&&state.board&&!state.events?.selected;
+function updateSelectionWatch() {
+  clearTimeout(watchTimer);
+  if(!allowWatch()||watchRunning) return;
+  watchTimer=setTimeout(checkSelection,quietChecks<12?750:quietChecks<40?1500:3000);
+}
+async function checkSelection() {
+  if(!allowWatch()||watchRunning) return;
+  const board=state.board;
+  watchRunning=true;
+  try {
+    const doc=await eda.dmt_SelectControl.getCurrentDocumentInfo();
+    if(!allowWatch()||state.board!==board) return;
+    if(!RoboBoard.sameDoc(doc,board.doc)) {
+      markStale();render();notice("已切换文档，请点右上角刷新后继续");return;
+    }
+    const ids=await eda.pcb_SelectControl.getAllSelectedPrimitives_PrimitiveId();
+    if(!allowWatch()||state.board!==board) return;
+    watchErrors=0;
+    const id=Array.isArray(ids)&&ids.length===1?ids[0]:"";
+    if(id===state.seenId) {quietChecks++;return;}
+    quietChecks=0;
+    state.seenId=id;
+    if(id&&currentPart()?.id!==id&&board.parts.some(part=>part.id===id)) scheduleRead("select");
+  } catch {
+    if(allowWatch()&&state.board===board&&++watchErrors>=3) {
+      state.follow=false;watchErrors=0;
+      render();notice("选中信息暂时不可用，可点右上角刷新或重新开启跟随");
+    }
+  } finally {watchRunning=false;updateSelectionWatch();}
+}
+document.addEventListener("visibilitychange",()=>{
+  quietChecks=0;updateSelectionWatch();
+});
+$("finder").addEventListener("close",updateSelectionWatch);
 function scheduleRead(source) {
   if(state.disposed||(source==="select"&&(!state.follow||state.page!=="board"||state.focusSwap))) return;
   if(state.pending==="tab"&&source==="select") return;
@@ -66,6 +105,7 @@ $("refresh").onclick=$("readAgain").onclick=()=>task(async()=>{
 });
 $("follow").onclick=()=>{
   state.follow=!state.follow;
+  quietChecks=0;watchErrors=0;
   if(state.follow) task(()=>refreshBoard("select"));
   else {render();notice("已暂停跟随，当前接口保持不变",true);}
 };
@@ -196,7 +236,7 @@ document.addEventListener("keydown",e=>{
   } else if(e.key==="Escape"&&back()) {e.preventDefault();e.stopPropagation();}
 });
 window.addEventListener("pagehide",()=>{
-  state.disposed=true;clearTimeout(state.changeTimer);state.events?.dispose();
+  state.disposed=true;clearTimeout(state.changeTimer);clearTimeout(watchTimer);state.events?.dispose();
 });
 clearDraft();
 subscribe();

@@ -81,8 +81,8 @@ const Assist=(()=>{
         return true;
       } catch {return false;}
     };
-    const selected=attach(api.pcb_Event,"addMouseEventListener","robopower.select","selected",select);
-    const tabs=attach(api.dmt_Event,"addEditorTabEventListener","robopower.tab","toggle",tab);
+    const selected=attach(api.pcb_Event,"addMouseEventListener","robopower_select","selected",select);
+    const tabs=attach(api.dmt_Event,"addEditorTabEventListener","robopower_tab","toggle",tab);
     return {selected,tabs,dispose:()=>disposers.splice(0).forEach(stop=>stop())};
   }
   return {signal,find,portTitle,parseSignals,fileRef,checkable,preferPorts,listen};

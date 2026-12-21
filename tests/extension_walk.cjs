@@ -73,8 +73,12 @@ for(const area of Object.values(manifest.headerMenus)) {
       window.eda={
         pcb_Event:events("addMouseEventListener"),dmt_Event:events("addEditorTabEventListener"),
         dmt_SelectControl:{getCurrentDocumentInfo:async()=>({...doc})},
-        pcb_PrimitiveComponent:{getAll:async()=>fixture.parts.map(primitive)},
-        pcb_SelectControl:{getAllSelectedPrimitives_PrimitiveId:async()=>fixture.selected,
+        pcb_PrimitiveComponent:{getAll:async()=>{fixture.fullReads=(fixture.fullReads||0)+1;return fixture.parts.map(primitive);}},
+        pcb_SelectControl:{getAllSelectedPrimitives_PrimitiveId:async()=>{
+          fixture.probes=(fixture.probes||0)+1;
+          if(fixture.failSelection) throw Error("模拟选中集不可用");
+          return fixture.selected;
+        },
           doSelectPrimitives:async ids=>{fixture.selected=ids;return true;}},
         dmt_EditorControl:{zoomToSelectedPrimitives:async tab=>{fixture.zoom=tab;return true;}},
         sys_FileSystem:{
@@ -126,7 +130,7 @@ for(const area of Object.values(manifest.headerMenus)) {
     };
     const boardSelect=async ref=>page.evaluate(ref=>{
       fixture.selected=[fixture.parts.find(r=>r.ref===ref).id];
-      fixture.callbacks["robopower.select"]("selected",[]);
+      fixture.callbacks["robopower_select"]("selected",[]);
     },ref);
     assert.match(await q("#boardName").innerText(),/47.*118/);
     assert.match(await q("#connector").innerText(),/J8/);
@@ -205,16 +209,48 @@ for(const area of Object.values(manifest.headerMenus)) {
     await act("#refresh");assert(!(await q("#builder").isVisible()));
     await search("J8");assert.match(await q("#padList").innerText(),/<b>VBUS<\/b>/);
     assert(!(await q("#swap").isVisible()));await snap("external");
-    await page.evaluate(()=>{fixture.doc.documentType=1;fixture.callbacks["robopower.tab"]("toggle");});
+    await page.evaluate(()=>{fixture.doc.documentType=1;fixture.callbacks["robopower_tab"]("toggle");});
     await q("#empty").waitFor();await act("#newDesign");await here("#builder");
     for(const [width,height] of [[320,512],[360,480],[390,580],[460,608],[768,720]]) {
       await page.setViewportSize({width,height});await snap("size-"+width);
       const overflow=await page.evaluate(()=>document.querySelector("main").scrollWidth-document.querySelector("main").clientWidth);
       assert(overflow<=1, "横向溢出 "+width);
     }
-    await page.evaluate(()=>{fixture.doc.documentType=3;fixture.parts.push(fixture.parts[0]);});
+    await page.evaluate(()=>{
+      fixture.doc.documentType=3;fixture.selected=[];
+      delete eda.pcb_Event;delete eda.dmt_Event;
+    });
+    await act("#refresh");await here("#follow");
+    const watchId=async ref=>page.evaluate(ref=>fixture.selected=[fixture.parts.find(x=>x.ref===ref).id],ref);
+    const fullReads=()=>page.evaluate(()=>fixture.fullReads);
+    const probes=()=>page.evaluate(()=>fixture.probes);
+    const initialReads=await fullReads();
+    await watchId("J3");
+    await page.waitForFunction(()=>document.getElementById("connector").innerText.includes("J3"));
+    assert.equal(await fullReads(),initialReads+1);
+    await page.waitForTimeout(900);
+    assert.equal(await fullReads(),initialReads+1,"没有换器件时不应重读整块板");
+    await act("#cable");
+    const beforePause=await probes();
+    await watchId("J4");await page.waitForTimeout(950);
+    assert.equal(await probes(),beforePause,"核线时不应轮询选中集");
+    assert.match(await q("#wireTitle").innerText(),/J3/);
+    await act("#back");
+    await page.waitForFunction(()=>document.getElementById("connector").innerText.includes("J4"));
+    await act("#follow");await watchId("J7");await page.waitForTimeout(900);
+    assert.match(await q("#connector").innerText(),/J4/);
+    await act("#follow");assert.match(await q("#connector").innerText(),/J7/);
+    await page.evaluate(()=>fixture.failSelection=true);
+    await page.waitForFunction(()=>document.getElementById("follow").getAttribute("aria-pressed")==="false");
+    assert.match(await q("#info").innerText(),/暂时不可用/);
+    await page.evaluate(()=>fixture.failSelection=false);
+    await act("#follow");
+    await page.evaluate(()=>fixture.doc.tabId="changed-again");
+    await page.waitForFunction(()=>document.getElementById("locate").disabled);
+    assert.match(await q("#info").innerText(),/切换文档/);
+    await page.evaluate(()=>{fixture.parts.push(fixture.parts[0]);});
     await act("#refresh");assert.match(await q("#info").innerText(),/位号/);
-    assert(!(await q("#live").isVisible()));
+    assert(await q("#locate").isDisabled());
     await page.evaluate(()=>window.dispatchEvent(new Event("pagehide")));
     assert.equal(await page.evaluate(()=>Object.keys(fixture.callbacks).length),0);
     assert.deepEqual(errors,[]);
